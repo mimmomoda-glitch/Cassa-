@@ -1371,16 +1371,16 @@ th {
 </div>
 </div>
 
-<!-- MODALE AGGIUNGI NUOVO MESE (SENZA PROMPT) -->
+<!-- MODALE AGGIUNGI NUOVO MESE -->
 <div id="modalNuovoMese" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center; padding:6px;">
 <div class="container" style="max-width:400px; margin:0; width:100%;">
 <h3>📅 Aggiungi Nuovo Mese</h3>
 <div class="settings-field" style="margin-bottom: 10px;">
   <label for="inputNuovoMeseNome">Nome Mese e Anno (es. Dicembre 2026):</label>
-  <input type="text" id="inputNuovoMeseNome" placeholder="es. Dicembre 2026">
+  <input type="text" id="inputNuovoMeseNome" placeholder="es. Dicembre 2026" onkeydown="if(event.key==='Enter') confermaNuovoMese()">
 </div>
 <div style="display:flex; gap:6px;">
-  <button type="button" class="btn btn-success" style="flex:1;" onclick="confermaNuovoMese()">Aggiungi</button>
+  <button type="button" class="btn btn-success" style="flex:1;" onclick="confermaNuovoMese()">Aggiungi e Salva</button>
   <button type="button" class="btn btn-secondary" style="width:auto;" onclick="chiudiModalNuovoMese()">Annulla</button>
 </div>
 </div>
@@ -1412,6 +1412,13 @@ const listaBarche = [
   "ISCHIA JET", "SUPER FLYTE", "TREMITI JET", "VESUVIO JET", "JUMBO JET", "SORRENTO JET",
   "GIUNONE JET", "EUROPA JET", "CITTÀ DI SORRENTO", "PICASSO", "FRECCIA D ARGENTO",
   "BLIZ", "DELFINO", "URAGANO", "ACQUARIUS", "RAID", "Standard", "Festa"
+];
+
+const mesiDefaultLista = [
+  "Novembre 2026",
+  "Ottobre 2026",
+  "Settembre 2026",
+  "Agosto 2026"
 ];
 
 const prodottiDefault = [
@@ -1494,7 +1501,6 @@ function parseDataItaliana(strData) {
   return isNaN(parsed) ? 0 : parsed;
 }
 
-/* Funzione che calcola il giorno successivo (+1 giorno) mantenendo il formato italiano */
 function calcolaGiornoSuccessivoItaliano(strData) {
   const ts = parseDataItaliana(strData);
   const baseDate = ts > 0 ? new Date(ts) : new Date();
@@ -1526,13 +1532,15 @@ const mesiArchivatiDefault = [
 
 let prodotti = JSON.parse(JSON.stringify(prodottiDefault));
 let bozzePerBarca = {};
-let dataGlobaleCassa = ""; // Data condivisa e sincronizzata tra tutte le barche
+let dataGlobaleCassa = "";
 let storicoGiornate = [];
 let storicoTrasferimenti = [];
 let storicoCarichi = [];
 let storicoConteggi = [];
 let datiIncassi = [...datiPrecaricatiDefault];
 let mesiArchivati = [...mesiArchivatiDefault];
+let mesiDisponibili = [...mesiDefaultLista];
+let meseAttivoSelezionato = "Novembre 2026";
 let timerSalvataggioToast = null;
 let timerToastMsg = null;
 let chartAndamentoInstance = null;
@@ -1550,6 +1558,46 @@ function mostraAvviso(testo) {
   timerToastMsg = setTimeout(() => {
     el.style.display = "none";
   }, 2600);
+}
+
+function normalizzaNomeMese(nome) {
+  const pulito = String(nome || "").trim().replace(/\s+/g, " ");
+  if (!pulito) return "";
+  return pulito.charAt(0).toUpperCase() + pulito.slice(1);
+}
+
+function sincronizzaSelectMesi(meseDaSelezionare) {
+  const select = document.getElementById("selectMeseIncassi");
+  if (!select) return;
+
+  const setMesi = new Set(mesiDisponibili.map(normalizzaNomeMese).filter(Boolean));
+  datiIncassi.forEach(d => {
+    if (d && d.mese) setMesi.add(normalizzaNomeMese(d.mese));
+  });
+  mesiArchivati.forEach(m => {
+    if (m && m.mese) setMesi.add(normalizzaNomeMese(m.mese));
+  });
+  if (meseDaSelezionare) {
+    setMesi.add(normalizzaNomeMese(meseDaSelezionare));
+  }
+
+  mesiDisponibili = Array.from(setMesi);
+
+  const valorePrecedente = meseDaSelezionare || meseAttivoSelezionato || select.value;
+  select.innerHTML = "";
+  mesiDisponibili.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m;
+    select.appendChild(opt);
+  });
+
+  if (valorePrecedente && mesiDisponibili.includes(valorePrecedente)) {
+    select.value = valorePrecedente;
+  } else if (mesiDisponibili.length > 0) {
+    select.value = mesiDisponibili[0];
+  }
+  meseAttivoSelezionato = select.value;
 }
 
 function getBarcaSalvata() {
@@ -1612,11 +1660,11 @@ function cambiaTab(idApp) {
     renderizzaGrafici();
   } else if (idApp === 'app-incassi') {
     ordinaIncassiCronologicamente();
+    sincronizzaSelectMesi();
     aggiornaTabellaIncassi();
   }
 }
 
-/* Sotto-tab nella scheda Report: Inventario vs Scheda Prodotto */
 function cambiaSubTabReport(sub) {
   const viewInv = document.getElementById("view-sub-inventario");
   const viewList = document.getElementById("view-sub-listino");
@@ -1643,6 +1691,7 @@ document.addEventListener("DOMContentLoaded", function() {
     popolaSelectBarche();
     caricaDatiLocali();
     ordinaIncassiCronologicamente();
+    sincronizzaSelectMesi(meseAttivoSelezionato);
     generaListaProdottiCassa();
     calcolaTotaleCassa();
     aggiornaTabellaIncassi();
@@ -1714,6 +1763,14 @@ function salvaDatiLocali() {
     const barcaCorrente = document.getElementById("selectBarca")?.value;
     if (barcaCorrente) salvaBarcaAttiva(barcaCorrente);
 
+    const selectMese = document.getElementById("selectMeseIncassi");
+    if (selectMese && selectMese.value) {
+      meseAttivoSelezionato = selectMese.value;
+      if (!mesiDisponibili.includes(meseAttivoSelezionato)) {
+        mesiDisponibili.unshift(meseAttivoSelezionato);
+      }
+    }
+
     localStorage.setItem("cassa_data_globale", dataGlobaleCassa);
     localStorage.setItem("cassa_bozze_barche", JSON.stringify(bozzePerBarca));
     localStorage.setItem("cassa_storico_giornate", JSON.stringify(storicoGiornate));
@@ -1722,6 +1779,8 @@ function salvaDatiLocali() {
     localStorage.setItem("cassa_storico_conteggi", JSON.stringify(storicoConteggi));
     localStorage.setItem("cassa_dati_incassi", JSON.stringify(datiIncassi));
     localStorage.setItem("cassa_mesi_archivati", JSON.stringify(mesiArchivati));
+    localStorage.setItem("cassa_mesi_disponibili", JSON.stringify(mesiDisponibili));
+    localStorage.setItem("cassa_mese_attivo", meseAttivoSelezionato);
     localStorage.setItem("cassa_prodotti_master", JSON.stringify(prodotti));
     mostraNotificaSalvataggio();
   } catch (e) { console.error("Errore salvataggio localStorage", e); }
@@ -1753,6 +1812,17 @@ function caricaDatiLocali() {
     const arch = localStorage.getItem("cassa_mesi_archivati");
     if (arch) mesiArchivati = JSON.parse(arch);
 
+    const mesiSalvati = localStorage.getItem("cassa_mesi_disponibili");
+    if (mesiSalvati) {
+      const parsedMesi = JSON.parse(mesiSalvati);
+      if (Array.isArray(parsedMesi) && parsedMesi.length > 0) {
+        mesiDisponibili = parsedMesi;
+      }
+    }
+
+    const meseAtt = localStorage.getItem("cassa_mese_attivo");
+    if (meseAtt) meseAttivoSelezionato = meseAtt;
+
     const p = localStorage.getItem("cassa_prodotti_master");
     if (p) prodotti = JSON.parse(p);
   } catch (e) { console.error("Errore caricamento localStorage", e); }
@@ -1762,11 +1832,11 @@ function caricaDatiLocali() {
   }
 
   ordinaIncassiCronologicamente();
+  sincronizzaSelectMesi(meseAttivoSelezionato);
   caricaBozzaBarcaCorrente();
   renderizzaStorici();
 }
 
-/* Sincronizza la data su tutte le barche quando viene modificata */
 function aggiornaDataGlobale(nuovaData) {
   dataGlobaleCassa = nuovaData;
   listaBarche.forEach(b => {
@@ -1815,7 +1885,6 @@ function caricaBozzaBarcaCorrente() {
     p.qtaPen = qtaSaved[p.id + '_pen'] || 0;
     p.qtaBuo = qtaSaved[p.id + '_buo'] || 0;
     p.qtaComando = qtaSaved[p.id + '_comando'] || 0;
-    // Il prezzo buono default del listino ha la priorità se non sovrascritto manualmente
     const defaultBuo = p.prezzoBuo !== undefined ? parseFloat(p.prezzoBuo) : 1.0;
     p.prezzoBuo = prezziBuoSaved[p.id] !== undefined ? parseFloat(prezziBuoSaved[p.id]) : defaultBuo;
 
@@ -2177,15 +2246,12 @@ function salvaGiornataInStorico() {
   const tsData = parseDataItaliana(data) || Date.now();
   const dObj = new Date(tsData);
   const meseRecord = dObj.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-  const meseFormattato = meseRecord.charAt(0).toUpperCase() + meseRecord.slice(1);
+  const meseFormattato = normalizzaNomeMese(meseRecord);
 
-  const selectMese = document.getElementById("selectMeseIncassi");
-  if (selectMese && !Array.from(selectMese.options).some(o => o.value === meseFormattato)) {
-    const opt = document.createElement("option");
-    opt.value = meseFormattato;
-    opt.textContent = meseFormattato;
-    selectMese.insertBefore(opt, selectMese.firstChild);
+  if (meseFormattato && !mesiDisponibili.includes(meseFormattato)) {
+    mesiDisponibili.unshift(meseFormattato);
   }
+  sincronizzaSelectMesi(meseFormattato);
 
   const recordIncasso = {
     mese: meseFormattato,
@@ -2199,7 +2265,6 @@ function salvaGiornataInStorico() {
   datiIncassi.push(recordIncasso);
   ordinaIncassiCronologicamente();
 
-  /* Avanza automaticamente la data al giorno successivo (+1 giorno) e sincronizzala su tutte le barche */
   const dataGiornoSuccessivo = calcolaGiornoSuccessivoItaliano(data);
   dataGlobaleCassa = dataGiornoSuccessivo;
 
@@ -2680,12 +2745,18 @@ function svuotaStoricoCarichi() { storicoCarichi = []; salvaDatiLocali(); render
 function svuotaStoricoTrasferimenti() { storicoTrasferimenti = []; salvaDatiLocali(); renderizzaStorici(); mostraAvviso("Registro spostamenti svuotato."); }
 
 function cambiaMeseCorrente() {
+  const select = document.getElementById("selectMeseIncassi");
+  if (select && select.value) {
+    meseAttivoSelezionato = select.value;
+    salvaDatiLocali();
+  }
   aggiornaTabellaIncassi();
 }
 
 function aggiornaTabellaIncassi() {
   ordinaIncassiCronologicamente();
-  const meseSelezionato = document.getElementById("selectMeseIncassi").value;
+  const select = document.getElementById("selectMeseIncassi");
+  const meseSelezionato = select ? select.value : meseAttivoSelezionato;
   const filtro = document.getElementById("txtFiltro").value.toLowerCase();
   const tbody = document.querySelector("#tabellaIncassi tbody");
   if(!tbody) return;
@@ -2708,7 +2779,7 @@ function aggiornaTabellaIncassi() {
   const datiFiltrati = datiIncassi
     .map((item, realIndex) => ({ item, realIndex }))
     .filter(({ item }) => {
-      const matchMese = item.mese === meseSelezionato;
+      const matchMese = normalizzaNomeMese(item.mese) === normalizzaNomeMese(meseSelezionato);
       const matchFiltro = item.data.toLowerCase().includes(filtro) || item.postazione.toLowerCase().includes(filtro);
       return matchMese && matchFiltro;
     });
@@ -2776,7 +2847,7 @@ function chiudiEArchiviaMeseCorrente() {
     return;
   }
 
-  const datiMese = datiIncassi.filter(d => d.mese === meseSelezionato);
+  const datiMese = datiIncassi.filter(d => normalizzaNomeMese(d.mese) === normalizzaNomeMese(meseSelezionato));
   if (datiMese.length === 0) {
     mostraAvviso("Nessun dato presente per il mese selezionato.");
     return;
@@ -2845,8 +2916,10 @@ function aggiornaListaMesiArchivati() {
 }
 
 function apriModalNuovoMese() {
-  document.getElementById("inputNuovoMeseNome").value = "";
+  const input = document.getElementById("inputNuovoMeseNome");
+  input.value = "";
   document.getElementById("modalNuovoMese").style.display = "flex";
+  setTimeout(() => input.focus(), 50);
 }
 
 function chiudiModalNuovoMese() {
@@ -2854,28 +2927,30 @@ function chiudiModalNuovoMese() {
 }
 
 function confermaNuovoMese() {
-  const nome = document.getElementById("inputNuovoMeseNome").value.trim();
+  const nome = normalizzaNomeMese(document.getElementById("inputNuovoMeseNome").value);
   if (!nome) {
     mostraAvviso("Inserisci un nome valido per il mese.");
     return;
   }
-  const select = document.getElementById("selectMeseIncassi");
-  if (!Array.from(select.options).some(o => o.value === nome)) {
-    const opt = document.createElement("option");
-    opt.value = nome;
-    opt.textContent = nome;
-    select.insertBefore(opt, select.firstChild);
+
+  if (!mesiDisponibili.includes(nome)) {
+    mesiDisponibili.unshift(nome);
   }
-  select.value = nome;
+  meseAttivoSelezionato = nome;
+  sincronizzaSelectMesi(nome);
+  salvaDatiLocali();
   chiudiModalNuovoMese();
   aggiornaTabellaIncassi();
-  mostraAvviso(`Mese "${nome}" selezionato.`);
+  mostraAvviso(`✅ Mese "${nome}" aggiunto e salvato.`);
 }
 
 function ripristinaDefaultIncassi() {
   datiIncassi = [...datiPrecaricatiDefault];
   mesiArchivati = [...mesiArchivatiDefault];
+  mesiDisponibili = [...mesiDefaultLista];
+  meseAttivoSelezionato = "Novembre 2026";
   ordinaIncassiCronologicamente();
+  sincronizzaSelectMesi(meseAttivoSelezionato);
   salvaDatiLocali();
   aggiornaTabellaIncassi();
   aggiornaListaMesiArchivati();
@@ -2933,7 +3008,6 @@ function modificaCampoProdotto(idProd, campo, valore) {
     const num = Math.max(0, parseFloat(valore) || 0);
     prod[campo] = num;
 
-    // Se modifico il prezzo Buono Equipaggio dal listino, aggiorno anche le bozze attive sulle barche
     if (campo === 'prezzoBuo') {
       listaBarche.forEach(b => {
         if (bozzePerBarca[b] && bozzePerBarca[b].prezziBuo) {
@@ -3360,6 +3434,8 @@ function esportaDatiJSON() {
   const backupData = {
     barcaAttiva: getBarcaSalvata(),
     dataGlobaleCassa,
+    mesiDisponibili,
+    meseAttivoSelezionato,
     bozzePerBarca, storicoGiornate, storicoTrasferimenti, storicoCarichi, storicoConteggi, datiIncassi, mesiArchivati, prodotti
   };
   const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -3383,6 +3459,8 @@ function importaDatiJSON(event) {
         document.getElementById("filtroBarcaProdotti").value = data.barcaAttiva;
       }
       if (data.dataGlobaleCassa) dataGlobaleCassa = data.dataGlobaleCassa;
+      if (Array.isArray(data.mesiDisponibili)) mesiDisponibili = data.mesiDisponibili;
+      if (data.meseAttivoSelezionato) meseAttivoSelezionato = data.meseAttivoSelezionato;
       if (data.bozzePerBarca) bozzePerBarca = data.bozzePerBarca;
       if (data.storicoGiornate) storicoGiornate = data.storicoGiornate;
       if (data.storicoTrasferimenti) storicoTrasferimenti = data.storicoTrasferimenti;
@@ -3393,6 +3471,7 @@ function importaDatiJSON(event) {
       if (data.prodotti) prodotti = data.prodotti;
 
       ordinaIncassiCronologicamente();
+      sincronizzaSelectMesi(meseAttivoSelezionato);
       salvaDatiLocali();
       caricaBozzaBarcaCorrente();
       renderizzaStoricoConteggi();
