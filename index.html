@@ -6,6 +6,8 @@
 <title>Hub Gestionale Cassa & Flotta</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 :root {
@@ -1120,7 +1122,7 @@ th {
   📌 <b>Come fare la conta del magazzino:</b><br>
   1. Seleziona la <b>Barca</b>.<br>
   2. Inserisci in <b>Conta Reale (Fisica)</b> i pezzi effettivi a bordo.<br>
-  3. Premi <b>"💾 Salva Conta Inventario & Allinea Magazzino"</b> per registrare la rettifica.
+  3. Premi <b>"💾 Salva Conta Inventario & Allinea Magazzino"</b> per registrare la rettifica oppure <b>"📄 Genera PDF Conta & Invia WhatsApp"</b>.
   </div>
 
   <div class="settings-grid" style="margin-bottom: 8px;">
@@ -1167,8 +1169,9 @@ th {
   </table>
   </div>
 
-  <div style="margin-top: 8px;">
+  <div class="actions-box" style="margin-top: 8px;">
   <button type="button" class="btn btn-primary btn-full" onclick="applicaContaFisicaInventario()">💾 Salva Conta Inventario & Allinea Magazzino</button>
+  <button type="button" class="btn btn-success btn-full" onclick="generaPDFEInviaWhatsAppConta()">📄 Genera PDF Conta & Invia WhatsApp</button>
   </div>
 
   <div class="storico-section" style="margin-top: 12px; background: rgba(30, 41, 59, 0.9);">
@@ -1213,7 +1216,6 @@ th {
   Modifica qui i prezzi di <b>Passeggeri</b>, <b>Pendolari</b> e <b>Buono Equipaggio</b> (oppure aggiungi un nuovo prodotto). Ogni modifica aggiorna istantaneamente la Cassa su tutte le barche.
   </div>
 
-  <!-- Form Aggiungi Nuovo Prodotto -->
   <div class="storico-section" style="margin-top: 0; margin-bottom: 10px;">
     <h3 style="font-size: 0.85rem; margin-bottom: 6px; color: #34d399;">➕ Aggiungi Nuovo Prodotto al Listino</h3>
     <div class="settings-grid" style="margin-bottom: 6px;">
@@ -2382,6 +2384,187 @@ function renderizzaStorici() {
   renderizzaStoricoConteggi();
 }
 
+function raccogliDatiContaCorrente(barcaSel) {
+  const righe = [];
+  let valoreMerceTotale = 0;
+  let pezziTotaliContati = 0;
+  let diffPezziTotale = 0;
+  let diffValoreTotale = 0;
+
+  prodotti.forEach(p => {
+    let passTot = 0, penTot = 0, buoTot = 0, comandoTot = 0;
+    storicoGiornate.forEach(g => {
+      if (g.barca === barcaSel && Array.isArray(g.dettaglioPezzi)) {
+        const itemP = g.dettaglioPezzi.find(x => x.id === p.id);
+        if (itemP) {
+          passTot += (itemP.pass || 0);
+          penTot += (itemP.pen || 0);
+          buoTot += (itemP.buo || 0);
+          comandoTot += (itemP.comando || 0);
+        }
+      }
+    });
+    const sumPezziVenduti = passTot + penTot + buoTot + comandoTot + (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
+
+    let stockIniziale = p.stock;
+    const bStock = bozzePerBarca[barcaSel] && bozzePerBarca[barcaSel].stock ? bozzePerBarca[barcaSel].stock[p.id] : undefined;
+    if (bStock !== undefined) stockIniziale = bStock;
+
+    const giacenzaTeorica = Math.max(0, stockIniziale - sumPezziVenduti);
+    const inputReale = document.getElementById(`conta_reale_${p.id}`);
+    const qtaReale = inputReale ? Math.max(0, parseInt(inputReale.value) || 0) : giacenzaTeorica;
+    const diffPz = qtaReale - giacenzaTeorica;
+    const diffEur = diffPz * p.p;
+    const valReale = qtaReale * p.p;
+
+    valoreMerceTotale += valReale;
+    pezziTotaliContati += qtaReale;
+    diffPezziTotale += diffPz;
+    diffValoreTotale += diffEur;
+
+    righe.push({
+      id: p.id,
+      nome: p.n,
+      prezzo: p.p,
+      teorica: giacenzaTeorica,
+      reale: qtaReale,
+      diffPz: diffPz,
+      diffEur: diffEur,
+      valReale: valReale
+    });
+  });
+
+  return {
+    barca: barcaSel,
+    data: new Date().toLocaleDateString('it-IT') + ' ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}),
+    operatore: (document.getElementById("txtOperatore")?.value || "").trim() || "Non indicato",
+    valoreTotale: valoreMerceTotale,
+    pezziTotali: pezziTotaliContati,
+    diffPezziTotale,
+    diffValoreTotale,
+    righe
+  };
+}
+
+async function generaPDFEInviaWhatsAppConta(idConteggio) {
+  const barcaSel = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  let rec = null;
+  if (idConteggio) {
+    rec = storicoConteggi.find(c => c.id === idConteggio);
+  }
+  if (!rec) {
+    rec = raccogliDatiContaCorrente(barcaSel);
+  }
+
+  const righe = rec.righe || [];
+  const diffPzTot = rec.diffPezziTotale !== undefined ? rec.diffPezziTotale : righe.reduce((acc, x) => acc + (x.diffPz || 0), 0);
+  const diffEurTot = rec.diffValoreTotale !== undefined ? rec.diffValoreTotale : righe.reduce((acc, x) => acc + (x.diffEur || 0), 0);
+  const operatore = rec.operatore || (document.getElementById("txtOperatore")?.value || "Non indicato");
+
+  const dataPulitaFile = String(rec.data || "").replace(/[^0-9A-Za-z_-]+/g, "_");
+  const barcaPulitaFile = String(rec.barca || "BARCA").replace(/[^0-9A-Za-z_-]+/g, "_");
+  const nomeFilePDF = `Conta_Fisica_${barcaPulitaFile}_${dataPulitaFile}.pdf`;
+
+  let pdfGenerato = false;
+  let pdfFileObj = null;
+
+  try {
+    const jsPDFCtor = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+    if (jsPDFCtor) {
+      const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("REPORT CONTA FISICA INVENTARIO DI BORDO", 14, 12);
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Barca: ${rec.barca}   |   Data/Ora: ${rec.data}   |   Addetto: ${operatore}`, 14, 21);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(
+        `Pezzi Contati: ${rec.pezziTotali} pz   |   Valore Rimanenza: EUR ${Number(rec.valoreTotale || 0).toFixed(2)}   |   Diff. Valore: ${diffEurTot >= 0 ? "+" : ""}EUR ${Number(diffEurTot).toFixed(2)} (${diffPzTot >= 0 ? "+" : ""}${diffPzTot} pz)`,
+        14,
+        36
+      );
+
+      const tableRows = righe.map(r => [
+        r.nome,
+        `EUR ${Number(r.prezzo || 0).toFixed(2)}`,
+        `${r.teorica} pz`,
+        `${r.reale} pz`,
+        `${r.diffPz >= 0 ? "+" : ""}${r.diffPz} pz`,
+        `${r.diffEur >= 0 ? "+" : ""}EUR ${Number(r.diffEur || 0).toFixed(2)}`,
+        `EUR ${Number(r.valReale || 0).toFixed(2)}`
+      ]);
+
+      if (typeof doc.autoTable === "function") {
+        doc.autoTable({
+          startY: 42,
+          head: [["Prodotto", "Prezzo", "Teorica", "Conta Reale", "Diff. pz", "Diff. EUR", "Valore Stock"]],
+          body: tableRows,
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: "bold" },
+          alternateRowStyles: { fillColor: [241, 245, 249] },
+          margin: { left: 14, right: 14 }
+        });
+      }
+
+      doc.save(nomeFilePDF);
+      pdfGenerato = true;
+
+      if (typeof File === "function") {
+        const blob = doc.output("blob");
+        pdfFileObj = new File([blob], nomeFilePDF, { type: "application/pdf" });
+      }
+    }
+  } catch (err) {
+    console.error("Errore generazione PDF:", err);
+  }
+
+  const righeRilevanti = righe.filter(r => r.diffPz !== 0 || r.reale > 0);
+  const elencoSintesi = righeRilevanti
+    .slice(0, 25)
+    .map(r => {
+      const diffTxt = r.diffPz !== 0 ? ` (Diff: ${r.diffPz >= 0 ? "+" : ""}${r.diffPz} pz)` : "";
+      return `• ${r.nome}: ${r.reale} pz${diffTxt}`;
+    })
+    .join("\n");
+
+  const testoWhatsApp =
+    `📋 *CONTA FISICA INVENTARIO - ${rec.barca}*\n` +
+    `📅 Data: ${rec.data}\n` +
+    `👤 Addetto: ${operatore}\n` +
+    `📦 Pezzi totali a bordo: *${rec.pezziTotali} pz*\n` +
+    `💶 Valore rimanenza reale: *€ ${Number(rec.valoreTotale || 0).toFixed(2)}*\n` +
+    `⚖️ Differenza vs teorica: *${diffPzTot >= 0 ? "+" : ""}${diffPzTot} pz* (${diffEurTot >= 0 ? "+" : ""}€ ${Number(diffEurTot).toFixed(2)})\n` +
+    (elencoSintesi ? `\n*Dettaglio:*\n${elencoSintesi}` : "") +
+    (pdfGenerato ? `\n\n📎 *PDF scaricato:* ${nomeFilePDF} (allegalo in chat se non aperto in automatico)` : "");
+
+  if (pdfFileObj && navigator.canShare && navigator.canShare({ files: [pdfFileObj] })) {
+    try {
+      await navigator.share({
+        title: `Conta Fisica ${rec.barca}`,
+        text: testoWhatsApp,
+        files: [pdfFileObj]
+      });
+      mostraAvviso("✅ PDF condiviso e pronto per WhatsApp.");
+      return;
+    } catch (shareErr) {
+      if (shareErr && shareErr.name === "AbortError") return;
+    }
+  }
+
+  mostraAvviso(pdfGenerato
+    ? `✅ PDF "${nomeFilePDF}" generato! Apro WhatsApp...`
+    : "Apro WhatsApp con il riepilogo della conta..."
+  );
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(testoWhatsApp)}`, "_blank");
+}
+
 function renderizzaStoricoConteggi() {
   const div = document.getElementById("listaStoricoConteggi");
   if (!div) return;
@@ -2402,6 +2585,9 @@ function renderizzaStoricoConteggi() {
         <div class="storico-dettaglio">
           Valore Merce Rimanente a Bordo: <b style="color:#34d399;">€${c.valoreTotale.toFixed(2)}</b><br>
           Pezzi Totali Contati: <b>${c.pezziTotali} pz</b>
+        </div>
+        <div class="storico-actions">
+          <button type="button" class="btn btn-success" style="font-size:0.72rem; padding:5px 10px; min-height:30px; width:auto;" onclick="generaPDFEInviaWhatsAppConta(${c.id})">📄 PDF & WhatsApp</button>
         </div>
       </div>
     `;
@@ -2495,7 +2681,6 @@ function inviaWhatsApp() {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
-/* CARICO BOLLA INTELLIGENTE */
 function apriModalCaricoMerce() {
   const barcaDest = document.getElementById("selectBarca").value;
   document.getElementById("caricoBarcaDest").value = barcaDest;
@@ -2958,9 +3143,6 @@ function ripristinaDefaultIncassi() {
   mostraAvviso("Incassi ripristinati ai valori predefiniti.");
 }
 
-/* =========================================================
-   SCHEDA PRODOTTO & MODIFICA PREZZI IN REPORT
-   ========================================================= */
 function renderizzaSchedaProdotti() {
   const tbody = document.querySelector("#tabellaSchedaProdotti tbody");
   if (!tbody) return;
@@ -3287,23 +3469,16 @@ function applicaContaFisicaInventario() {
     return;
   }
 
+  const snapshot = raccogliDatiContaCorrente(barcaSel);
+
   if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
   if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
 
-  let valoreMerceTotale = 0;
-  let pezziTotaliContati = 0;
-
-  prodotti.forEach(p => {
-    const inputReale = document.getElementById(`conta_reale_${p.id}`);
-    if (inputReale) {
-      const qtaReale = Math.max(0, parseInt(inputReale.value) || 0);
-      bozzePerBarca[barcaSel].stock[p.id] = qtaReale;
-      valoreMerceTotale += (qtaReale * p.p);
-      pezziTotaliContati += qtaReale;
-
-      if (document.getElementById("selectBarca").value === barcaSel) {
-        p.stock = qtaReale;
-      }
+  snapshot.righe.forEach(r => {
+    bozzePerBarca[barcaSel].stock[r.id] = r.reale;
+    const prodObj = prodotti.find(p => p.id === r.id);
+    if (prodObj && document.getElementById("selectBarca").value === barcaSel) {
+      prodObj.stock = r.reale;
     }
   });
 
@@ -3332,10 +3507,14 @@ function applicaContaFisicaInventario() {
 
   const logRec = {
     id: Date.now(),
-    data: new Date().toLocaleDateString('it-IT') + ' ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}),
+    data: snapshot.data,
+    operatore: snapshot.operatore,
     barca: barcaSel,
-    valoreTotale: valoreMerceTotale,
-    pezziTotali: pezziTotaliContati
+    valoreTotale: snapshot.valoreTotale,
+    pezziTotali: snapshot.pezziTotali,
+    diffPezziTotale: snapshot.diffPezziTotale,
+    diffValoreTotale: snapshot.diffValoreTotale,
+    righe: snapshot.righe
   };
   storicoConteggi.unshift(logRec);
 
