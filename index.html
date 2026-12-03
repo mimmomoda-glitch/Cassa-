@@ -620,6 +620,23 @@ input:focus, select:focus {
   border: 1px solid #34d399;
   border-radius: 6px;
 }
+.btn-stock-mini {
+  width: 32px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #334155;
+  color: white;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-stock-mini:active {
+  background: var(--primary);
+}
 .actions-box {
   display: grid;
   grid-template-columns: 1fr;
@@ -838,17 +855,17 @@ th {
 }
 .sub-tabs-report {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
   margin-bottom: 10px;
 }
 .sub-tab-btn {
   background: var(--subcard-bg);
   border: 1px solid var(--border);
   color: var(--text-muted);
-  padding: 8px;
+  padding: 8px 4px;
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
   text-align: center;
@@ -895,7 +912,10 @@ th {
 <div class="container">
 <h2 class="title-centered">
   <span>Controllo Cassa Touch</span>
-  <button type="button" class="btn btn-secondary" id="btnToggleVistaCassa" onclick="toggleVistaCassa()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 30px; width: auto; background: #4f46e5; color: white;">🎛️ Vista Dettaglio</button>
+  <div style="display:flex; gap:4px;">
+    <button type="button" class="btn btn-secondary" onclick="apriModificaInventarioRapida()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 30px; width: auto; background: #0284c7; color: white;">✏️ Modifica Stock</button>
+    <button type="button" class="btn btn-secondary" id="btnToggleVistaCassa" onclick="toggleVistaCassa()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 30px; width: auto; background: #4f46e5; color: white;">🎛️ Vista Dettaglio</button>
+  </div>
 </h2>
 
 <div class="settings-grid">
@@ -1108,12 +1128,13 @@ th {
 <!-- SETTORE 3: REPORT INVENTARIO & SCHEDA PRODOTTO -->
 <div id="app-report-prodotti" class="app-view">
 <div class="container">
-<h2 class="title-centered">📦 Report & Scheda Prodotto</h2>
+<h2 class="title-centered">📦 Inventario & Scheda Prodotto</h2>
 
-<!-- SOTTO-NAVIGAZIONE TRA CONTA INVENTARIO E LISTINO PREZZI -->
+<!-- SOTTO-NAVIGAZIONE TRA CONTA INVENTARIO, MODIFICA INVENTARIO E LISTINO PREZZI -->
 <div class="sub-tabs-report">
-  <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Conta Inventario</button>
-  <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Scheda Prodotto & Prezzi</button>
+  <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Conta Fisica</button>
+  <button type="button" class="sub-tab-btn" id="btnSubModificaStock" onclick="cambiaSubTabReport('modifica-stock')">✏️ Modifica Stock</button>
+  <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Listino & Nuovi</button>
 </div>
 
 <!-- VISTA 3A: CONTEGGIO FISICO INVENTARIO -->
@@ -1209,11 +1230,52 @@ th {
   </div>
 </div>
 
-<!-- VISTA 3B: SCHEDA PRODOTTO & MODIFICA PREZZI -->
+<!-- VISTA 3B: MODIFICA INVENTARIO & GIACENZE -->
+<div id="view-sub-modifica-stock" style="display: none;">
+  <div class="info-box-inventario" style="border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: #e0f2fe;">
+  ✏️ <b>Modifica Diretta Inventario di Bordo:</b><br>
+  Aggiungi o correggi rapidamente i pezzi caricati in magazzino per la barca selezionata (es. rifornimenti extra, rettifiche rapide o azzeramenti). Ogni modifica aggiorna subito la Cassa!
+  </div>
+
+  <div class="settings-grid" style="margin-bottom: 8px;">
+    <div class="settings-field" style="grid-column: span 2;">
+      <label for="selectBarcaModificaStock">Barca da Modificare:</label>
+      <select id="selectBarcaModificaStock" onchange="cambiaBarcaDaModificaStock()"></select>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 8px; display: flex; gap: 6px;">
+    <input type="text" id="cercaProdottoModificaStock" placeholder="🔍 Cerca prodotto da modificare..." oninput="filtraTabellaModificaStock()">
+    <button type="button" class="btn btn-secondary" onclick="impostaTuttiStockAZero()" style="width: auto; white-space: nowrap; font-size: 0.72rem; background:#991b1b; color:#fca5a5;">Azzera Tutto</button>
+  </div>
+
+  <div class="table-responsive">
+    <table id="tabellaModificaStock">
+      <thead>
+        <tr>
+          <th>Prodotto</th>
+          <th>Stock Base</th>
+          <th>Venduti Oggi</th>
+          <th>Disp. Attuale</th>
+          <th>Aggiungi / Togli</th>
+          <th>Imposta Totale</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="actions-box" style="margin-top: 8px;">
+    <button type="button" class="btn btn-success btn-full" onclick="salvaTutteModificheStock()">✅ Conferma & Salva Inventario Barca</button>
+    <button type="button" class="btn btn-primary btn-full" onclick="cambiaSubTabReport('listino')">➕ Manca un prodotto? Aggiungilo qui</button>
+  </div>
+</div>
+
+<!-- VISTA 3C: SCHEDA PRODOTTO & MODIFICA PREZZI -->
 <div id="view-sub-listino" style="display: none;">
   <div class="info-box-inventario" style="border-color: #c084fc; background: rgba(192, 132, 252, 0.12); color: #f3e8ff;">
   🏷️ <b>Scheda Prodotto & Listino Prezzi:</b><br>
-  Modifica qui i prezzi di <b>Passeggeri</b>, <b>Pendolari</b> e <b>Buono Equipaggio</b> (oppure aggiungi un nuovo prodotto). Ogni modifica aggiorna istantaneamente la Cassa su tutte le barche.
+  Aggiungi nuovi prodotti oppure modifica i prezzi di <b>Passeggeri</b>, <b>Pendolari</b> e <b>Buono Equipaggio</b>. Ogni modifica aggiorna istantaneamente la Cassa su tutte le barche.
   </div>
 
   <div class="storico-section" style="margin-top: 0; margin-bottom: 10px;">
@@ -1400,7 +1462,7 @@ th {
 </button>
 <button type="button" class="nav-item" data-app="app-report-prodotti">
 <span class="nav-icon">📦</span>
-<span>Report</span>
+<span>Inventario</span>
 </button>
 <button type="button" class="nav-item" data-app="app-grafici">
 <span class="nav-icon">📈</span>
@@ -1623,24 +1685,35 @@ function salvaBarcaAttiva(nomeBarca) {
 function popolaSelectBarche() {
   const selectCassa = document.getElementById("selectBarca");
   const selectFiltroProdotti = document.getElementById("filtroBarcaProdotti");
+  const selectModificaStock = document.getElementById("selectBarcaModificaStock");
 
   if(!selectCassa) return;
   selectCassa.innerHTML = "";
-  selectFiltroProdotti.innerHTML = "";
+  if(selectFiltroProdotti) selectFiltroProdotti.innerHTML = "";
+  if(selectModificaStock) selectModificaStock.innerHTML = "";
 
   listaBarche.forEach(barca => {
     let opt1 = document.createElement("option");
     opt1.value = barca; opt1.textContent = barca;
     selectCassa.appendChild(opt1);
 
-    let opt3 = document.createElement("option");
-    opt3.value = barca; opt3.textContent = barca;
-    selectFiltroProdotti.appendChild(opt3);
+    if(selectFiltroProdotti) {
+      let opt3 = document.createElement("option");
+      opt3.value = barca; opt3.textContent = barca;
+      selectFiltroProdotti.appendChild(opt3);
+    }
+
+    if(selectModificaStock) {
+      let opt4 = document.createElement("option");
+      opt4.value = barca; opt4.textContent = barca;
+      selectModificaStock.appendChild(opt4);
+    }
   });
 
   const barcaIniziale = getBarcaSalvata();
   selectCassa.value = barcaIniziale;
-  selectFiltroProdotti.value = barcaIniziale;
+  if(selectFiltroProdotti) selectFiltroProdotti.value = barcaIniziale;
+  if(selectModificaStock) selectModificaStock.value = barcaIniziale;
 }
 
 function cambiaTab(idApp) {
@@ -1657,6 +1730,7 @@ function cambiaTab(idApp) {
 
   if (idApp === 'app-report-prodotti') {
     aggiornaReportProdotti();
+    renderizzaModificaStock();
     renderizzaSchedaProdotti();
   } else if (idApp === 'app-grafici') {
     renderizzaGrafici();
@@ -1667,22 +1741,36 @@ function cambiaTab(idApp) {
   }
 }
 
+function apriModificaInventarioRapida() {
+  cambiaTab('app-report-prodotti');
+  cambiaSubTabReport('modifica-stock');
+}
+
 function cambiaSubTabReport(sub) {
   const viewInv = document.getElementById("view-sub-inventario");
+  const viewMod = document.getElementById("view-sub-modifica-stock");
   const viewList = document.getElementById("view-sub-listino");
   const btnInv = document.getElementById("btnSubInventario");
+  const btnMod = document.getElementById("btnSubModificaStock");
   const btnList = document.getElementById("btnSubListino");
+
+  viewInv.style.display = "none";
+  viewMod.style.display = "none";
+  viewList.style.display = "none";
+  btnInv.classList.remove("active");
+  btnMod.classList.remove("active");
+  btnList.classList.remove("active");
 
   if (sub === 'inventario') {
     viewInv.style.display = "block";
-    viewList.style.display = "none";
     btnInv.classList.add("active");
-    btnList.classList.remove("active");
     aggiornaReportProdotti();
+  } else if (sub === 'modifica-stock') {
+    viewMod.style.display = "block";
+    btnMod.classList.add("active");
+    renderizzaModificaStock();
   } else {
-    viewInv.style.display = "none";
     viewList.style.display = "block";
-    btnInv.classList.remove("active");
     btnList.classList.add("active");
     renderizzaSchedaProdotti();
   }
@@ -1699,6 +1787,7 @@ document.addEventListener("DOMContentLoaded", function() {
     aggiornaTabellaIncassi();
     aggiornaListaMesiArchivati();
     aggiornaReportProdotti();
+    renderizzaModificaStock();
     renderizzaSchedaProdotti();
     renderizzaGrafici();
 
@@ -1848,21 +1937,40 @@ function aggiornaDataGlobale(nuovaData) {
   salvaBozzaCassaInTempoReale();
 }
 
+function sincronizzaTuttiSelettoriBarca(barca) {
+  salvaBarcaAttiva(barca);
+  const s1 = document.getElementById("selectBarca");
+  const s2 = document.getElementById("filtroBarcaProdotti");
+  const s3 = document.getElementById("selectBarcaModificaStock");
+  if (s1) s1.value = barca;
+  if (s2) s2.value = barca;
+  if (s3) s3.value = barca;
+}
+
 function cambiaBarcaCorrente() {
   const b = document.getElementById("selectBarca").value;
-  salvaBarcaAttiva(b);
-  document.getElementById("filtroBarcaProdotti").value = b;
+  sincronizzaTuttiSelettoriBarca(b);
   caricaBozzaBarcaCorrente();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
   mostraNotificaSalvataggio();
 }
 
 function cambiaBarcaDaReport() {
   const b = document.getElementById("filtroBarcaProdotti").value;
-  salvaBarcaAttiva(b);
-  document.getElementById("selectBarca").value = b;
+  sincronizzaTuttiSelettoriBarca(b);
   caricaBozzaBarcaCorrente();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
+  mostraNotificaSalvataggio();
+}
+
+function cambiaBarcaDaModificaStock() {
+  const b = document.getElementById("selectBarcaModificaStock").value;
+  sincronizzaTuttiSelettoriBarca(b);
+  caricaBozzaBarcaCorrente();
+  aggiornaReportProdotti();
+  renderizzaModificaStock();
   mostraNotificaSalvataggio();
 }
 
@@ -2288,6 +2396,7 @@ function salvaGiornataInStorico() {
   calcolaTotaleCassa();
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
   renderizzaGrafici();
 
   mostraAvviso(`✅ Giornata salvata! Nuova data attiva: ${dataGiornoSuccessivo}`);
@@ -2646,6 +2755,7 @@ function riapriEModificaGiornata(id) {
   calcolaTotaleCassa();
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
   renderizzaStorici();
 
   cambiaTab('app-cassa');
@@ -2820,6 +2930,7 @@ function confermaEStampaCarico() {
 
   salvaDatiLocali();
   caricaBozzaBarcaCorrente();
+  renderizzaModificaStock();
   renderizzaStorici();
   chiudiModalCaricoMerce();
   mostraAvviso("Carico registrato e magazzino aggiornato.");
@@ -2921,6 +3032,7 @@ function confermaTrasferimentoMerci() {
 
   salvaDatiLocali();
   caricaBozzaBarcaCorrente();
+  renderizzaModificaStock();
   renderizzaStorici();
   chiudiModalTrasferimento();
   mostraAvviso("Spostamento completato.");
@@ -3143,6 +3255,164 @@ function ripristinaDefaultIncassi() {
   mostraAvviso("Incassi ripristinati ai valori predefiniti.");
 }
 
+/* === FUNZIONE MODIFICA INVENTARIO & STOCK PER BARCA === */
+function renderizzaModificaStock() {
+  const tbody = document.querySelector("#tabellaModificaStock tbody");
+  const selectBarca = document.getElementById("selectBarcaModificaStock");
+  if (!tbody || !selectBarca) return;
+
+  const barcaSel = selectBarca.value || getBarcaSalvata();
+  if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
+  if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
+
+  const barcaCassaAttiva = document.getElementById("selectBarca")?.value || getBarcaSalvata();
+  const qtaBozzaBarca = bozzePerBarca[barcaSel].quantita || {};
+
+  tbody.innerHTML = "";
+
+  prodotti.forEach(p => {
+    const stockBase = bozzePerBarca[barcaSel].stock[p.id] !== undefined
+      ? bozzePerBarca[barcaSel].stock[p.id]
+      : p.stock;
+
+    let vendutiOggi = 0;
+    if (barcaSel === barcaCassaAttiva) {
+      vendutiOggi = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
+    } else {
+      vendutiOggi = (qtaBozzaBarca[p.id + '_pass'] || 0) +
+                    (qtaBozzaBarca[p.id + '_pen'] || 0) +
+                    (qtaBozzaBarca[p.id + '_buo'] || 0) +
+                    (qtaBozzaBarca[p.id + '_comando'] || 0);
+    }
+
+    const dispAttuale = stockBase - vendutiOggi;
+    const coloreDisp = dispAttuale <= 5 ? "#f87171" : "#34d399";
+
+    const tr = document.createElement("tr");
+    tr.id = "row_modstock_" + p.id;
+    tr.innerHTML = `
+      <td><span>${p.i}</span> <b>${p.n}</b></td>
+      <td style="font-weight:800; color:#94a3b8;">${stockBase} pz</td>
+      <td style="color:#fb923c; font-weight:700;">${vendutiOggi} pz</td>
+      <td style="font-weight:800; color:${coloreDisp};">${dispAttuale} pz</td>
+      <td>
+        <div style="display:flex; gap:3px; align-items:center;">
+          <button type="button" class="btn-stock-mini" style="color:#f87171;" onclick="variaStockBarca('${p.id}', -1)" title="-1">-1</button>
+          <button type="button" class="btn-stock-mini" style="color:#34d399;" onclick="variaStockBarca('${p.id}', 1)" title="+1">+1</button>
+          <button type="button" class="btn-stock-mini" style="color:#38bdf8; width:36px;" onclick="variaStockBarca('${p.id}', 6)" title="+6">+6</button>
+          <button type="button" class="btn-stock-mini" style="color:#38bdf8; width:38px;" onclick="variaStockBarca('${p.id}', 12)" title="+12">+12</button>
+        </div>
+      </td>
+      <td>
+        <input type="number" class="input-inventario-reale" id="input_modstock_${p.id}" value="${stockBase}" min="0" onchange="impostaStockBarcaDiretto('${p.id}', this.value)">
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  filtraTabellaModificaStock();
+}
+
+function variaStockBarca(idProd, delta) {
+  const barcaSel = document.getElementById("selectBarcaModificaStock")?.value || getBarcaSalvata();
+  const prod = prodotti.find(p => p.id === idProd);
+  if (!prod) return;
+
+  if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
+  if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
+
+  const attuale = bozzePerBarca[barcaSel].stock[idProd] !== undefined
+    ? bozzePerBarca[barcaSel].stock[idProd]
+    : prod.stock;
+  const nuovoVal = Math.max(0, attuale + delta);
+
+  bozzePerBarca[barcaSel].stock[idProd] = nuovoVal;
+  if (document.getElementById("selectBarca")?.value === barcaSel) {
+    prod.stock = nuovoVal;
+  }
+
+  vibraFeedback();
+  salvaDatiLocali();
+  renderizzaModificaStock();
+  generaListaProdottiCassa();
+  aggiornaReportProdotti();
+}
+
+function impostaStockBarcaDiretto(idProd, valore) {
+  const barcaSel = document.getElementById("selectBarcaModificaStock")?.value || getBarcaSalvata();
+  const prod = prodotti.find(p => p.id === idProd);
+  if (!prod) return;
+
+  const nuovoVal = Math.max(0, parseInt(valore, 10) || 0);
+  if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
+  if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
+
+  bozzePerBarca[barcaSel].stock[idProd] = nuovoVal;
+  if (document.getElementById("selectBarca")?.value === barcaSel) {
+    prod.stock = nuovoVal;
+  }
+
+  salvaDatiLocali();
+  renderizzaModificaStock();
+  generaListaProdottiCassa();
+  aggiornaReportProdotti();
+  mostraAvviso(`✅ Stock "${prod.n}" su ${barcaSel} aggiornato a ${nuovoVal} pz.`);
+}
+
+function salvaTutteModificheStock() {
+  const barcaSel = document.getElementById("selectBarcaModificaStock")?.value || getBarcaSalvata();
+  if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
+  if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
+
+  prodotti.forEach(p => {
+    const inp = document.getElementById("input_modstock_" + p.id);
+    if (inp) {
+      const val = Math.max(0, parseInt(inp.value, 10) || 0);
+      bozzePerBarca[barcaSel].stock[p.id] = val;
+      if (document.getElementById("selectBarca")?.value === barcaSel) {
+        p.stock = val;
+      }
+    }
+  });
+
+  salvaDatiLocali();
+  renderizzaModificaStock();
+  generaListaProdottiCassa();
+  aggiornaReportProdotti();
+  mostraAvviso(`✅ Inventario completo salvato per ${barcaSel}!`);
+}
+
+function impostaTuttiStockAZero() {
+  const barcaSel = document.getElementById("selectBarcaModificaStock")?.value || getBarcaSalvata();
+  if (!bozzePerBarca[barcaSel]) bozzePerBarca[barcaSel] = {};
+  if (!bozzePerBarca[barcaSel].stock) bozzePerBarca[barcaSel].stock = {};
+
+  prodotti.forEach(p => {
+    bozzePerBarca[barcaSel].stock[p.id] = 0;
+    if (document.getElementById("selectBarca")?.value === barcaSel) {
+      p.stock = 0;
+    }
+  });
+
+  salvaDatiLocali();
+  renderizzaModificaStock();
+  generaListaProdottiCassa();
+  aggiornaReportProdotti();
+  mostraAvviso(`Inventario azzerato per ${barcaSel}.`);
+}
+
+function filtraTabellaModificaStock() {
+  const input = document.getElementById("cercaProdottoModificaStock");
+  if (!input) return;
+  const q = input.value.toLowerCase();
+  prodotti.forEach(p => {
+    const tr = document.getElementById("row_modstock_" + p.id);
+    if (tr) {
+      tr.style.display = p.n.toLowerCase().includes(q) ? "" : "none";
+    }
+  });
+}
+
 function renderizzaSchedaProdotti() {
   const tbody = document.querySelector("#tabellaSchedaProdotti tbody");
   if (!tbody) return;
@@ -3204,6 +3474,7 @@ function modificaCampoProdotto(idProd, campo, valore) {
   filtraProdottiCassa();
   calcolaTotaleCassa();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
   mostraAvviso(`✅ Prezzo/scheda aggiornata per "${prod.n}".`);
 }
 
@@ -3248,9 +3519,10 @@ function aggiungiNuovoProdottoListino() {
 
   salvaDatiLocali();
   renderizzaSchedaProdotti();
+  renderizzaModificaStock();
   generaListaProdottiCassa();
   aggiornaReportProdotti();
-  mostraAvviso(`✅ Prodotto "${nome}" aggiunto al listino!`);
+  mostraAvviso(`✅ Prodotto "${nome}" aggiunto al listino e all'inventario!`);
 }
 
 function eliminaProdottoListino(idProd) {
@@ -3261,6 +3533,7 @@ function eliminaProdottoListino(idProd) {
 
   salvaDatiLocali();
   renderizzaSchedaProdotti();
+  renderizzaModificaStock();
   generaListaProdottiCassa();
   calcolaTotaleCassa();
   aggiornaReportProdotti();
@@ -3304,6 +3577,7 @@ function ripristinaPrezziDefault() {
 
   salvaDatiLocali();
   renderizzaSchedaProdotti();
+  renderizzaModificaStock();
   generaListaProdottiCassa();
   calcolaTotaleCassa();
   aggiornaReportProdotti();
@@ -3387,7 +3661,6 @@ function aggiornaReportProdotti() {
   storicoGiornate.forEach(g => {
     if (g.barca === barcaSel) {
       incassoRealizzatoCassa += ((g.cash || 0) + (g.pos || 0));
-      diffTotale += g.diff;
     }
   });
 
@@ -3398,40 +3671,178 @@ function aggiornaReportProdotti() {
     incassoRealizzatoCassa += (cashCurrent + posCurrent);
   }
 
+  // Differenza reale cassa: Incasso dichiarato (es. 78€) - Venduto registrato sull'app (es. 85€) = -7€
+  diffTotale = incassoRealizzatoCassa - incassoTotale;
+
   const kpiPezzi = document.getElementById("kpiPezziTotali");
   if(kpiPezzi) kpiPezzi.textContent = `${pezziTotali} pz`;
   const kpiInc = document.getElementById("kpiIncassoProdotti");
   if(kpiInc) kpiInc.textContent = `€ ${incassoTotale.toFixed(2)}`;
   const kpiDiff = document.getElementById("kpiDiffQuadratura");
   if(kpiDiff) {
-    kpiDiff.textContent = `€ ${diffTotale.toFixed(2)}`;
-    kpiDiff.style.color = diffTotale >= 0 ? "#34d399" : "#f87171";
+    kpiDiff.textContent = `${diffTotale >= 0 ? '+' : ''}€ ${diffTotale.toFixed(2)}`;
+    kpiDiff.style.color = Math.abs(diffTotale) < 0.01 ? "#d1d5db" : (diffTotale > 0 ? "#34d399" : "#f87171");
   }
   const kpiMag = document.getElementById("kpiValoreMagazzino");
   if(kpiMag) kpiMag.textContent = `€ ${valoreMagazzinoTotale.toFixed(2)}`;
 
+  aggiornaBoxQuadraturaValore(valoreCaricatoTotale, incassoRealizzatoCassa, incassoTotale, valoreMagazzinoTotale, 0);
+}
+
+function aggiornaBoxQuadraturaValore(valoreCaricatoTotale, incassoRealizzatoCassa, incassoVendutoApp, valoreRimanenzaReale, diffContaFisicaEur) {
   const cellCaricato = document.getElementById("cellValoreCaricatoTotale");
   if(cellCaricato) cellCaricato.textContent = `€ ${valoreCaricatoTotale.toFixed(2)}`;
   
   const cellInc = document.getElementById("cellIncassoDefalcato");
   if(cellInc) cellInc.textContent = `€ ${incassoRealizzatoCassa.toFixed(2)}`;
   
-  const rimTeoricaMatematica = valoreCaricatoTotale - incassoRealizzatoCassa;
+  // Valore effettivamente uscito dal magazzino in base alla conta fisica reale (es. 5536 - 5373 = 163€ o in base ai prezzi scaricati)
+  const valScaricatoApp = Math.max(0, valoreCaricatoTotale - (valoreRimanenzaReale - (diffContaFisicaEur || 0)));
+  const rimTeoricaDaMagazzino = Math.max(0, valoreCaricatoTotale - valScaricatoApp);
   const cellRim = document.getElementById("cellRimanenzaTeorica");
-  if(cellRim) cellRim.textContent = `= € ${rimTeoricaMatematica.toFixed(2)}`;
+  if(cellRim) cellRim.textContent = `= € ${rimTeoricaDaMagazzino.toFixed(2)}`;
 
   const cellRimanenzaRealeTable = document.getElementById("cellRimanenzaReale");
-  if(cellRimanenzaRealeTable) cellRimanenzaRealeTable.textContent = `€ ${valoreMagazzinoTotale.toFixed(2)}`;
+  if(cellRimanenzaRealeTable) cellRimanenzaRealeTable.textContent = `€ ${valoreRimanenzaReale.toFixed(2)}`;
+
+  // Quadratura reale su ciò che è passato a magazzino (5373€) + confronto incasso reale vs venduto app
+  const diffCassa = incassoRealizzatoCassa - incassoVendutoApp;
+  const scartoTotale = diffCassa + (diffContaFisicaEur || 0);
 
   const cellStato = document.getElementById("cellStatoQuadratura");
   if(cellStato) {
-    const scartoQuadratura = rimTeoricaMatematica - valoreMagazzinoTotale;
-    if (Math.abs(scartoQuadratura) < 0.01) {
+    if (Math.abs(scartoTotale) < 0.01) {
       cellStato.innerHTML = `<span class="badge-diff badge-ok">Allineato (€0.00)</span>`;
-    } else if (scartoQuadratura > 0) {
-      cellStato.innerHTML = `<span class="badge-diff badge-ammanco">Ammanco €${scartoQuadratura.toFixed(2)}</span>`;
+    } else if (scartoTotale < 0) {
+      cellStato.innerHTML = `<span class="badge-diff badge-ammanco">Ammanco €${Math.abs(scartoTotale).toFixed(2)}</span>`;
     } else {
-      cellStato.innerHTML = `<span class="badge-diff badge-plus">Plusvalenza €${Math.abs(scartoQuadratura).toFixed(2)}</span>`;
+      cellStato.innerHTML = `<span class="badge-diff badge-plus">Plusvalenza +€${scartoTotale.toFixed(2)}</span>`;
+    }
+  }
+}
+
+function ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario) {
+  const inputReale = document.getElementById(`conta_reale_${idProd}`);
+  if (!inputReale) return;
+
+  const reale = parseInt(inputReale.value) || 0;
+  const diff = reale - stockTeorico;
+  const diffEur = diff * prezzoUnitario;
+  const tdDiff = document.getElementById(`diff_pz_${idProd}`);
+  const tdAmmEur = document.getElementById(`ammanco_eur_${idProd}`);
+  const tdVal = document.getElementById(`val_reale_${idProd}`);
+
+  if (tdDiff) {
+    tdDiff.textContent = (diff >= 0 ? '+' : '') + diff + ' pz';
+    tdDiff.style.color = diff === 0 ? '#94a3b8' : (diff > 0 ? '#34d399' : '#f87171');
+  }
+
+  if (tdAmmEur) {
+    tdAmmEur.textContent = (diffEur >= 0 ? '+' : '') + '€ ' + diffEur.toFixed(2);
+    tdAmmEur.style.color = diffEur === 0 ? '#94a3b8' : (diffEur > 0 ? '#34d399' : '#f87171');
+  }
+
+  if (tdVal) {
+    tdVal.textContent = '€ ' + (reale * prezzoUnitario).toFixed(2);
+  }
+
+  // Aggiorna in tempo reale la Rimanenza Reale (es. € 5373.00) e ricalcola la quadratura su ciò che è passato a magazzino
+  const barcaSel = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  const snapshot = raccogliDatiContaCorrente(barcaSel);
+  const kpiMag = document.getElementById("kpiValoreMagazzino");
+  if (kpiMag) kpiMag.textContent = `€ ${snapshot.valoreTotale.toFixed(2)}`;
+
+  const valCaricatoTxt = document.getElementById("cellValoreCaricatoTotale")?.textContent.replace(/[^0-9.-]+/g, "") || "0";
+  const incassoRealizzatoTxt = document.getElementById("cellIncassoDefalcato")?.textContent.replace(/[^0-9.-]+/g, "") || "0";
+  const incassoVendutoTxt = document.getElementById("kpiIncassoProdotti")?.textContent.replace(/[^0-9.-]+/g, "") || "0";
+
+  const valCaricato = parseFloat(valCaricatoTxt) || 0;
+  const incassoRealizzato = parseFloat(incassoRealizzatoTxt) || 0;
+  const incassoVenduto = parseFloat(incassoVendutoTxt) || 0;
+
+  aggiornaBoxQuadraturaValore(valCaricato, incassoRealizzato, incassoVenduto, snapshot.valoreTotale, snapshot.diffValoreTotale);
+}
+
+function aggiornaBoxQuadraturaValore(valoreCaricatoTotale, incassoRealizzatoCassa, incassoVendutoApp, valoreRimanenzaReale) {
+  const cellCaricato = document.getElementById("cellValoreCaricatoTotale");
+  if(cellCaricato) cellCaricato.textContent = `€ ${valoreCaricatoTotale.toFixed(2)}`;
+  
+  const cellInc = document.getElementById("cellIncassoDefalcato");
+  if(cellInc) cellInc.textContent = `€ ${incassoRealizzatoCassa.toFixed(2)}`;
+  
+  // La rimanenza teorica a bordo è il valore caricato meno il valore di listino della merce effettivamente scaricata
+  const rimTeoricaCorretta = Math.max(0, valoreCaricatoTotale - incassoVendutoApp);
+  const cellRim = document.getElementById("cellRimanenzaTeorica");
+  if(cellRim) cellRim.textContent = `= € ${rimTeoricaCorretta.toFixed(2)}`;
+
+  const cellRimanenzaRealeTable = document.getElementById("cellRimanenzaReale");
+  if(cellRimanenzaRealeTable) cellRimanenzaRealeTable.textContent = `€ ${valoreRimanenzaReale.toFixed(2)}`;
+
+  // Quadratura netta = (Incasso Reale - Venduto App) + Differenza Conta Fisica (Rimanenza Reale - Rimanenza Teorica)
+  const diffCassa = incassoRealizzatoCassa - incassoVendutoApp;
+  const diffInventario = valoreRimanenzaReale - valoreRimanenzaReale; // Verrà ricalcolata dinamicamente su input
+  const scartoTotale = diffCassa;
+
+  const cellStato = document.getElementById("cellStatoQuadratura");
+  if(cellStato) {
+    if (Math.abs(scartoTotale) < 0.01) {
+      cellStato.innerHTML = `<span class="badge-diff badge-ok">Allineato (€0.00)</span>`;
+    } else if (scartoTotale < 0) {
+      cellStato.innerHTML = `<span class="badge-diff badge-ammanco">Ammanco €${Math.abs(scartoTotale).toFixed(2)}</span>`;
+    } else {
+      cellStato.innerHTML = `<span class="badge-diff badge-plus">Plusvalenza +€${scartoTotale.toFixed(2)}</span>`;
+    }
+  }
+}
+
+function ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario) {
+  const inputReale = document.getElementById(`conta_reale_${idProd}`);
+  if (!inputReale) return;
+
+  const reale = parseInt(inputReale.value) || 0;
+  const diff = reale - stockTeorico;
+  const diffEur = diff * prezzoUnitario;
+  const tdDiff = document.getElementById(`diff_pz_${idProd}`);
+  const tdAmmEur = document.getElementById(`ammanco_eur_${idProd}`);
+  const tdVal = document.getElementById(`val_reale_${idProd}`);
+
+  if (tdDiff) {
+    tdDiff.textContent = (diff >= 0 ? '+' : '') + diff + ' pz';
+    tdDiff.style.color = diff === 0 ? '#94a3b8' : (diff > 0 ? '#34d399' : '#f87171');
+  }
+
+  if (tdAmmEur) {
+    tdAmmEur.textContent = (diffEur >= 0 ? '+' : '') + '€ ' + diffEur.toFixed(2);
+    tdAmmEur.style.color = diffEur === 0 ? '#94a3b8' : (diffEur > 0 ? '#34d399' : '#f87171');
+  }
+
+  if (tdVal) {
+    tdVal.textContent = '€ ' + (reale * prezzoUnitario).toFixed(2);
+  }
+
+  // Aggiorna in tempo reale anche la Rimanenza Reale e lo Stato Quadratura in basso
+  const barcaSel = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  const snapshot = raccogliDatiContaCorrente(barcaSel);
+  const kpiMag = document.getElementById("kpiValoreMagazzino");
+  if (kpiMag) kpiMag.textContent = `€ ${snapshot.valoreTotale.toFixed(2)}`;
+
+  const cellRimanenzaRealeTable = document.getElementById("cellRimanenzaReale");
+  if (cellRimanenzaRealeTable) cellRimanenzaRealeTable.textContent = `€ ${snapshot.valoreTotale.toFixed(2)}`;
+
+  const incassoRealizzatoTxt = document.getElementById("cellIncassoDefalcato")?.textContent.replace(/[^0-9.-]+/g, "") || "0";
+  const incassoVendutoTxt = document.getElementById("kpiIncassoProdotti")?.textContent.replace(/[^0-9.-]+/g, "") || "0";
+  const incassoRealizzato = parseFloat(incassoRealizzatoTxt) || 0;
+  const incassoVenduto = parseFloat(incassoVendutoTxt) || 0;
+
+  const scartoTotale = (incassoRealizzato - incassoVenduto) + snapshot.diffValoreTotale;
+  const cellStato = document.getElementById("cellStatoQuadratura");
+  if (cellStato) {
+    if (Math.abs(scartoTotale) < 0.01) {
+      cellStato.innerHTML = `<span class="badge-diff badge-ok">Allineato (€0.00)</span>`;
+    } else if (scartoTotale < 0) {
+      cellStato.innerHTML = `<span class="badge-diff badge-ammanco">Ammanco €${Math.abs(scartoTotale).toFixed(2)}</span>`;
+    } else {
+      cellStato.innerHTML = `<span class="badge-diff badge-plus">Plusvalenza +€${scartoTotale.toFixed(2)}</span>`;
     }
   }
 }
@@ -3522,6 +3933,7 @@ function applicaContaFisicaInventario() {
   salvaDatiLocali();
   caricaBozzaBarcaCorrente();
   aggiornaReportProdotti();
+  renderizzaModificaStock();
   renderizzaStoricoConteggi();
   calcolaTotaleCassa();
 
@@ -3633,9 +4045,7 @@ function importaDatiJSON(event) {
     try {
       const data = JSON.parse(e.target.result);
       if (data.barcaAttiva && listaBarche.includes(data.barcaAttiva)) {
-        salvaBarcaAttiva(data.barcaAttiva);
-        document.getElementById("selectBarca").value = data.barcaAttiva;
-        document.getElementById("filtroBarcaProdotti").value = data.barcaAttiva;
+        sincronizzaTuttiSelettoriBarca(data.barcaAttiva);
       }
       if (data.dataGlobaleCassa) dataGlobaleCassa = data.dataGlobaleCassa;
       if (Array.isArray(data.mesiDisponibili)) mesiDisponibili = data.mesiDisponibili;
@@ -3654,6 +4064,7 @@ function importaDatiJSON(event) {
       salvaDatiLocali();
       caricaBozzaBarcaCorrente();
       renderizzaStoricoConteggi();
+      renderizzaModificaStock();
       renderizzaSchedaProdotti();
       aggiornaTabellaIncassi();
       aggiornaListaMesiArchivati();
