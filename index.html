@@ -219,6 +219,22 @@ input:focus, select:focus {
   margin-bottom: 8px;
 }
 
+.sezione-operativa-top {
+  background: var(--subcard-bg);
+  border: 1px solid #475569;
+  border-radius: 12px;
+  padding: 9px;
+  margin-bottom: 10px;
+}
+
+.sezione-operativa-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #a5b4fc;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
 .cat-badge {
   display: inline-block;
   font-size: 0.64rem;
@@ -321,8 +337,7 @@ input:focus, select:focus {
 .actions-box {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
-  margin-bottom: 12px;
+  gap: 6px;
 }
 
 .btn-full {
@@ -402,7 +417,7 @@ input:focus, select:focus {
 
 @media (min-width: 680px) {
   .cards-incassi {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
@@ -498,7 +513,7 @@ input:focus, select:focus {
 
 table {
   width: 100%;
-  min-width: 640px;
+  min-width: 680px;
   border-collapse: collapse;
   font-size: 0.75rem;
 }
@@ -516,7 +531,7 @@ th {
 }
 
 .input-inventario-reale {
-  width: 96px;
+  width: 82px;
   padding: 4px 6px;
   font-size: 0.76rem;
 }
@@ -549,19 +564,16 @@ th {
 .badge-plus { background: rgba(16, 185, 129, 0.2); color: #34d399; }
 .badge-ammanco { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 
-.chip-scheda-giorno {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  background: rgba(99, 102, 241, 0.16);
+.btn-venduti-chip {
+  background: rgba(99, 102, 241, 0.2);
   color: #c7d2fe;
   border: 1px solid rgba(129, 140, 248, 0.45);
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 0.66rem;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 0.7rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .del-btn {
@@ -686,7 +698,7 @@ th {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.82);
   z-index: 2000;
   align-items: center;
   justify-content: center;
@@ -725,7 +737,7 @@ th {
       </div>
       <div class="settings-field">
         <label for="txtDataCassa">Data:</label>
-        <input type="text" id="txtDataCassa" placeholder="es. 3 dicembre 2026" oninput="aggiornaDataGlobale(this.value)">
+        <input type="text" id="txtDataCassa" placeholder="es. 4 dicembre 2026" oninput="aggiornaDataGlobale(this.value)">
       </div>
       <div class="settings-field">
         <label for="selectMeteo">Meteo & Mare:</label>
@@ -771,15 +783,16 @@ th {
 
     <div id="alertBoxScorte" class="alert-box-scorte"></div>
 
-    <div class="storico-section" style="margin-top: 0; margin-bottom: 10px; border-color: #6366f1;">
-      <h3 style="font-size: 0.84rem; margin-bottom: 8px; color: #c7d2fe;">⚡ Azioni Operative</h3>
-
-      <div class="actions-box" style="margin-bottom: 0;">
+    <!-- SEZIONE AZIONI OPERATIVE IN ALTO -->
+    <div class="sezione-operativa-top">
+      <div class="sezione-operativa-title">Azioni Operative</div>
+      <div class="actions-box">
         <button type="button" class="btn btn-warning btn-full" onclick="salvaGiornataInStorico()">🔒 Chiudi & Salva Giornata</button>
-        <button type="button" class="btn btn-success btn-full" onclick="inviaWhatsApp()">📱 Invia WhatsApp</button>
+        <button type="button" class="btn btn-success" onclick="inviaWhatsApp()">📱 Invia WhatsApp</button>
         <button type="button" class="btn btn-success" onclick="apriModalCaricoMerce()">📦 Carico Bolla</button>
         <button type="button" class="btn btn-primary" onclick="apriModalTrasferimento()">🔄 Sposta Barca</button>
         <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Stampa Report</button>
+        <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
         <button type="button" class="btn btn-danger" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
       </div>
     </div>
@@ -862,16 +875,35 @@ th {
 
     <div class="cards-incassi">
       <div class="card-stat"><span>Incasso Totale</span><strong id="lblIncasso">€ 0.00</strong></div>
+      <div class="card-stat"><span>Media Giornaliera</span><strong id="lblMediaIncasso" style="color:#38bdf8;">€ 0.00</strong></div>
       <div class="card-stat"><span>Quota 5%</span><strong id="lbl5p">€ 0.00</strong></div>
       <div class="card-stat"><span>Quota Fissa</span><strong id="lblFissa">€ 0.00</strong></div>
       <div class="card-stat"><span>Tot. Plus / Ammanco</span><strong id="lblTotDiff">€ 0.00</strong></div>
       <div class="card-stat"><span>Netto Spettante</span><strong id="lblTotale" style="color:#34d399;">€ 0.00</strong></div>
     </div>
 
+    <div class="storico-section" style="margin-top:0; margin-bottom:10px;">
+      <h3 style="font-size:0.84rem; margin-bottom:6px; color:#38bdf8;">📅 Media Incasso Giornaliera Barche — Giorno per Giorno (<span id="lblMeseMediaBarche">Dicembre 2026</span>)</h3>
+      <div class="table-responsive">
+        <table id="tabellaMediaBarche" style="min-width:460px;">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Barche Attive</th>
+              <th>Incasso Giorno</th>
+              <th>Media / Barca (Giorno)</th>
+              <th>Plus / Ammanco</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="settings-grid" style="margin-bottom:8px;">
       <div class="settings-field">
         <label for="txtDataIncasso">Data:</label>
-        <input type="text" id="txtDataIncasso" placeholder="es. 3 dicembre 2026">
+        <input type="text" id="txtDataIncasso" placeholder="es. 4 dicembre 2026">
       </div>
       <div class="settings-field">
         <label for="txtPostazioneIncasso">Barca / Postazione:</label>
@@ -899,6 +931,8 @@ th {
       <button type="button" class="btn btn-warning" style="width:auto; min-height:28px; padding:4px 8px; font-size:0.7rem;" onclick="archiviaMeseCorrente()">🗄️ Archivia Mese</button>
     </div>
 
+    <div id="boxRiepilogoMeseArchiviato" style="display:none; background:rgba(79,70,229,0.14); border:1px solid #6366f1; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:0.76rem;"></div>
+
     <div class="table-responsive">
       <table id="tabellaIncassi">
         <thead>
@@ -907,8 +941,9 @@ th {
             <th>Barca</th>
             <th>Cash</th>
             <th>POS</th>
-            <th>Totale</th>
+            <th>Totale Reale</th>
             <th>Plus / Ammanco</th>
+            <th>Venduti</th>
             <th>Condividi</th>
             <th>5%</th>
             <th>Fissa</th>
@@ -937,7 +972,7 @@ th {
       <div class="info-box-inventario">
         📌 <b>Come fare la conta del magazzino:</b><br>
         1. Seleziona la <b>Barca</b>.<br>
-        2. Inserisci in <b>Conta Reale (Fisica)</b> i pezzi effettivi a bordo (puoi scrivere anche calcoli come <code>6*24</code>, <code>12+12-2</code> o <code>+6</code>).<br>
+        2. Inserisci in <b>Conta Reale (Fisica)</b> i pezzi effettivi a bordo (anche con calcoli <b>+, -, *</b> es. <code>6*24</code>, <code>12+12-2</code>, <code>+6</code>).<br>
         3. Premi <b>"💾 Salva Conta Inventario & Allinea Magazzino"</b> oppure <b>"📄 Genera PDF Conta & Invia WhatsApp"</b>.
       </div>
 
@@ -965,7 +1000,7 @@ th {
               <th>Prodotto</th>
               <th>Prezzo</th>
               <th>Giacenza Teorica</th>
-              <th>Conta Reale (+ - *)</th>
+              <th>Conta Reale (+ / - / *)</th>
               <th>Diff. (pz)</th>
               <th>Ammanco/Plus</th>
               <th>Valore Stock</th>
@@ -1020,7 +1055,7 @@ th {
     <div id="view-sub-stock" style="display: none;">
       <div class="info-box-inventario" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); color: #fef3c7;">
         ✏️ <b>Modifica Diretta Inventario & Stock:</b><br>
-        Inserisci un numero diretto oppure calcoli con <code>+</code>, <code>-</code>, <code>*</code> (es. <code>6*24</code>, <code>+12</code>, <code>-3</code>) per la barca selezionata e invia su WhatsApp i prodotti sotto scorta.
+        Modifica qui le quantità in magazzino per la barca selezionata (numero diretto o calcoli <b>+ / - / *</b>) e invia su WhatsApp i prodotti sotto scorta.
       </div>
 
       <div class="settings-grid" style="margin-bottom:8px;">
@@ -1133,48 +1168,49 @@ th {
     <div class="chart-container" style="height: 220px;">
       <canvas id="chartTopProdotti"></canvas>
     </div>
+
+    <div class="chart-container" style="height: 240px;">
+      <canvas id="chartMediaBarche"></canvas>
+    </div>
   </div>
 </div>
 
-<!-- MODALE SCHEDA GIORNATA MODIFICABILE DA INCASSI -->
+<!-- MODALE SCHEDA VENDUTI GIORNATA (MODIFICABILE) -->
 <div id="modalSchedaGiornata" class="modal-backdrop">
   <div class="container" style="max-height:92vh; overflow-y:auto; margin:0; width:100%;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-      <h3 style="margin:0;">🧾 Scheda Giornata</h3>
-      <button type="button" class="btn btn-secondary" style="width:auto; min-height:30px; padding:4px 8px; font-size:0.72rem;" onclick="chiudiModalSchedaGiornata()">Chiudi</button>
-    </div>
-
-    <div id="intestazioneSchedaGiornata" style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px; background:var(--subcard-bg); border:1px solid var(--border); border-radius:8px; padding:8px;"></div>
+    <h3 style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="titoloSchedaGiornata">🧾 Dettaglio Venduti Giornata</span>
+      <button type="button" class="del-btn" onclick="chiudiSchedaGiornata()">Chiudi</button>
+    </h3>
 
     <div class="settings-grid" style="margin-bottom:8px;">
       <div class="settings-field">
-        <label for="editSchedaCash">Cash (€):</label>
-        <input type="number" inputmode="decimal" id="editSchedaCash" step="0.50" min="0" oninput="ricalcolaAnteprimaSchedaGiornata()">
+        <label>Cash (€):</label>
+        <input type="number" inputmode="decimal" id="editGiornataCash" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
       </div>
       <div class="settings-field">
-        <label for="editSchedaPos">POS (€):</label>
-        <input type="number" inputmode="decimal" id="editSchedaPos" step="0.50" min="0" oninput="ricalcolaAnteprimaSchedaGiornata()">
+        <label>POS (€):</label>
+        <input type="number" inputmode="decimal" id="editGiornataPos" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
       </div>
       <div class="settings-field" style="justify-content:center;">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#c084fc;">
-          <input type="checkbox" id="editSchedaFesta" style="width:18px; height:18px;" onchange="ricalcolaAnteprimaSchedaGiornata()">
-          Giorno di Festa
-        </label>
+        <div id="riepilogoSchedaGiornata" style="font-size:0.75rem; line-height:1.35;"></div>
       </div>
     </div>
 
-    <div id="riepilogoCalcoloSchedaGiornata" style="font-size:0.76rem; background:rgba(79,70,229,0.14); border:1px solid #6366f1; border-radius:8px; padding:8px; margin-bottom:8px;"></div>
+    <div style="margin-bottom:8px;">
+      <input type="text" id="filtroProdottiScheda" placeholder="🔍 Filtra prodotto nella scheda..." oninput="filtraRigheSchedaGiornata()">
+    </div>
 
-    <div class="table-responsive" style="margin-bottom:10px;">
-      <table id="tabellaSchedaGiornataProdotti" style="min-width:520px;">
+    <div class="table-responsive" style="margin-bottom:10px; max-height:48vh; overflow-y:auto;">
+      <table id="tabellaSchedaGiornata" style="min-width:520px;">
         <thead>
           <tr>
             <th>Prodotto</th>
-            <th>Pass</th>
-            <th>Pend</th>
-            <th>Equip</th>
-            <th>Cmd</th>
-            <th>Tot pz</th>
+            <th>🔵 Pass</th>
+            <th>🟠 Pend</th>
+            <th>🟣 Equip</th>
+            <th>🔴 Cmd</th>
+            <th>Totale (€)</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -1182,8 +1218,8 @@ th {
     </div>
 
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-success" onclick="salvaModificheSchedaGiornata()">💾 Salva Modifiche Giornata</button>
-      <button type="button" class="btn btn-secondary" onclick="chiudiModalSchedaGiornata()">Annulla</button>
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="salvaModificheSchedaGiornata()">💾 Salva Modifiche Giornata</button>
+      <button type="button" class="btn btn-secondary" onclick="chiudiSchedaGiornata()">Annulla</button>
     </div>
   </div>
 </div>
@@ -1232,7 +1268,7 @@ th {
         <select id="selectProdottoCarico"></select>
       </div>
       <div class="settings-field">
-        <label>Quantità (+ / - / *):</label>
+        <label>Quantità (+ / - / * o 6x24):</label>
         <input type="text" inputmode="decimal" id="txtQtaCarico" placeholder="es. 24, 6*24, 12+12-2" oninput="aggiornaAnteprimaCalcoloCarico()">
         <div id="anteprimaCalcoloCarico" style="font-size:0.7rem; color:#34d399; font-weight:700; min-height:16px;"></div>
       </div>
@@ -1451,7 +1487,7 @@ let prodotti = prodottiDefault.map(p => ({ ...p, cat: p.cat || p.n }));
 let accoppiamentiPersonalizzati = [...accoppiamentiDefault];
 let tariffaAttivaTouch = "Pass";
 let vistaDettaglioCassa = false;
-let dataGlobaleCassa = "3 dicembre 2026";
+let dataGlobaleCassa = "4 dicembre 2026";
 let meseAttivoSelezionato = "Dicembre 2026";
 let bozzePerBarca = {};
 let storicoGiornate = [];
@@ -1465,6 +1501,7 @@ let cronologiaBattute = [];
 let ultimoBackupTimestamp = "";
 let chartAndamentoInstance = null;
 let chartTopProdottiInstance = null;
+let chartMediaBarcheInstance = null;
 let schedaGiornataCorrenteId = null;
 
 function mostraAvviso(msg) {
@@ -1488,6 +1525,93 @@ function getBarcaSalvata() {
 
 function salvaBarcaAttiva(barca) {
   localStorage.setItem("cassa_barca_attiva", barca);
+}
+
+function assicuratiMeseInSelect(nomeMese) {
+  const pulito = String(nomeMese || "").trim();
+  if (!pulito) return;
+  const sel = document.getElementById("selectMeseIncassi");
+  if (!sel) return;
+  if (![...sel.options].some(o => normalizzaNomeMese(o.value) === normalizzaNomeMese(pulito))) {
+    const opt = document.createElement("option");
+    opt.value = pulito;
+    opt.textContent = pulito;
+    sel.appendChild(opt);
+  }
+}
+
+function sincronizzaMesiDisponibili(listaExtraMesi = []) {
+  const sel = document.getElementById("selectMeseIncassi");
+  if (!sel) return;
+  const tutti = new Set([
+    "Dicembre 2026",
+    "Novembre 2026",
+    "Ottobre 2026",
+    "Settembre 2026",
+    "Agosto 2026",
+    ...(Array.isArray(listaExtraMesi) ? listaExtraMesi : []),
+    ...datiIncassi.map(d => d.mese),
+    ...mesiArchivati.map(m => m.mese),
+    meseAttivoSelezionato
+  ].filter(Boolean));
+
+  tutti.forEach(m => assicuratiMeseInSelect(m));
+  if (meseAttivoSelezionato) {
+    const match = [...sel.options].find(o => normalizzaNomeMese(o.value) === normalizzaNomeMese(meseAttivoSelezionato));
+    if (match) sel.value = match.value;
+  }
+}
+
+function normalizzaBozzeImportate(rawBozze) {
+  const out = {};
+  if (!rawBozze || typeof rawBozze !== "object") return out;
+
+  Object.keys(rawBozze).forEach(barca => {
+    const src = rawBozze[barca] || {};
+    const venditeNorm = src.vendite && typeof src.vendite === "object" ? { ...src.vendite } : {};
+
+    if (src.quantita && typeof src.quantita === "object") {
+      Object.keys(src.quantita).forEach(k => {
+        const m = k.match(/^([a-z0-9_]+)_(pass|pen|buo|comando)$/i);
+        if (!m) return;
+        const pid = m[1];
+        const campo = m[2].toLowerCase();
+        if (!venditeNorm[pid]) venditeNorm[pid] = { qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0 };
+        const val = parseInt(src.quantita[k], 10) || 0;
+        if (campo === "pass") venditeNorm[pid].qtaPass = val;
+        else if (campo === "pen") venditeNorm[pid].qtaPen = val;
+        else if (campo === "buo") venditeNorm[pid].qtaBuo = val;
+        else if (campo === "comando") venditeNorm[pid].qtaComando = val;
+      });
+    }
+
+    out[barca] = {
+      operatore: src.operatore || "",
+      data: src.data || dataGlobaleCassa,
+      meteo: src.meteo || "☀️ Sole / Mare Calmo",
+      cash: src.cash !== undefined ? src.cash : "",
+      pos: src.pos !== undefined ? src.pos : "",
+      festa: !!src.festa,
+      stock: src.stock && typeof src.stock === "object" ? { ...src.stock } : {},
+      vendite: venditeNorm,
+      prezziBuo: src.prezziBuo || src.prezzoBuo || {}
+    };
+  });
+  return out;
+}
+
+function normalizzaStoricoImportato(rawStorico) {
+  if (!Array.isArray(rawStorico)) return [];
+  return rawStorico.map((g, idx) => ({
+    ...g,
+    id: g.id || (Date.now() + idx),
+    operatore: g.operatore || g.op || "Operatore",
+    totaleTeorico: g.totaleTeorico !== undefined ? Number(g.totaleTeorico) : Number(g.totaleVenduto || 0),
+    cash: Number(g.cash || 0),
+    pos: Number(g.pos || 0),
+    diff: Number(g.diff || 0),
+    dettaglioPezzi: Array.isArray(g.dettaglioPezzi) ? g.dettaglioPezzi : []
+  }));
 }
 
 function salvaDatiLocali() {
@@ -1542,9 +1666,9 @@ function caricaDatiLocali() {
     });
 
     const bSaved = JSON.parse(localStorage.getItem("cassa_bozze_barca_v2") || "{}");
-    if (bSaved && typeof bSaved === "object") bozzePerBarca = bSaved;
+    if (bSaved && typeof bSaved === "object") bozzePerBarca = normalizzaBozzeImportate(bSaved);
 
-    storicoGiornate = JSON.parse(localStorage.getItem("cassa_storico_giornate_v2") || "[]");
+    storicoGiornate = normalizzaStoricoImportato(JSON.parse(localStorage.getItem("cassa_storico_giornate_v2") || "[]"));
     storicoTrasferimenti = JSON.parse(localStorage.getItem("cassa_storico_trasferimenti_v2") || "[]");
     storicoCarichi = JSON.parse(localStorage.getItem("cassa_storico_carichi_v2") || "[]");
     storicoConteggi = JSON.parse(localStorage.getItem("cassa_storico_conteggi_v2") || "[]");
@@ -2033,6 +2157,28 @@ function modificaQta(idProd, tipo, delta) {
   salvaBozzaCassaInTempoReale();
 }
 
+function annullaUltimaBattuta() {
+  const ultima = cronologiaBattute.pop();
+  if (!ultima) {
+    mostraAvviso("Nessuna battuta recente da annullare.");
+    return;
+  }
+  const prod = prodotti.find(p => p.id === ultima.idProd);
+  if (!prod) return;
+  if (ultima.tipo === "Pass") prod.qtaPass = Math.max(0, (prod.qtaPass || 0) - ultima.delta);
+  else if (ultima.tipo === "Pen") prod.qtaPen = Math.max(0, (prod.qtaPen || 0) - ultima.delta);
+  else if (ultima.tipo === "Buo") prod.qtaBuo = Math.max(0, (prod.qtaBuo || 0) - ultima.delta);
+  else if (ultima.tipo === "Comando") prod.qtaComando = Math.max(0, (prod.qtaComando || 0) - ultima.delta);
+
+  vibraFeedback();
+  generaListaProdottiCassa();
+  filtraProdottiCassa();
+  calcolaTotaleCassa();
+  aggiornaRiepilogoPreChiusura();
+  salvaBozzaCassaInTempoReale();
+  mostraAvviso(`↩️ Annullato +${ultima.delta} ${prod.n} (${ultima.tipo})`);
+}
+
 function calcolaTotaleCassa() {
   let vendutoClienti = 0;
   let buoniEquip = 0;
@@ -2113,19 +2259,22 @@ function salvaGiornataInStorico() {
   const meteo = document.getElementById("selectMeteo").value;
   const festa = !!document.getElementById("chkGiornoFesta").checked;
   const stats = calcolaTotaleCassa();
+
+  const dettaglioPezzi = prodotti
+    .filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0)
+    .map(p => ({
+      id: p.id,
+      nome: p.n,
+      pass: p.qtaPass || 0,
+      pen: p.qtaPen || 0,
+      buo: p.qtaBuo || 0,
+      comando: p.qtaComando || 0,
+      prezzoBuo: p.prezzoBuo || 0,
+      tot: (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0),
+      incasso: ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen) + ((p.qtaBuo || 0) * (p.prezzoBuo || 0))
+    }));
+
   const giornataId = Date.now();
-
-  const dettaglioPezzi = prodotti.map(p => ({
-    id: p.id,
-    nome: p.n,
-    pass: p.qtaPass || 0,
-    pen: p.qtaPen || 0,
-    buo: p.qtaBuo || 0,
-    comando: p.qtaComando || 0,
-    prezzoBuo: p.prezzoBuo || 0,
-    tot: (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0)
-  }));
-
   storicoGiornate.unshift({
     id: giornataId,
     data,
@@ -2141,6 +2290,7 @@ function salvaGiornataInStorico() {
   });
 
   const meseMatch = ricavaMeseDaData(data) || meseAttivoSelezionato;
+  assicuratiMeseInSelect(meseMatch);
   datiIncassi.push({
     giornataId,
     data,
@@ -2148,8 +2298,8 @@ function salvaGiornataInStorico() {
     postazione: barca,
     cash: stats.cash,
     pos: stats.pos,
-    diff: stats.diff,
     totaleTeorico: stats.totaleTeorico,
+    diff: stats.diff,
     festa
   });
 
@@ -2174,6 +2324,7 @@ function salvaGiornataInStorico() {
   filtraProdottiCassa();
   calcolaTotaleCassa();
   aggiornaRiepilogoPreChiusura();
+  aggiornaTabellaIncassi();
   mostraAvviso(`🔒 Giornata salvata per ${barca} (${data}).`);
 }
 
@@ -2187,7 +2338,7 @@ function renderizzaStorico() {
   cont.innerHTML = storicoGiornate.slice(0, 15).map(g => `
     <div class="storico-item">
       <b>${g.data}</b> — <b>${g.barca}</b> (${g.operatore}) ${g.festa ? "🎉" : ""}<br>
-      Cash: €${(g.cash || 0).toFixed(2)} | POS: €${(g.pos || 0).toFixed(2)} | Teorico: €${(g.totaleTeorico || 0).toFixed(2)} | Diff: €${(g.diff || 0).toFixed(2)}
+      Cash: €${(g.cash || 0).toFixed(2)} | POS: €${(g.pos || 0).toFixed(2)} | Presunto: €${(g.totaleTeorico || 0).toFixed(2)} | Diff: €${(g.diff || 0).toFixed(2)}
     </div>
   `).join("");
 }
@@ -2196,26 +2347,37 @@ function inviaWhatsApp() {
   const barca = document.getElementById("selectBarca").value;
   const data = document.getElementById("txtDataCassa").value || dataGlobaleCassa;
   const stats = calcolaTotaleCassa();
-  const righe = prodotti
-    .filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0)
-    .map(p => `• ${p.n}: Pass ${p.qtaPass || 0}, Pen ${p.qtaPen || 0}, Eq ${p.qtaBuo || 0}, Cmd ${p.qtaComando || 0}`);
+  const numeroDestinatario = "393317173691";
 
   const testo = [
-    `⚓ *REPORT CASSA - ${barca}* (${data})`,
-    `Cash: €${stats.cash.toFixed(2)} | POS: €${stats.pos.toFixed(2)} | Totale Reale: €${stats.incassoReale.toFixed(2)}`,
-    `Teorico Cassa: €${stats.totaleTeorico.toFixed(2)} | Diff: €${stats.diff.toFixed(2)}`,
-    righe.length ? `\n*Dettaglio:*\n${righe.join("\n")}` : ""
-  ].filter(Boolean).join("\n");
+    `Buonasera incasso giornaliero ${data} ${barca}`,
+    ``,
+    `CASH: €${stats.cash.toFixed(2)}`,
+    `POS: €${stats.pos.toFixed(2)}`,
+    `TOTALE: €${stats.incassoReale.toFixed(2)}`
+  ].join("\n");
 
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(testo)}`, "_blank");
+  window.open(`https://wa.me/${numeroDestinatario}?text=${encodeURIComponent(testo)}`, "_blank");
 }
 
 function inviaWhatsAppDaTabella(barca, data, cash, pos) {
-  const tot = (parseFloat(cash) || 0) + (parseFloat(pos) || 0);
-  const testo = `⚓ *INCASSO ${barca}* (${data})\nCash: €${(parseFloat(cash) || 0).toFixed(2)} | POS: €${(parseFloat(pos) || 0).toFixed(2)} | Totale: €${tot.toFixed(2)}`;
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(testo)}`, "_blank");
+  const c = parseFloat(cash) || 0;
+  const p = parseFloat(pos) || 0;
+  const tot = c + p;
+  const numeroDestinatario = "393317173691";
+
+  const testo = [
+    `Buonasera incasso giornaliero ${data} ${barca}`,
+    ``,
+    `CASH: €${c.toFixed(2)}`,
+    `POS: €${p.toFixed(2)}`,
+    `TOTALE: €${tot.toFixed(2)}`
+  ].join("\n");
+
+  window.open(`https://wa.me/${numeroDestinatario}?text=${encodeURIComponent(testo)}`, "_blank");
 }
 
+/* CARICO BOLLA + OCR + ACCOPPIAMENTI */
 function apriModalCaricoMerce() {
   carichiTemporanei = [];
   const selBarca = document.getElementById("selectBarcaCarico");
@@ -2656,6 +2818,7 @@ async function gestisciFotoBolla(event) {
   }
 }
 
+/* TRASFERIMENTI TRA BARCHE */
 function apriModalTrasferimento() {
   const orig = document.getElementById("selectBarcaOrigine");
   const dest = document.getElementById("selectBarcaDestinazione");
@@ -2721,61 +2884,9 @@ function renderizzaStoricoTrasferimenti() {
   `).join("");
 }
 
+/* INCASSI & ORDINAMENTO CRONOLOGICO */
 function normalizzaNomeMese(m) {
   return String(m || "").trim().toLowerCase();
-}
-
-const mappaMesiItaliani = {
-  gennaio: 0, gen: 0,
-  febbraio: 1, feb: 1,
-  marzo: 2, mar: 2,
-  aprile: 3, apr: 3,
-  maggio: 4, mag: 4,
-  giugno: 5, giu: 5,
-  luglio: 6, lug: 6,
-  agosto: 7, ago: 7,
-  settembre: 8, set: 8, sett: 8,
-  ottobre: 9, ott: 9,
-  novembre: 10, nov: 10,
-  dicembre: 11, dic: 11
-};
-
-function parseDataItalianaTimestamp(dataStr, fallbackMese = "") {
-  const s = String(dataStr || "").trim().toLowerCase();
-  if (!s) return 0;
-
-  const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (isoMatch) {
-    return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)).getTime();
-  }
-
-  const numMatch = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
-  if (numMatch) {
-    const giorno = parseInt(numMatch[1], 10);
-    const mese = parseInt(numMatch[2], 10) - 1;
-    let anno = parseInt(numMatch[3], 10);
-    if (anno < 100) anno += 2000;
-    return new Date(anno, mese, giorno).getTime();
-  }
-
-  const giornoMatch = s.match(/(\d{1,2})/);
-  const giorno = giornoMatch ? parseInt(giornoMatch[1], 10) : 1;
-
-  let meseIdx = -1;
-  const sorgenteMese = `${s} ${String(fallbackMese || "").toLowerCase()}`;
-  for (const [nomeMese, idx] of Object.entries(mappaMesiItaliani)) {
-    const rx = new RegExp(`\\b${nomeMese}\\b`, "i");
-    if (rx.test(sorgenteMese)) {
-      meseIdx = idx;
-      break;
-    }
-  }
-  if (meseIdx === -1) meseIdx = 0;
-
-  const annoMatch = sorgenteMese.match(/\b(20\d{2})\b/);
-  const anno = annoMatch ? parseInt(annoMatch[1], 10) : 2026;
-
-  return new Date(anno, meseIdx, giorno).getTime();
 }
 
 function ricavaMeseDaData(dataStr) {
@@ -2788,11 +2899,56 @@ function ricavaMeseDaData(dataStr) {
   return trovato.charAt(0).toUpperCase() + trovato.slice(1) + " " + anno;
 }
 
+function parseTimestampDataItaliana(dataStr) {
+  const s = String(dataStr || "").trim().toLowerCase();
+  if (!s) return 0;
+
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) {
+    return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10)).getTime();
+  }
+
+  const slash = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+  if (slash) {
+    const anno = slash[3].length === 2 ? 2000 + parseInt(slash[3], 10) : parseInt(slash[3], 10);
+    return new Date(anno, parseInt(slash[2], 10) - 1, parseInt(slash[1], 10)).getTime();
+  }
+
+  const mappaMesi = {
+    gennaio: 0, gen: 0,
+    febbraio: 1, feb: 1,
+    marzo: 2, mar: 2,
+    aprile: 3, apr: 3,
+    maggio: 4, mag: 4,
+    giugno: 5, giu: 5,
+    luglio: 6, lug: 6,
+    agosto: 7, ago: 7,
+    settembre: 8, set: 8,
+    ottobre: 9, ott: 9,
+    novembre: 10, nov: 10,
+    dicembre: 11, dic: 11
+  };
+
+  const matchIt = s.match(/(\d{1,2})\s+([a-zàèéìòù]+)(?:\s+(\d{4}))?/i);
+  if (matchIt) {
+    const giorno = parseInt(matchIt[1], 10) || 1;
+    const parolaMese = matchIt[2].toLowerCase();
+    const meseIdx = mappaMesi[parolaMese] !== undefined
+      ? mappaMesi[parolaMese]
+      : (Object.entries(mappaMesi).find(([k]) => parolaMese.startsWith(k))?.[1] ?? 0);
+    const anno = matchIt[3] ? parseInt(matchIt[3], 10) : 2026;
+    return new Date(anno, meseIdx, giorno).getTime();
+  }
+
+  const parsed = Date.parse(dataStr);
+  return isNaN(parsed) ? 0 : parsed;
+}
+
 function ordinaIncassiCronologicamente() {
   datiIncassi.sort((a, b) => {
-    const tA = parseDataItalianaTimestamp(a.data, a.mese);
-    const tB = parseDataItalianaTimestamp(b.data, b.mese);
-    if (tA !== tB) return tA - tB;
+    const ta = parseTimestampDataItaliana(a.data);
+    const tb = parseTimestampDataItaliana(b.data);
+    if (ta !== tb) return ta - tb;
     return String(a.postazione || "").localeCompare(String(b.postazione || ""));
   });
 }
@@ -2814,13 +2970,8 @@ function chiudiModalNuovoMese() {
 function confermaNuovoMese() {
   const nome = (document.getElementById("txtNuovoMeseNome").value || "").trim();
   if (!nome) return;
+  assicuratiMeseInSelect(nome);
   const sel = document.getElementById("selectMeseIncassi");
-  if (![...sel.options].some(o => o.value === nome)) {
-    const opt = document.createElement("option");
-    opt.value = nome;
-    opt.textContent = nome;
-    sel.appendChild(opt);
-  }
   sel.value = nome;
   meseAttivoSelezionato = nome;
   chiudiModalNuovoMese();
@@ -2834,24 +2985,8 @@ function aggiungiIncassoManuale() {
   const pos = parseFloat(document.getElementById("txtPosIncasso").value) || 0;
   const mese = ricavaMeseDaData(data) || document.getElementById("selectMeseIncassi").value;
 
-  const giornataMatch = storicoGiornate.find(g =>
-    g.barca === postazione &&
-    String(g.data || "").trim().toLowerCase() === data.toLowerCase()
-  );
-  const presuntoGiorno = giornataMatch ? (parseFloat(giornataMatch.totaleTeorico) || 0) : null;
-  const diffCalcolata = presuntoGiorno !== null ? ((cash + pos) - presuntoGiorno) : 0;
-
-  datiIncassi.push({
-    giornataId: giornataMatch ? giornataMatch.id : null,
-    data,
-    mese,
-    postazione,
-    cash,
-    pos,
-    diff: diffCalcolata,
-    totaleTeorico: presuntoGiorno,
-    festa: false
-  });
+  assicuratiMeseInSelect(mese);
+  datiIncassi.push({ data, mese, postazione, cash, pos, diff: 0, festa: false });
   document.getElementById("txtCashIncasso").value = "";
   document.getElementById("txtPosIncasso").value = "";
   salvaDatiLocali();
@@ -2885,7 +3020,16 @@ function archiviaMeseCorrente() {
   });
 
   mesiArchivati = mesiArchivati.filter(m => normalizzaNomeMese(m.mese) !== normalizzaNomeMese(meseSel));
-  mesiArchivati.push({ mese: meseSel, giornate: rows.length, incassoTotale, quota5p, quotaFissa, diffTotale, nettoSpettante });
+  mesiArchivati.push({
+    mese: meseSel,
+    dataArchiviazione: new Date().toLocaleDateString("it-IT"),
+    giornate: rows.length,
+    incassoTotale,
+    quota5p,
+    quotaFissa,
+    diffTotale,
+    nettoSpettante
+  });
   salvaDatiLocali();
   aggiornaTabellaIncassi();
   mostraAvviso(`🗄️ Mese ${meseSel} archiviato.`);
@@ -2904,202 +3048,33 @@ function trovaGiornataAssociata(item) {
     const byId = storicoGiornate.find(g => g.id === item.giornataId);
     if (byId) return byId;
   }
-  return storicoGiornate.find(g =>
-    String(g.barca || "").trim().toUpperCase() === String(item.postazione || "").trim().toUpperCase() &&
-    String(g.data || "").trim().toLowerCase() === String(item.data || "").trim().toLowerCase()
-  ) || null;
+  const dNorm = String(item.data || "").trim().toLowerCase();
+  const bNorm = String(item.postazione || "").trim().toUpperCase();
+  const matches = storicoGiornate.filter(g =>
+    String(g.data || "").trim().toLowerCase() === dNorm &&
+    String(g.barca || "").trim().toUpperCase() === bNorm
+  );
+  if (matches.length === 1) return matches[0];
+  if (matches.length > 1) {
+    const exactMoney = matches.find(g =>
+      Math.abs((Number(g.cash) || 0) - (Number(item.cash) || 0)) < 0.01 &&
+      Math.abs((Number(g.pos) || 0) - (Number(item.pos) || 0)) < 0.01
+    );
+    return exactMoney || matches[0];
+  }
+  return null;
 }
 
-function calcolaTeoricoDaDettaglio(dettaglioPezzi = []) {
+function calcolaTeoricoDaDettaglio(dettaglioPezzi) {
   let tot = 0;
-  (dettaglioPezzi || []).forEach(d => {
-    const prod = prodotti.find(p => p.id === d.id);
-    const przPass = prod ? (parseFloat(prod.p) || 0) : 0;
-    const przPen = prod ? (parseFloat(prod.pen) || 0) : 0;
-    const przBuo = d.prezzoBuo !== undefined ? (parseFloat(d.prezzoBuo) || 0) : (prod ? (parseFloat(prod.prezzoBuo) || 0) : 0);
-    tot += ((d.pass || 0) * przPass) + ((d.pen || 0) * przPen) + ((d.buo || 0) * przBuo);
+  (dettaglioPezzi || []).forEach(v => {
+    const prod = prodotti.find(p => p.id === v.id);
+    const pPass = prod ? prod.p : 0;
+    const pPen = prod ? prod.pen : 0;
+    const pBuo = v.prezzoBuo !== undefined ? (parseFloat(v.prezzoBuo) || 0) : (prod ? (prod.prezzoBuo || 0) : 0);
+    tot += ((v.pass || 0) * pPass) + ((v.pen || 0) * pPen) + ((v.buo || 0) * pBuo);
   });
-  return tot;
-}
-
-function apriSchedaGiornataDaIncassi(realIndex) {
-  const item = datiIncassi[realIndex];
-  if (!item) return;
-
-  let giornata = trovaGiornataAssociata(item);
-  if (!giornata) {
-    giornata = {
-      id: Date.now(),
-      data: item.data,
-      barca: item.postazione,
-      operatore: "Operatore",
-      meteo: "☀️ Sole / Mare Calmo",
-      festa: !!item.festa,
-      cash: item.cash || 0,
-      pos: item.pos || 0,
-      totaleTeorico: item.totaleTeorico !== undefined && item.totaleTeorico !== null ? item.totaleTeorico : 0,
-      diff: item.diff || 0,
-      dettaglioPezzi: prodotti.map(p => ({
-        id: p.id,
-        nome: p.n,
-        pass: 0,
-        pen: 0,
-        buo: 0,
-        comando: 0,
-        prezzoBuo: p.prezzoBuo || 0,
-        tot: 0
-      }))
-    };
-    storicoGiornate.unshift(giornata);
-    item.giornataId = giornata.id;
-  }
-
-  schedaGiornataCorrenteId = giornata.id;
-
-  document.getElementById("intestazioneSchedaGiornata").innerHTML = `
-    <b>${giornata.barca}</b> — <b>${giornata.data}</b><br>
-    Addetto: <b>${giornata.operatore || "Operatore"}</b> • Meteo: ${giornata.meteo || "—"}
-  `;
-  document.getElementById("editSchedaCash").value = (item.cash !== undefined ? item.cash : giornata.cash || 0);
-  document.getElementById("editSchedaPos").value = (item.pos !== undefined ? item.pos : giornata.pos || 0);
-  document.getElementById("editSchedaFesta").checked = !!(item.festa !== undefined ? item.festa : giornata.festa);
-
-  const tbody = document.querySelector("#tabellaSchedaGiornataProdotti tbody");
-  tbody.innerHTML = "";
-
-  const righeMappate = prodotti.map(p => {
-    const found = (giornata.dettaglioPezzi || []).find(x => x.id === p.id || x.nome === p.n);
-    return {
-      id: p.id,
-      nome: p.n,
-      icona: p.i,
-      pass: found ? (found.pass || 0) : 0,
-      pen: found ? (found.pen || 0) : 0,
-      buo: found ? (found.buo || 0) : 0,
-      comando: found ? (found.comando || 0) : 0,
-      prezzoBuo: found && found.prezzoBuo !== undefined ? found.prezzoBuo : (p.prezzoBuo || 0)
-    };
-  });
-
-  righeMappate.forEach(r => {
-    const totPz = r.pass + r.pen + r.buo + r.comando;
-    const tr = document.createElement("tr");
-    tr.dataset.prodId = r.id;
-    tr.dataset.prodNome = r.nome;
-    tr.dataset.prezzoBuo = r.prezzoBuo;
-    tr.innerHTML = `
-      <td><span>${r.icona}</span> <b>${r.nome}</b></td>
-      <td><input type="number" inputmode="numeric" min="0" class="scheda-qta-pass" value="${r.pass}" style="width:56px; padding:4px;" oninput="ricalcolaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" inputmode="numeric" min="0" class="scheda-qta-pen" value="${r.pen}" style="width:56px; padding:4px;" oninput="ricalcolaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" inputmode="numeric" min="0" class="scheda-qta-buo" value="${r.buo}" style="width:56px; padding:4px;" oninput="ricalcolaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" inputmode="numeric" min="0" class="scheda-qta-cmd" value="${r.comando}" style="width:56px; padding:4px;" oninput="ricalcolaAnteprimaSchedaGiornata()"></td>
-      <td class="scheda-tot-pz" style="font-weight:800;">${totPz} pz</td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  ricalcolaAnteprimaSchedaGiornata();
-  document.getElementById("modalSchedaGiornata").classList.add("open");
-}
-
-function chiudiModalSchedaGiornata() {
-  schedaGiornataCorrenteId = null;
-  document.getElementById("modalSchedaGiornata").classList.remove("open");
-}
-
-function ricalcolaAnteprimaSchedaGiornata() {
-  const cash = parseFloat(document.getElementById("editSchedaCash")?.value) || 0;
-  const pos = parseFloat(document.getElementById("editSchedaPos")?.value) || 0;
-  const incassoReale = cash + pos;
-
-  let teorico = 0;
-  let pezziTot = 0;
-
-  document.querySelectorAll("#tabellaSchedaGiornataProdotti tbody tr").forEach(tr => {
-    const idProd = tr.dataset.prodId;
-    const przBuo = parseFloat(tr.dataset.prezzoBuo) || 0;
-    const pass = Math.max(0, parseInt(tr.querySelector(".scheda-qta-pass")?.value, 10) || 0);
-    const pen = Math.max(0, parseInt(tr.querySelector(".scheda-qta-pen")?.value, 10) || 0);
-    const buo = Math.max(0, parseInt(tr.querySelector(".scheda-qta-buo")?.value, 10) || 0);
-    const cmd = Math.max(0, parseInt(tr.querySelector(".scheda-qta-cmd")?.value, 10) || 0);
-    const totPz = pass + pen + buo + cmd;
-    pezziTot += totPz;
-
-    const cellTot = tr.querySelector(".scheda-tot-pz");
-    if (cellTot) cellTot.textContent = `${totPz} pz`;
-
-    const prod = prodotti.find(p => p.id === idProd);
-    const przPass = prod ? (parseFloat(prod.p) || 0) : 0;
-    const przPen = prod ? (parseFloat(prod.pen) || 0) : 0;
-    teorico += (pass * przPass) + (pen * przPen) + (buo * przBuo);
-  });
-
-  const diff = incassoReale - teorico;
-  const diffTxt = Math.abs(diff) < 0.01
-    ? `Pari (€0.00)`
-    : (diff > 0 ? `Plus +€${diff.toFixed(2)}` : `Ammanco -€${Math.abs(diff).toFixed(2)}`);
-
-  const box = document.getElementById("riepilogoCalcoloSchedaGiornata");
-  if (box) {
-    box.innerHTML = `
-      Pezzi battuti: <b>${pezziTot} pz</b> • Presunto App: <b>€${teorico.toFixed(2)}</b> • Incasso Reale: <b>€${incassoReale.toFixed(2)}</b> • Esito: <b>${diffTxt}</b>
-    `;
-  }
-}
-
-function salvaModificheSchedaGiornata() {
-  if (!schedaGiornataCorrenteId) return;
-  const giornata = storicoGiornate.find(g => g.id === schedaGiornataCorrenteId);
-  if (!giornata) return;
-
-  const cash = parseFloat(document.getElementById("editSchedaCash")?.value) || 0;
-  const pos = parseFloat(document.getElementById("editSchedaPos")?.value) || 0;
-  const festa = !!document.getElementById("editSchedaFesta")?.checked;
-
-  const nuovoDettaglio = [];
-  document.querySelectorAll("#tabellaSchedaGiornataProdotti tbody tr").forEach(tr => {
-    const idProd = tr.dataset.prodId;
-    const nomeProd = tr.dataset.prodNome;
-    const przBuo = parseFloat(tr.dataset.prezzoBuo) || 0;
-    const pass = Math.max(0, parseInt(tr.querySelector(".scheda-qta-pass")?.value, 10) || 0);
-    const pen = Math.max(0, parseInt(tr.querySelector(".scheda-qta-pen")?.value, 10) || 0);
-    const buo = Math.max(0, parseInt(tr.querySelector(".scheda-qta-buo")?.value, 10) || 0);
-    const comando = Math.max(0, parseInt(tr.querySelector(".scheda-qta-cmd")?.value, 10) || 0);
-    const tot = pass + pen + buo + comando;
-    nuovoDettaglio.push({ id: idProd, nome: nomeProd, pass, pen, buo, comando, prezzoBuo: przBuo, tot });
-  });
-
-  const teoricoAggiornato = calcolaTeoricoDaDettaglio(nuovoDettaglio);
-  const diffAggiornata = (cash + pos) - teoricoAggiornato;
-
-  giornata.cash = cash;
-  giornata.pos = pos;
-  giornata.festa = festa;
-  giornata.dettaglioPezzi = nuovoDettaglio;
-  giornata.totaleTeorico = teoricoAggiornato;
-  giornata.diff = diffAggiornata;
-
-  datiIncassi.forEach(item => {
-    const match = (item.giornataId && item.giornataId === giornata.id) ||
-      (String(item.postazione || "").trim().toUpperCase() === String(giornata.barca || "").trim().toUpperCase() &&
-       String(item.data || "").trim().toLowerCase() === String(giornata.data || "").trim().toLowerCase());
-    if (match) {
-      item.giornataId = giornata.id;
-      item.cash = cash;
-      item.pos = pos;
-      item.festa = festa;
-      item.totaleTeorico = teoricoAggiornato;
-      item.diff = diffAggiornata;
-    }
-  });
-
-  salvaDatiLocali();
-  renderizzaStorico();
-  aggiornaTabellaIncassi();
-  aggiornaReportProdotti();
-  renderizzaGrafici();
-  chiudiModalSchedaGiornata();
-  mostraAvviso("💾 Scheda giornata aggiornata.");
+  return Number(tot.toFixed(2));
 }
 
 function aggiornaTabellaIncassi() {
@@ -3109,10 +3084,21 @@ function aggiornaTabellaIncassi() {
   const barcaFiltro = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE";
   const filtro = (document.getElementById("txtFiltro")?.value || "").toLowerCase();
   const tbody = document.querySelector("#tabellaIncassi tbody");
+  const boxArch = document.getElementById("boxRiepilogoMeseArchiviato");
   if (!tbody) return;
   tbody.innerHTML = "";
 
   const meseArchiviato = mesiArchivati.find(m => normalizzaNomeMese(m.mese) === normalizzaNomeMese(meseSelezionato));
+
+  if (boxArch) {
+    if (meseArchiviato) {
+      boxArch.style.display = "block";
+      boxArch.innerHTML = `🗄️ <b>Mese Archiviato (${meseArchiviato.mese})</b>${meseArchiviato.dataArchiviazione ? ` • Archiviato il ${meseArchiviato.dataArchiviazione}` : ""}: Incasso Totale <b>€${Number(meseArchiviato.incassoTotale || 0).toFixed(2)}</b> | 5% <b>€${Number(meseArchiviato.quota5p || 0).toFixed(2)}</b> | Fissa <b>€${Number(meseArchiviato.quotaFissa || 0).toFixed(2)}</b> | Netto <b>€${Number(meseArchiviato.nettoSpettante || 0).toFixed(2)}</b> (${meseArchiviato.giornate || 0} gg)`;
+    } else {
+      boxArch.style.display = "none";
+      boxArch.innerHTML = "";
+    }
+  }
 
   const datiFiltrati = datiIncassi
     .map((item, realIndex) => ({ item, realIndex }))
@@ -3123,15 +3109,24 @@ function aggiornaTabellaIncassi() {
       return matchMese && matchBarca && matchFiltro;
     });
 
-  let totIncasso = 0, tot5p = 0, totFissa = 0, totDiff = 0, totNetto = 0;
-
-  if (meseArchiviato && barcaFiltro === "TUTTE") {
-    const banner = document.createElement("tr");
-    banner.innerHTML = `<td colspan="11" style="background:rgba(79, 70, 229, 0.18); color:#c7d2fe; padding:8px; font-size:0.74rem; text-align:center;">
-      🗄️ <b>Mese Archiviato (${meseArchiviato.mese})</b> — ${meseArchiviato.giornate} giornate | Incasso Archiviato: <b>€${meseArchiviato.incassoTotale.toFixed(2)}</b> | Netto: <b style="color:#34d399;">€${meseArchiviato.nettoSpettante.toFixed(2)}</b>
-    </td>`;
-    tbody.appendChild(banner);
+  if (datiFiltrati.length === 0 && meseArchiviato && barcaFiltro === "TUTTE" && !filtro) {
+    const incArch = Number(meseArchiviato.incassoTotale || 0);
+    const ggArch = Number(meseArchiviato.giornate || 0);
+    document.getElementById("lblIncasso").textContent = `€ ${incArch.toFixed(2)}`;
+    const lblMedia = document.getElementById("lblMediaIncasso");
+    if (lblMedia) lblMedia.textContent = `€ ${(ggArch > 0 ? incArch / ggArch : 0).toFixed(2)}`;
+    document.getElementById("lbl5p").textContent = `€ ${Number(meseArchiviato.quota5p || 0).toFixed(2)}`;
+    document.getElementById("lblFissa").textContent = `€ ${Number(meseArchiviato.quotaFissa || 0).toFixed(2)}`;
+    document.getElementById("lblTotDiff").textContent = `€ ${Number(meseArchiviato.diffTotale || 0).toFixed(2)}`;
+    document.getElementById("lblTotale").textContent = `€ ${Number(meseArchiviato.nettoSpettante || 0).toFixed(2)}`;
+    document.getElementById("lblContatore").textContent = `${meseArchiviato.giornate || 0} giornate (Riepilogo Archiviato)`;
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:14px; color:var(--text-muted);">Per questo mese archiviato è salvato solo il riepilogo mensile (Netto: <b>€${Number(meseArchiviato.nettoSpettante || 0).toFixed(2)}</b>).</td></tr>`;
+    aggiornaTabellaMediaBarche(meseSelezionato, barcaFiltro);
+    return;
   }
+
+  let totIncasso = 0, tot5p = 0, totFissa = 0, totDiff = 0, totNetto = 0;
+  const giorniDistinti = new Set();
 
   datiFiltrati.forEach(({ item, realIndex }) => {
     const incassoGiorno = (item.cash || 0) + (item.pos || 0);
@@ -3140,7 +3135,6 @@ function aggiornaTabellaIncassi() {
     const nettoGiorno = quota5pGiorno + quotaFissaGiorno;
 
     const giornataMatch = trovaGiornataAssociata(item);
-
     let presuntoGiorno = null;
     if (giornataMatch && Array.isArray(giornataMatch.dettaglioPezzi) && giornataMatch.dettaglioPezzi.length > 0) {
       presuntoGiorno = calcolaTeoricoDaDettaglio(giornataMatch.dettaglioPezzi);
@@ -3148,44 +3142,48 @@ function aggiornaTabellaIncassi() {
       presuntoGiorno = parseFloat(giornataMatch.totaleTeorico) || 0;
     } else if (item.totaleTeorico !== undefined && item.totaleTeorico !== null) {
       presuntoGiorno = parseFloat(item.totaleTeorico) || 0;
-    } else if (item.diff !== undefined && item.diff !== null && (parseFloat(item.diff) || 0) !== 0) {
-      presuntoGiorno = incassoGiorno - (parseFloat(item.diff) || 0);
     }
 
-    const diffGiorno = presuntoGiorno !== null ? (incassoGiorno - presuntoGiorno) : 0;
+    const diffGiorno = presuntoGiorno !== null
+      ? Number((incassoGiorno - presuntoGiorno).toFixed(2))
+      : (parseFloat(item.diff) || 0);
 
-    let diffHtml = `<span class="badge-diff badge-ok">€ 0.00</span>`;
-    if (presuntoGiorno === null) {
-      diffHtml = `<span class="badge-diff badge-ok" title="Nessuna chiusura cassa trovata per questa data">N/D (€0.00)</span>`;
-    } else if (Math.abs(diffGiorno) < 0.01) {
-      diffHtml = `<span class="badge-diff badge-ok" title="Presunto app: €${presuntoGiorno.toFixed(2)}">Pari €0.00</span>`;
-    } else if (diffGiorno > 0) {
-      diffHtml = `<span class="badge-diff badge-plus" title="Reale €${incassoGiorno.toFixed(2)} vs Presunto €${presuntoGiorno.toFixed(2)}">+€${diffGiorno.toFixed(2)}</span>`;
-    } else {
-      diffHtml = `<span class="badge-diff badge-ammanco" title="Reale €${incassoGiorno.toFixed(2)} vs Presunto €${presuntoGiorno.toFixed(2)}">-€${Math.abs(diffGiorno).toFixed(2)}</span>`;
+    let badgeDiffHtml = `<span class="badge-diff badge-ok">€0.00</span>`;
+    if (Math.abs(diffGiorno) >= 0.01) {
+      if (diffGiorno > 0) {
+        badgeDiffHtml = `<span class="badge-diff badge-plus">+€${diffGiorno.toFixed(2)}</span>`;
+      } else {
+        badgeDiffHtml = `<span class="badge-diff badge-ammanco">-€${Math.abs(diffGiorno).toFixed(2)}</span>`;
+      }
     }
+    const subPresuntoHtml = presuntoGiorno !== null
+      ? `<div style="font-size:0.65rem; color:var(--text-muted); margin-top:2px;">Atteso: €${presuntoGiorno.toFixed(2)}</div>`
+      : "";
 
+    const dettagli = giornataMatch && Array.isArray(giornataMatch.dettaglioPezzi)
+      ? giornataMatch.dettaglioPezzi.filter(v => (v.tot || ((v.pass || 0) + (v.pen || 0) + (v.buo || 0) + (v.comando || 0))) > 0)
+      : [];
+    const totPezziGiorno = dettagli.reduce((acc, v) => acc + (v.tot || ((v.pass || 0) + (v.pen || 0) + (v.buo || 0) + (v.comando || 0))), 0);
+
+    const btnVendutiHtml = `<button type="button" class="btn-venduti-chip" onclick="apriSchedaGiornata(${realIndex})">🧾 ${totPezziGiorno > 0 ? totPezziGiorno + " pz" : "Apri / Modifica"}</button>`;
+
+    giorniDistinti.add(String(item.data || "").trim().toLowerCase());
     totIncasso += incassoGiorno;
     tot5p += quota5pGiorno;
     totFissa += quotaFissaGiorno;
     totDiff += diffGiorno;
     totNetto += nettoGiorno;
 
-    const pezziVendutiGiorno = giornataMatch && Array.isArray(giornataMatch.dettaglioPezzi)
-      ? giornataMatch.dettaglioPezzi.reduce((acc, p) => acc + (p.tot || 0), 0)
-      : 0;
-
-    const schedaBtnHtml = `<div><button type="button" class="chip-scheda-giorno" onclick="apriSchedaGiornataDaIncassi(${realIndex})">🧾 Scheda (${pezziVendutiGiorno} pz)</button></div>`;
-
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${item.data} ${item.festa ? "🎉" : ""}${schedaBtnHtml}</td>
+      <td style="white-space:nowrap;">${item.data} ${item.festa ? "🎉" : ""}</td>
       <td><b>${item.postazione}</b></td>
       <td>€${(item.cash || 0).toFixed(2)}</td>
       <td>€${(item.pos || 0).toFixed(2)}</td>
       <td><b>€${incassoGiorno.toFixed(2)}</b></td>
-      <td>${diffHtml}${presuntoGiorno !== null ? `<div style="font-size:0.64rem; color:#94a3b8; margin-top:2px;">Presunto: €${presuntoGiorno.toFixed(2)}</div>` : ""}</td>
-      <td><button type="button" class="btn btn-success" style="font-size:0.68rem; padding:4px 8px; min-height:28px;" onclick="inviaWhatsAppDaTabella('${item.postazione}', '${item.data}', ${item.cash || 0}, ${item.pos || 0})">📱 WhatsApp</button></td>
+      <td>${badgeDiffHtml}${subPresuntoHtml}</td>
+      <td>${btnVendutiHtml}</td>
+      <td><button type="button" class="btn btn-success" style="font-size:0.68rem; padding:4px 8px; min-height:28px;" onclick="inviaWhatsAppDaTabella('${item.postazione}', '${item.data}', ${item.cash || 0}, ${item.pos || 0})">📱 WA</button></td>
       <td>€${quota5pGiorno.toFixed(2)}</td>
       <td>€${quotaFissaGiorno.toFixed(2)} ${item.festa ? '<span style="color:#c084fc; font-size:0.65rem;">(Festa)</span>' : ""}</td>
       <td><b style="color:#34d399;">€${nettoGiorno.toFixed(2)}</b></td>
@@ -3194,32 +3192,259 @@ function aggiornaTabellaIncassi() {
     tbody.appendChild(tr);
   });
 
-  if (datiFiltrati.length === 0 && meseArchiviato && barcaFiltro === "TUTTE") {
-    document.getElementById("lblIncasso").textContent = `€ ${meseArchiviato.incassoTotale.toFixed(2)}`;
-    document.getElementById("lbl5p").textContent = `€ ${meseArchiviato.quota5p.toFixed(2)}`;
-    document.getElementById("lblFissa").textContent = `€ ${meseArchiviato.quotaFissa.toFixed(2)}`;
-    document.getElementById("lblTotDiff").textContent = `€ ${(meseArchiviato.diffTotale || 0).toFixed(2)}`;
-    document.getElementById("lblTotale").textContent = `€ ${meseArchiviato.nettoSpettante.toFixed(2)}`;
-    document.getElementById("lblContatore").textContent = `${meseArchiviato.giornate} giornate (Solo riepilogo archiviato nel backup)`;
-    const emptyRow = document.createElement("tr");
-    emptyRow.innerHTML = `<td colspan="11" style="text-align:center; padding:12px; color:var(--text-muted);">Per questo mese nel backup era salvato solo il riepilogo mensile (senza righe giornaliere singole).</td>`;
-    tbody.appendChild(emptyRow);
-    return;
-  }
-
   document.getElementById("lblIncasso").textContent = `€ ${totIncasso.toFixed(2)}`;
+  const mediaGenerale = datiFiltrati.length > 0 ? (totIncasso / datiFiltrati.length) : 0;
+  const lblMedia = document.getElementById("lblMediaIncasso");
+  if (lblMedia) lblMedia.textContent = `€ ${mediaGenerale.toFixed(2)}`;
   document.getElementById("lbl5p").textContent = `€ ${tot5p.toFixed(2)}`;
   document.getElementById("lblFissa").textContent = `€ ${totFissa.toFixed(2)}`;
   document.getElementById("lblTotDiff").textContent = `€ ${totDiff.toFixed(2)}`;
   document.getElementById("lblTotale").textContent = `€ ${totNetto.toFixed(2)}`;
-  document.getElementById("lblContatore").textContent = `${datiFiltrati.length} record${meseArchiviato ? " (Archiviato)" : ""}`;
+  document.getElementById("lblContatore").textContent = `${datiFiltrati.length} record (${giorniDistinti.size} gg)${meseArchiviato ? " (Archiviato)" : ""}`;
+
+  aggiornaTabellaMediaBarche(meseSelezionato, barcaFiltro);
+}
+
+function aggiornaTabellaMediaBarche(meseSelezionato, barcaFiltro = "TUTTE") {
+  const lblMese = document.getElementById("lblMeseMediaBarche");
+  if (lblMese) lblMese.textContent = barcaFiltro !== "TUTTE" ? `${meseSelezionato} • ${barcaFiltro}` : meseSelezionato;
+  const tbody = document.querySelector("#tabellaMediaBarche tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  const righeMese = datiIncassi.filter(item => {
+    const okMese = normalizzaNomeMese(item.mese) === normalizzaNomeMese(meseSelezionato);
+    const okBarca = barcaFiltro === "TUTTE" || item.postazione === barcaFiltro;
+    return okMese && okBarca;
+  });
+
+  if (!righeMese.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:8px;">Nessun dato giornaliero disponibile per questo mese.</td></tr>`;
+    return;
+  }
+
+  const mappaGiorni = {};
+  righeMese.forEach(item => {
+    const dataLabel = String(item.data || "").trim();
+    const keyData = dataLabel.toLowerCase();
+    if (!mappaGiorni[keyData]) {
+      mappaGiorni[keyData] = {
+        data: dataLabel,
+        ts: parseTimestampDataItaliana(dataLabel),
+        barche: new Set(),
+        turni: 0,
+        totale: 0,
+        diff: 0
+      };
+    }
+
+    const inc = (item.cash || 0) + (item.pos || 0);
+    const giornataMatch = trovaGiornataAssociata(item);
+    let presunto = null;
+    if (giornataMatch && Array.isArray(giornataMatch.dettaglioPezzi) && giornataMatch.dettaglioPezzi.length > 0) {
+      presunto = calcolaTeoricoDaDettaglio(giornataMatch.dettaglioPezzi);
+    } else if (giornataMatch && giornataMatch.totaleTeorico !== undefined && giornataMatch.totaleTeorico !== null) {
+      presunto = parseFloat(giornataMatch.totaleTeorico) || 0;
+    } else if (item.totaleTeorico !== undefined && item.totaleTeorico !== null) {
+      presunto = parseFloat(item.totaleTeorico) || 0;
+    }
+    const d = presunto !== null ? (inc - presunto) : (parseFloat(item.diff) || 0);
+
+    mappaGiorni[keyData].barche.add(String(item.postazione || "").trim().toUpperCase());
+    mappaGiorni[keyData].turni += 1;
+    mappaGiorni[keyData].totale += inc;
+    mappaGiorni[keyData].diff += d;
+  });
+
+  const giorniOrdinati = Object.values(mappaGiorni).sort((a, b) => a.ts - b.ts);
+
+  giorniOrdinati.forEach(g => {
+    const numBarche = g.barche.size || g.turni || 1;
+    const mediaGiorno = g.totale / numBarche;
+    const diffCol = Math.abs(g.diff) < 0.01 ? "#94a3b8" : (g.diff > 0 ? "#34d399" : "#f87171");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="white-space:nowrap;"><b>${g.data}</b></td>
+      <td>${numBarche} barc${numBarche === 1 ? "a" : "he"}</td>
+      <td>€ ${g.totale.toFixed(2)}</td>
+      <td><b style="color:#38bdf8;">€ ${mediaGiorno.toFixed(2)}</b></td>
+      <td style="font-weight:800; color:${diffCol};">${g.diff >= 0 ? "+" : ""}€ ${g.diff.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* MODALE SCHEDA VENDUTI GIORNATA MODIFICABILE */
+function apriSchedaGiornata(realIndex) {
+  const item = datiIncassi[realIndex];
+  if (!item) return;
+
+  let giornata = trovaGiornataAssociata(item);
+  if (!giornata) {
+    const newId = Date.now();
+    giornata = {
+      id: newId,
+      data: item.data,
+      barca: item.postazione,
+      operatore: "Anonimo",
+      meteo: "☀️ Sole / Mare Calmo",
+      festa: !!item.festa,
+      cash: Number(item.cash || 0),
+      pos: Number(item.pos || 0),
+      totaleTeorico: Number(item.totaleTeorico || 0),
+      diff: Number(item.diff || 0),
+      dettaglioPezzi: []
+    };
+    storicoGiornate.unshift(giornata);
+    item.giornataId = newId;
+  } else if (!item.giornataId) {
+    item.giornataId = giornata.id;
+  }
+
+  schedaGiornataCorrenteId = { realIndex, giornataId: giornata.id };
+
+  document.getElementById("titoloSchedaGiornata").textContent = `🧾 ${item.postazione} — ${item.data}`;
+  document.getElementById("editGiornataCash").value = (parseFloat(item.cash) || 0).toFixed(2);
+  document.getElementById("editGiornataPos").value = (parseFloat(item.pos) || 0).toFixed(2);
+  document.getElementById("filtroProdottiScheda").value = "";
+
+  const tbody = document.querySelector("#tabellaSchedaGiornata tbody");
+  tbody.innerHTML = "";
+
+  prodotti.forEach(p => {
+    const trovato = (giornata.dettaglioPezzi || []).find(x => x.id === p.id) || {};
+    const pass = parseInt(trovato.pass, 10) || 0;
+    const pen = parseInt(trovato.pen, 10) || 0;
+    const buo = parseInt(trovato.buo, 10) || 0;
+    const cmd = parseInt(trovato.comando, 10) || 0;
+    const przBuo = trovato.prezzoBuo !== undefined ? (parseFloat(trovato.prezzoBuo) || 0) : (parseFloat(p.prezzoBuo) || 0);
+    const subTot = (pass * p.p) + (pen * p.pen) + (buo * przBuo);
+
+    const tr = document.createElement("tr");
+    tr.dataset.prodId = p.id;
+    tr.dataset.prodName = p.n.toLowerCase();
+    tr.innerHTML = `
+      <td><span>${p.i}</span> <b>${p.n}</b><div style="font-size:0.65rem; color:var(--text-muted);">Pass €${p.p.toFixed(2)} | Pen €${p.pen.toFixed(2)}</div></td>
+      <td><input type="number" inputmode="numeric" min="0" id="scheda_pass_${p.id}" value="${pass}" style="width:54px; padding:4px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
+      <td><input type="number" inputmode="numeric" min="0" id="scheda_pen_${p.id}" value="${pen}" style="width:54px; padding:4px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
+      <td><input type="number" inputmode="numeric" min="0" id="scheda_buo_${p.id}" value="${buo}" style="width:54px; padding:4px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
+      <td><input type="number" inputmode="numeric" min="0" id="scheda_cmd_${p.id}" value="${cmd}" style="width:54px; padding:4px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
+      <td id="scheda_sub_${p.id}" style="font-weight:800; color:#34d399;">€${subTot.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  aggiornaAnteprimaSchedaGiornata();
+  document.getElementById("modalSchedaGiornata").classList.add("open");
+}
+
+function filtraRigheSchedaGiornata() {
+  const q = (document.getElementById("filtroProdottiScheda")?.value || "").toLowerCase().trim();
+  document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
+    tr.style.display = (!q || (tr.dataset.prodName || "").includes(q)) ? "" : "none";
+  });
+}
+
+function aggiornaAnteprimaSchedaGiornata() {
+  let presuntoTot = 0;
+  let pezziTot = 0;
+
+  prodotti.forEach(p => {
+    const pass = Math.max(0, parseInt(document.getElementById(`scheda_pass_${p.id}`)?.value, 10) || 0);
+    const pen = Math.max(0, parseInt(document.getElementById(`scheda_pen_${p.id}`)?.value, 10) || 0);
+    const buo = Math.max(0, parseInt(document.getElementById(`scheda_buo_${p.id}`)?.value, 10) || 0);
+    const cmd = Math.max(0, parseInt(document.getElementById(`scheda_cmd_${p.id}`)?.value, 10) || 0);
+    const sub = (pass * p.p) + (pen * p.pen) + (buo * (parseFloat(p.prezzoBuo) || 0));
+    presuntoTot += sub;
+    pezziTot += (pass + pen + buo + cmd);
+    const cell = document.getElementById(`scheda_sub_${p.id}`);
+    if (cell) cell.textContent = `€${sub.toFixed(2)}`;
+  });
+
+  const cash = parseFloat(document.getElementById("editGiornataCash")?.value) || 0;
+  const pos = parseFloat(document.getElementById("editGiornataPos")?.value) || 0;
+  const reale = cash + pos;
+  const diff = reale - presuntoTot;
+
+  const box = document.getElementById("riepilogoSchedaGiornata");
+  if (box) {
+    const colDiff = Math.abs(diff) < 0.01 ? "#e2e8f0" : (diff > 0 ? "#34d399" : "#f87171");
+    box.innerHTML = `
+      <div>Pezzi: <b>${pezziTot} pz</b> | Reale: <b>€${reale.toFixed(2)}</b></div>
+      <div>Atteso: <b>€${presuntoTot.toFixed(2)}</b> | <span style="color:${colDiff}; font-weight:800;">${diff >= 0 ? "Plus +" : "Ammanco -"}€${Math.abs(diff).toFixed(2)}</span></div>
+    `;
+  }
+}
+
+function salvaModificheSchedaGiornata() {
+  if (!schedaGiornataCorrenteId) return;
+  const { realIndex, giornataId } = schedaGiornataCorrenteId;
+  const item = datiIncassi[realIndex];
+  const giornata = storicoGiornate.find(g => g.id === giornataId);
+  if (!item || !giornata) return;
+
+  const nuovoDettaglio = [];
+  let presuntoTot = 0;
+
+  prodotti.forEach(p => {
+    const pass = Math.max(0, parseInt(document.getElementById(`scheda_pass_${p.id}`)?.value, 10) || 0);
+    const pen = Math.max(0, parseInt(document.getElementById(`scheda_pen_${p.id}`)?.value, 10) || 0);
+    const buo = Math.max(0, parseInt(document.getElementById(`scheda_buo_${p.id}`)?.value, 10) || 0);
+    const cmd = Math.max(0, parseInt(document.getElementById(`scheda_cmd_${p.id}`)?.value, 10) || 0);
+    const tot = pass + pen + buo + cmd;
+    const przBuo = parseFloat(p.prezzoBuo) || 0;
+    const inc = (pass * p.p) + (pen * p.pen) + (buo * przBuo);
+    presuntoTot += inc;
+
+    if (tot > 0) {
+      nuovoDettaglio.push({
+        id: p.id,
+        nome: p.n,
+        pass,
+        pen,
+        buo,
+        comando: cmd,
+        prezzoBuo: przBuo,
+        tot,
+        incasso: Number(inc.toFixed(2))
+      });
+    }
+  });
+
+  const cash = Math.max(0, parseFloat(document.getElementById("editGiornataCash")?.value) || 0);
+  const pos = Math.max(0, parseFloat(document.getElementById("editGiornataPos")?.value) || 0);
+  const diff = Number(((cash + pos) - presuntoTot).toFixed(2));
+
+  giornata.cash = cash;
+  giornata.pos = pos;
+  giornata.totaleTeorico = Number(presuntoTot.toFixed(2));
+  giornata.diff = diff;
+  giornata.dettaglioPezzi = nuovoDettaglio;
+
+  item.cash = cash;
+  item.pos = pos;
+  item.totaleTeorico = Number(presuntoTot.toFixed(2));
+  item.diff = diff;
+
+  salvaDatiLocali();
+  renderizzaStorico();
+  aggiornaTabellaIncassi();
+  aggiornaReportProdotti();
+  chiudiSchedaGiornata();
+  mostraAvviso("✅ Venduti e Plus/Ammanco della giornata aggiornati.");
+}
+
+function chiudiSchedaGiornata() {
+  document.getElementById("modalSchedaGiornata").classList.remove("open");
+  schedaGiornataCorrenteId = null;
 }
 
 /* REPORT & QUADRATURA */
 function ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario) {
   const inputReale = document.getElementById(`conta_reale_${idProd}`);
   if (!inputReale) return;
-  const reale = Math.max(0, parseInt(inputReale.value, 10) || 0);
+  const calcolato = valutaEspressioneMatematica(inputReale.value, stockTeorico);
+  const reale = calcolato === null ? stockTeorico : calcolato;
   const diff = reale - stockTeorico;
   const diffEur = diff * prezzoUnitario;
   const tdDiff = document.getElementById(`diff_pz_${idProd}`);
@@ -3239,15 +3464,15 @@ function ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario) {
   aggiornaRiepilogoQuadraturaDalDom();
 }
 
-function applicaEspressioneContaRealeRow(idProd, stockTeorico, prezzoUnitario, inputEl) {
-  if (!inputEl) return;
-  const calcolato = valutaEspressioneMatematica(inputEl.value, stockTeorico);
-  if (calcolato === null) {
-    inputEl.value = String(stockTeorico);
-    ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario);
-    return;
+function confermaCalcoloContaReale(idProd, stockTeorico, prezzoUnitario) {
+  const inputReale = document.getElementById(`conta_reale_${idProd}`);
+  if (!inputReale) return;
+  const calcolato = valutaEspressioneMatematica(inputReale.value, stockTeorico);
+  if (calcolato !== null) {
+    inputReale.value = String(calcolato);
+  } else {
+    inputReale.value = String(stockTeorico);
   }
-  inputEl.value = String(calcolato);
   ricalcolaAmmancoSingolo(idProd, stockTeorico, prezzoUnitario);
 }
 
@@ -3283,8 +3508,10 @@ function aggiornaRiepilogoQuadraturaDalDom() {
     const przB = p.prezzoBuo !== undefined ? parseFloat(p.prezzoBuo) || 0 : 0;
     valoreScaricatoListino += (qp * p.p) + (qpe * p.pen) + incBuo + ((p.qtaBuo || 0) * przB);
 
+    const giacenzaTeo = Math.max(0, stockIniziale - (qp + qpe + qb + comandoTot + (p.qtaComando || 0)));
     const inputReale = document.getElementById(`conta_reale_${p.id}`);
-    const qtaReale = inputReale ? Math.max(0, parseInt(inputReale.value, 10) || 0) : Math.max(0, stockIniziale - (qp + qpe + qb + comandoTot + (p.qtaComando || 0)));
+    const valInput = inputReale ? valutaEspressioneMatematica(inputReale.value, giacenzaTeo) : null;
+    const qtaReale = valInput !== null ? valInput : giacenzaTeo;
     valoreRealeAttuale += qtaReale * p.p;
   });
 
@@ -3385,7 +3612,7 @@ function aggiornaReportProdotti() {
       <td><span>${p.i}</span> <b>${p.n}</b> <span class="cat-badge">${p.cat || p.n}</span></td>
       <td style="color:#c084fc; font-weight:bold;">€ ${p.p.toFixed(2)}</td>
       <td><span style="color:#94a3b8; font-size:0.7rem;">Init: ${stockIniziale}</span> <br><b style="color:#38bdf8;">${giacenzaTeoricaAggiornata} pz</b></td>
-      <td><input type="text" inputmode="decimal" class="input-inventario-reale" id="conta_reale_${p.id}" value="${giacenzaTeoricaAggiornata}" placeholder="es. 6*24" onkeydown="if(event.key==='Enter'){applicaEspressioneContaRealeRow('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p}, this); this.blur();}" onchange="applicaEspressioneContaRealeRow('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p}, this)"></td>
+      <td><input type="text" inputmode="decimal" class="input-inventario-reale" id="conta_reale_${p.id}" value="${giacenzaTeoricaAggiornata}" placeholder="+6 / *2 / -3" oninput="ricalcolaAmmancoSingolo('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p})" onkeydown="if(event.key==='Enter'){confermaCalcoloContaReale('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p}); this.blur();}" onchange="confermaCalcoloContaReale('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p})"></td>
       <td id="diff_pz_${p.id}" style="font-weight:bold; color:#94a3b8;">0 pz</td>
       <td id="ammanco_eur_${p.id}" style="font-weight:bold; color:#94a3b8;">€ 0.00</td>
       <td style="color:#34d399; font-weight:bold;" id="val_reale_${p.id}">€ ${valoreGiacenza.toFixed(2)}</td>
@@ -3416,8 +3643,9 @@ function applicaContaFisicaInventario() {
   prodotti.forEach(p => {
     const inp = document.getElementById(`conta_reale_${p.id}`);
     if (!inp) return;
-    const reale = Math.max(0, parseInt(inp.value, 10) || 0);
     const att = getStockBarcaProdotto(barcaSel, p);
+    const calcolato = valutaEspressioneMatematica(inp.value, att);
+    const reale = calcolato !== null ? calcolato : att;
     const diff = reale - att;
     if (diff !== 0) {
       totaleDiffEur += diff * p.p;
@@ -3447,9 +3675,10 @@ function renderizzaStoricoConteggi() {
     cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessuna conta fisica salvata.</div>`;
     return;
   }
-  cont.innerHTML = storicoConteggi.slice(0, 10).map(c => `
-    <div class="storico-item"><b>${c.data}</b> — <b>${c.barca}</b> (${c.diffEur >= 0 ? "+" : ""}€${c.diffEur.toFixed(2)}): ${c.dettaglio}</div>
-  `).join("");
+  cont.innerHTML = storicoConteggi.slice(0, 10).map(c => {
+    const diffNum = Number(c.diffEur || 0);
+    return `<div class="storico-item"><b>${c.data}</b> — <b>${c.barca}</b> (${diffNum >= 0 ? "+" : ""}€${diffNum.toFixed(2)}): ${c.dettaglio || (c.pezziTotali ? c.pezziTotali + " pz" : "")}</div>`;
+  }).join("");
 }
 
 function svuotaStoricoConteggi() {
@@ -3462,7 +3691,9 @@ function generaPDFEInviaWhatsAppConta() {
   const barcaSel = document.getElementById("filtroBarcaProdotti").value || getBarcaSalvata();
   const righe = prodotti.map(p => {
     const inp = document.getElementById(`conta_reale_${p.id}`);
-    const reale = inp ? Math.max(0, parseInt(inp.value, 10) || 0) : getStockBarcaProdotto(barcaSel, p);
+    const att = getStockBarcaProdotto(barcaSel, p);
+    const calcolato = inp ? valutaEspressioneMatematica(inp.value, att) : null;
+    const reale = calcolato !== null ? calcolato : att;
     return [p.n, p.cat || p.n, `${reale} pz`, `€ ${(reale * p.p).toFixed(2)}`];
   });
 
@@ -3533,10 +3764,12 @@ function ripristinaListinoDefault() {
   mostraAvviso("Listino e categorie predefiniti ripristinati.");
 }
 
+/* GRAFICI */
 function renderizzaGrafici() {
   ordinaIncassiCronologicamente();
   const el1 = document.getElementById("chartAndamentoIncassi");
   const el2 = document.getElementById("chartTopProdotti");
+  const el3 = document.getElementById("chartMediaBarche");
   if (!el1 || !el2) return;
 
   const barcaFiltro = document.getElementById("filtroBarcaGrafici")?.value || "TUTTE";
@@ -3545,6 +3778,7 @@ function renderizzaGrafici() {
 
   if (chartAndamentoInstance) chartAndamentoInstance.destroy();
   if (chartTopProdottiInstance) chartTopProdottiInstance.destroy();
+  if (chartMediaBarcheInstance) chartMediaBarcheInstance.destroy();
 
   const datiGrafico = datiIncassi.filter(d => barcaFiltro === "TUTTE" || d.postazione === barcaFiltro);
   const etichetteGiorni = datiGrafico.map(d => String(d.data || "").replace(/ \d{4}$/, "") + (d.festa ? " 🎉" : ""));
@@ -3610,17 +3844,70 @@ function renderizzaGrafici() {
       }
     }
   });
+
+  if (el3) {
+    const ctx3 = el3.getContext("2d");
+    const mappaGiorniGrafico = {};
+    datiGrafico.forEach(d => {
+      const dataLabel = String(d.data || "").trim();
+      const key = dataLabel.toLowerCase();
+      if (!mappaGiorniGrafico[key]) {
+        mappaGiorniGrafico[key] = {
+          label: dataLabel.replace(/ \d{4}$/, ""),
+          ts: parseTimestampDataItaliana(dataLabel),
+          tot: 0,
+          barche: new Set(),
+          count: 0
+        };
+      }
+      mappaGiorniGrafico[key].tot += (d.cash || 0) + (d.pos || 0);
+      mappaGiorniGrafico[key].barche.add(String(d.postazione || "").trim().toUpperCase());
+      mappaGiorniGrafico[key].count += 1;
+    });
+
+    const serieMediaGiornaliera = Object.values(mappaGiorniGrafico)
+      .sort((a, b) => a.ts - b.ts)
+      .map(g => {
+        const denom = g.barche.size || g.count || 1;
+        return { label: g.label, media: Number((g.tot / denom).toFixed(2)) };
+      });
+
+    chartMediaBarcheInstance = new Chart(ctx3, {
+      type: "bar",
+      data: {
+        labels: serieMediaGiornaliera.length ? serieMediaGiornaliera.map(r => r.label) : ["Nessun dato"],
+        datasets: [{
+          label: `Media Giornaliera per Barca (€)${barcaFiltro !== "TUTTE" ? " - " + barcaFiltro : ""}`,
+          data: serieMediaGiornaliera.length ? serieMediaGiornaliera.map(r => r.media) : [0],
+          backgroundColor: "#38bdf8"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "white" } } },
+        scales: {
+          x: { ticks: { color: "#9ca3af" } },
+          y: { ticks: { color: "#9ca3af" } }
+        }
+      }
+    });
+  }
 }
 
+/* BACKUP JSON */
 function esportaDatiJSON() {
   ultimoBackupTimestamp = new Date().toLocaleDateString("it-IT") + " " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
   try { localStorage.setItem("cassa_ultimo_backup", ultimoBackupTimestamp); } catch (e) {}
   const lblB = document.getElementById("lblUltimoBackup");
   if (lblB) lblB.textContent = `(Ultimo backup: ${ultimoBackupTimestamp})`;
 
+  const mesiDisponibili = [...document.querySelectorAll("#selectMeseIncassi option")].map(o => o.value);
+
   const backupData = {
     barcaAttiva: getBarcaSalvata(),
     dataGlobaleCassa,
+    mesiDisponibili,
     meseAttivoSelezionato,
     bozzePerBarca,
     storicoGiornate,
@@ -3648,91 +3935,37 @@ function importaDatiJSON(event) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const rawText = String(reader.result || "").replace(/^\uFEFF/, "").trim();
-      const data = JSON.parse(rawText);
-
+      const data = JSON.parse(String(reader.result || "{}"));
       if (data.barcaAttiva) salvaBarcaAttiva(data.barcaAttiva);
       if (data.dataGlobaleCassa) dataGlobaleCassa = data.dataGlobaleCassa;
       if (data.meseAttivoSelezionato) meseAttivoSelezionato = data.meseAttivoSelezionato;
-
-      if (Array.isArray(data.mesiDisponibili)) {
-        const selMese = document.getElementById("selectMeseIncassi");
-        if (selMese) {
-          data.mesiDisponibili.forEach(m => {
-            if (m && ![...selMese.options].some(o => o.value === m)) {
-              const opt = document.createElement("option");
-              opt.value = m;
-              opt.textContent = m;
-              selMese.appendChild(opt);
-            }
-          });
-          if (meseAttivoSelezionato) selMese.value = meseAttivoSelezionato;
-        }
-      }
-
-      if (Array.isArray(data.prodotti)) {
-        prodotti = data.prodotti.map(p => ({
-          ...p,
-          cat: p.cat || p.n,
-          qtaPass: p.qtaPass || 0,
-          qtaPen: p.qtaPen || 0,
-          qtaBuo: p.qtaBuo || 0,
-          qtaComando: p.qtaComando || 0
-        }));
-      }
-
-      if (Array.isArray(data.categorie)) {
-        categorie = [...new Set([...categorieDefault, ...data.categorie, ...prodotti.map(p => p.cat || p.n)])];
-      } else {
-        categorie = [...new Set([...categorieDefault, ...prodotti.map(p => p.cat || p.n)])];
-      }
-
-      if (data.bozzePerBarca && typeof data.bozzePerBarca === "object") {
-        bozzePerBarca = {};
-        Object.keys(data.bozzePerBarca).forEach(barcaKey => {
-          const b = data.bozzePerBarca[barcaKey] || {};
-          const venditeNorm = b.vendite ? { ...b.vendite } : {};
-          if (b.quantita && typeof b.quantita === "object") {
-            prodotti.forEach(p => {
-              venditeNorm[p.id] = {
-                qtaPass: b.quantita[`${p.id}_pass`] || 0,
-                qtaPen: b.quantita[`${p.id}_pen`] || 0,
-                qtaBuo: b.quantita[`${p.id}_buo`] || 0,
-                qtaComando: b.quantita[`${p.id}_comando`] || 0
-              };
-            });
-          }
-          bozzePerBarca[barcaKey] = {
-            ...b,
-            stock: b.stock || {},
-            vendite: venditeNorm
-          };
-        });
-      }
-
-      if (Array.isArray(data.storicoGiornate)) {
-        storicoGiornate = data.storicoGiornate.map(g => ({
-          ...g,
-          operatore: g.operatore || g.op || "Operatore",
-          totaleTeorico: g.totaleTeorico !== undefined ? g.totaleTeorico : (g.totaleVenduto || 0)
-        }));
-      }
+      if (data.bozzePerBarca) bozzePerBarca = normalizzaBozzeImportate(data.bozzePerBarca);
+      if (Array.isArray(data.storicoGiornate)) storicoGiornate = normalizzaStoricoImportato(data.storicoGiornate);
       if (Array.isArray(data.storicoTrasferimenti)) storicoTrasferimenti = data.storicoTrasferimenti;
       if (Array.isArray(data.storicoCarichi)) storicoCarichi = data.storicoCarichi;
-      if (Array.isArray(data.storicoConteggi)) {
-        storicoConteggi = data.storicoConteggi.map(c => ({
-          ...c,
-          diffEur: c.diffEur !== undefined ? c.diffEur : 0,
-          dettaglio: c.dettaglio || (c.valoreTotale !== undefined ? `Valore €${Number(c.valoreTotale).toFixed(2)} (${c.pezziTotali || 0} pz)` : "")
-        }));
-      }
-      if (Array.isArray(data.datiIncassi)) {
-        datiIncassi = data.datiIncassi;
-        ordinaIncassiCronologicamente();
-      }
+      if (Array.isArray(data.storicoConteggi)) storicoConteggi = data.storicoConteggi;
+      if (Array.isArray(data.datiIncassi)) datiIncassi = data.datiIncassi;
       if (Array.isArray(data.mesiArchivati)) mesiArchivati = data.mesiArchivati;
+      if (Array.isArray(data.categorie) && data.categorie.length > 0) {
+        categorie = [...new Set([...categorieDefault, ...data.categorie])];
+      }
+      if (Array.isArray(data.prodotti) && data.prodotti.length > 0) {
+        const merged = prodottiDefault.map(def => {
+          const found = data.prodotti.find(x => x.id === def.id);
+          return found ? { ...def, ...found, cat: found.cat || def.n } : { ...def, cat: def.n };
+        });
+        const extra = data.prodotti
+          .filter(x => !prodottiDefault.some(def => def.id === x.id))
+          .map(x => ({ ...x, cat: x.cat || x.n }));
+        prodotti = [...merged, ...extra];
+        prodotti.forEach(p => {
+          if (p.cat && !categorie.includes(p.cat)) categorie.push(p.cat);
+        });
+      }
       if (Array.isArray(data.accoppiamentiPersonalizzati)) accoppiamentiPersonalizzati = data.accoppiamentiPersonalizzati;
 
+      ordinaIncassiCronologicamente();
+      sincronizzaMesiDisponibili(data.mesiDisponibili || []);
       salvaDatiLocali();
       popolaSelectCategorie();
       popolaSelectBarche();
@@ -3745,10 +3978,10 @@ function importaDatiJSON(event) {
       aggiornaReportProdotti();
       renderizzaTabellaModificaStock();
       renderizzaSchedaProdotti();
-      mostraAvviso("📥 Backup JSON importato e ordinato cronologicamente.");
+      mostraAvviso("📥 Backup JSON importato con successo.");
     } catch (err) {
-      console.error("Dettaglio errore importazione JSON:", err);
-      mostraAvviso("⚠️ Errore importazione JSON: " + (err && err.message ? err.message : "formato non compatibile"));
+      console.error("Errore importazione JSON:", err);
+      mostraAvviso("⚠️ Errore durante la lettura del file JSON.");
     } finally {
       event.target.value = "";
     }
@@ -3758,6 +3991,7 @@ function importaDatiJSON(event) {
 
 window.addEventListener("DOMContentLoaded", () => {
   caricaDatiLocali();
+  sincronizzaMesiDisponibili();
   popolaSelectCategorie();
   popolaSelectBarche();
   caricaBozzaBarcaCorrente();
