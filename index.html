@@ -1980,12 +1980,13 @@ function renderizzaTabellaModificaStock() {
   tbody.innerHTML = "";
   prodotti.forEach(p => {
     const catName = p.cat || p.n;
+    const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
     if (filtro && !p.n.toLowerCase().includes(filtro) && !catName.toLowerCase().includes(filtro)) return;
     const stockAtt = getStockBarcaProdotto(barca, p);
     const isLow = stockAtt <= soglia;
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><span>${p.i}</span> <b>${p.n}</b> <span class="cat-badge">${catName}</span></td>
+      <td><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
       <td><span class="stock-badge ${isLow ? "stock-low" : "stock-ok"}">${stockAtt} pz</span></td>
       <td>
         <input type="text" inputmode="decimal" class="input-inventario-reale" style="width:120px;" value="${stockAtt}" placeholder="+6 / *2 / -3" onkeydown="if(event.key==='Enter'){applicaEspressioneStockRow('${barca}', '${p.id}', this); this.blur();}" onchange="applicaEspressioneStockRow('${barca}', '${p.id}', this)">
@@ -2065,6 +2066,7 @@ function generaListaProdottiCassa() {
     const totPz = qp + qpe + qb + qc;
     const residuo = Math.max(0, (p.stock || 0) - totPz);
     const catName = p.cat || p.n;
+    const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
 
     let qtaCorrenteTariffa = qp;
     if (tariffaAttivaTouch === "Pen") qtaCorrenteTariffa = qpe;
@@ -2080,7 +2082,7 @@ function generaListaProdottiCassa() {
       card.innerHTML = `
         <div class="prod-card-top">
           <div>
-            <div class="prod-title">${p.i} ${p.n} <span class="cat-badge">${catName}</span></div>
+            <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
             <div class="prod-meta">Pass €${p.p.toFixed(2)} • Pend €${p.pen.toFixed(2)} • Residuo: <b>${residuo} pz</b></div>
           </div>
           <div class="qta-group">
@@ -2094,7 +2096,7 @@ function generaListaProdottiCassa() {
     } else {
       card.innerHTML = `
         <div class="prod-card-top">
-          <div class="prod-title">${p.i} ${p.n} <span class="cat-badge">${catName}</span></div>
+          <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
           <div class="prod-meta">Residuo: <b>${residuo} pz</b></div>
         </div>
         <div class="prod-controls">
@@ -3608,8 +3610,10 @@ function aggiornaReportProdotti() {
     incassoTotale += incassoGenerato;
 
     const tr = document.createElement("tr");
+    const catName = p.cat || p.n;
+    const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
     tr.innerHTML = `
-      <td><span>${p.i}</span> <b>${p.n}</b> <span class="cat-badge">${p.cat || p.n}</span></td>
+      <td><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
       <td style="color:#c084fc; font-weight:bold;">€ ${p.p.toFixed(2)}</td>
       <td><span style="color:#94a3b8; font-size:0.7rem;">Init: ${stockIniziale}</span> <br><b style="color:#38bdf8;">${giacenzaTeoricaAggiornata} pz</b></td>
       <td><input type="text" inputmode="decimal" class="input-inventario-reale" id="conta_reale_${p.id}" value="${giacenzaTeoricaAggiornata}" placeholder="+6 / *2 / -3" oninput="ricalcolaAmmancoSingolo('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p})" onkeydown="if(event.key==='Enter'){confermaCalcoloContaReale('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p}); this.blur();}" onchange="confermaCalcoloContaReale('${p.id}', ${giacenzaTeoricaAggiornata}, ${p.p})"></td>
