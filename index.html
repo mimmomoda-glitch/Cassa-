@@ -1185,14 +1185,18 @@ th {
 
     <div class="settings-grid" style="margin-bottom:8px;">
       <div class="settings-field">
-        <label>Cash (€):</label>
+        <label for="editGiornataData">Data:</label>
+        <input type="text" id="editGiornataData" placeholder="es. 4 dicembre 2026" oninput="aggiornaTitoloSchedaGiornata()">
+      </div>
+      <div class="settings-field">
+        <label for="editGiornataCash">Cash (€):</label>
         <input type="number" inputmode="decimal" id="editGiornataCash" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
       </div>
       <div class="settings-field">
-        <label>POS (€):</label>
+        <label for="editGiornataPos">POS (€):</label>
         <input type="number" inputmode="decimal" id="editGiornataPos" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
       </div>
-      <div class="settings-field" style="justify-content:center;">
+      <div class="settings-field" style="grid-column: span 2; justify-content:center;">
         <div id="riepilogoSchedaGiornata" style="font-size:0.75rem; line-height:1.35;"></div>
       </div>
     </div>
@@ -3306,6 +3310,7 @@ function apriSchedaGiornata(realIndex) {
   schedaGiornataCorrenteId = { realIndex, giornataId: giornata.id };
 
   document.getElementById("titoloSchedaGiornata").textContent = `🧾 ${item.postazione} — ${item.data}`;
+  document.getElementById("editGiornataData").value = item.data || "";
   document.getElementById("editGiornataCash").value = (parseFloat(item.cash) || 0).toFixed(2);
   document.getElementById("editGiornataPos").value = (parseFloat(item.pos) || 0).toFixed(2);
   document.getElementById("filtroProdottiScheda").value = "";
@@ -3378,12 +3383,23 @@ function aggiornaAnteprimaSchedaGiornata() {
   }
 }
 
+function aggiornaTitoloSchedaGiornata() {
+  if (!schedaGiornataCorrenteId) return;
+  const item = datiIncassi[schedaGiornataCorrenteId.realIndex];
+  if (!item) return;
+  const nuovaData = (document.getElementById("editGiornataData")?.value || "").trim() || item.data;
+  document.getElementById("titoloSchedaGiornata").textContent = `🧾 ${item.postazione} — ${nuovaData}`;
+}
+
 function salvaModificheSchedaGiornata() {
   if (!schedaGiornataCorrenteId) return;
   const { realIndex, giornataId } = schedaGiornataCorrenteId;
   const item = datiIncassi[realIndex];
   const giornata = storicoGiornate.find(g => g.id === giornataId);
   if (!item || !giornata) return;
+
+  const nuovaData = (document.getElementById("editGiornataData")?.value || "").trim() || item.data;
+  const nuovoMese = ricavaMeseDaData(nuovaData) || item.mese;
 
   const nuovoDettaglio = [];
   let presuntoTot = 0;
@@ -3417,12 +3433,18 @@ function salvaModificheSchedaGiornata() {
   const pos = Math.max(0, parseFloat(document.getElementById("editGiornataPos")?.value) || 0);
   const diff = Number(((cash + pos) - presuntoTot).toFixed(2));
 
+  giornata.data = nuovaData;
   giornata.cash = cash;
   giornata.pos = pos;
   giornata.totaleTeorico = Number(presuntoTot.toFixed(2));
   giornata.diff = diff;
   giornata.dettaglioPezzi = nuovoDettaglio;
 
+  item.data = nuovaData;
+  if (nuovoMese) {
+    assicuratiMeseInSelect(nuovoMese);
+    item.mese = nuovoMese;
+  }
   item.cash = cash;
   item.pos = pos;
   item.totaleTeorico = Number(presuntoTot.toFixed(2));
@@ -3433,7 +3455,7 @@ function salvaModificheSchedaGiornata() {
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
   chiudiSchedaGiornata();
-  mostraAvviso("✅ Venduti e Plus/Ammanco della giornata aggiornati.");
+  mostraAvviso("✅ Data, venduti e Plus/Ammanco della giornata aggiornati.");
 }
 
 function chiudiSchedaGiornata() {
