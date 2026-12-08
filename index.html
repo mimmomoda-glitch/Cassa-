@@ -1,11 +1,1560 @@
-olla" accept="image/*" capture="environment" style="display:none;" onchange="gestisciFotoBolla(event)">
-      <button type="button" class="btn btn-primary btn-full" onclick="document.getElementById('inputFotoBolla').click()">📷 Fotografa / Carica Immagine Bolla</button>
-      <div id="statoLetturaBolla" style="font-size:0.72rem; color:#a5b4fc; margin-top:6px;"></div>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hub Gestionale Cassa & Flotta</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --primary: #d4af37;
+  --primary-hover: #b8962e;
+  --gold-light: #f3e5ab;
+  --gold-glow: rgba(212, 175, 55, 0.25);
+  --success: #10b981;
+  --success-hover: #059669;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --warning: #f59e0b;
+  --bg: #070709;
+  --card-bg: #101014;
+  --input-bg: #18181f;
+  --subcard-bg: #14141a;
+  --text: #faf8f2;
+  --text-muted: #a39b86;
+  --border: #2c2618;
+  --nav-bg: rgba(7, 7, 9, 0.98);
+  --pass-color: #d4af37;
+  --pen-color: #fb923c;
+  --buono-color: #c084fc;
+  --comando-color: #f43f5e;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
 
-      <div id="pannelloAccoppiamentiCustom" style="display:none; margin-top:8px; border-top:1px dashed rgba(255,255,255,0.2); padding-top:8px;">
-        <div style="font-size:0.72rem; font-weight:800; color:#34d399; margin-bottom:4px;">➕ Nuovo Accoppiamento (Voce Bolla → Prodotto App)</div>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: rgba(212, 175, 55, 0.25);
+}
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), transparent 55%);
+  color: var(--text);
+  margin: 0;
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(86px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  min-height: 100dvh;
+  touch-action: manipulation;
+}
+
+button, input, select {
+  touch-action: manipulation;
+}
+
+.app-view {
+  display: none;
+  padding: 2px 0;
+  width: 100%;
+}
+
+.app-view.active {
+  display: block;
+}
+
+.container {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--card-bg);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 14px;
+  padding: 12px 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(243, 229, 171, 0.08);
+}
+
+@media (min-width: 420px) {
+  .container {
+    padding: 12px;
+  }
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+  color: var(--gold-light);
+}
+
+h1 {
+  font-size: 1.05rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-centered {
+  font-size: 1.02rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+@media (min-width: 680px) {
+  .settings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+input, select {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid #3a3220;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 0.86rem;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+}
+
+input:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.sticky-cassa-header {
+  position: sticky;
+  top: calc(4px + var(--safe-top));
+  z-index: 40;
+  background: rgba(10, 10, 14, 0.97);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(8px);
+}
+
+.card-totale {
+  background: linear-gradient(135deg, #17140d 0%, #2b2312 55%, #16130c 100%);
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 18px rgba(212, 175, 55, 0.16);
+}
+
+.card-totale .label {
+  font-size: 0.68rem;
+  color: #e6c86e;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.card-totale .amount {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #f8e7a1;
+  text-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+}
+
+.card-totale .details {
+  font-size: 0.72rem;
+  color: #e5dcc5;
+  margin-top: 2px;
+}
+
+.tariffa-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.btn-tariffa {
+  background: var(--subcard-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 4px;
+  min-height: 40px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tariffa.active-Pass {
+  background: rgba(212, 175, 55, 0.25);
+  border-color: #d4af37;
+  color: #f8e7a1;
+}
+
+.btn-tariffa.active-Pen {
+  background: rgba(251, 146, 60, 0.25);
+  border-color: var(--pen-color);
+  color: #fdba74;
+}
+
+.btn-tariffa.active-Buo {
+  background: rgba(192, 132, 252, 0.25);
+  border-color: var(--buono-color);
+  color: #d8b4fe;
+}
+
+.btn-tariffa.active-Comando {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: var(--comando-color);
+  color: #fda4af;
+}
+
+.alert-box-scorte {
+  display: none;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid var(--danger);
+  color: #fecaca;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.74rem;
+  margin-bottom: 8px;
+}
+
+.sezione-operativa-top {
+  background: var(--subcard-bg);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  padding: 9px;
+  margin-bottom: 10px;
+}
+
+.sezione-operativa-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e6c86e;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.cat-badge {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.16);
+  color: #f3e5ab;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  margin-left: 4px;
+}
+
+.prodotti-lista-touch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .prodotti-lista-touch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.prodotti-lista-touch.pos-grid-mode {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 640px) {
+  .prodotti-lista-touch.pos-grid-mode {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.pos-tile-touch {
+  background: linear-gradient(160deg, #181820 0%, #111116 100%);
+  border: 1px solid #38311f;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  min-height: 108px;
+  min-width: 0;
+  position: relative;
+  transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (min-width: 400px) {
+  .pos-tile-touch {
+    padding: 10px;
+    gap: 8px;
+    min-height: 112px;
+  }
+}
+
+.pos-tile-touch:active {
+  transform: scale(0.96);
+}
+
+.pos-tile-touch.has-qty {
+  border-color: #d4af37;
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.16) 0%, #141318 100%);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18);
+}
+
+.pos-tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.pos-tile-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+@media (min-width: 400px) {
+  .pos-tile-icon {
+    font-size: 1.55rem;
+  }
+}
+
+.pos-tile-price {
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(212, 175, 55, 0.16);
+  color: #f8e7a1;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  white-space: nowrap;
+}
+
+@media (min-width: 400px) {
+  .pos-tile-price {
+    font-size: 0.78rem;
+    padding: 3px 7px;
+    border-radius: 8px;
+  }
+}
+
+.pos-tile-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+  word-break: break-word;
+}
+
+@media (min-width: 400px) {
+  .pos-tile-name {
+    font-size: 0.86rem;
+  }
+}
+
+.pos-tile-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.pos-tile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.pos-pill {
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+
+.pos-pill-pass { background: rgba(212, 175, 55, 0.25); color: #f8e7a1; }
+.pos-pill-pen { background: rgba(251, 146, 60, 0.25); color: #fdba74; }
+.pos-pill-buo { background: rgba(192, 132, 252, 0.25); color: #e9d5ff; }
+.pos-pill-cmd { background: rgba(244, 63, 94, 0.25); color: #fda4af; }
+
+.btn-pos-minus {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 8px;
+  width: 32px;
+  height: 30px;
+  font-weight: 900;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prod-card-touch {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prod-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prod-title {
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.prod-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.prod-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 2px;
+  width: 100%;
+}
+
+.qta-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qta-col-dettaglio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.qta-col-dettaglio.col-pass {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.07);
+}
+
+.qta-col-dettaglio.col-pen {
+  border-color: rgba(251, 146, 60, 0.45);
+  background: rgba(251, 146, 60, 0.07);
+}
+
+.qta-col-dettaglio.col-buo {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: rgba(192, 132, 252, 0.07);
+}
+
+.qta-col-dettaglio.col-cmd {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.07);
+}
+
+.qta-col-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.qta-col-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+}
+
+.qta-col-dettaglio .btn-qta {
+  width: 24px;
+  height: 30px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+}
+
+@media (min-width: 390px) {
+  .qta-col-dettaglio .btn-qta {
+    width: 28px;
+    height: 32px;
+    font-size: 0.95rem;
+    border-radius: 7px;
+  }
+}
+
+.qta-col-dettaglio .qta-val {
+  min-width: 18px;
+  font-size: 0.82rem;
+}
+
+.col-pen .btn-qta.plus {
+  background: linear-gradient(135deg, #fb923c, #ea580c);
+  border-color: #fdba74;
+  color: #09090b;
+}
+
+.col-buo .btn-qta.plus {
+  background: linear-gradient(135deg, #c084fc, #9333ea);
+  border-color: #e9d5ff;
+  color: #09090b;
+}
+
+.col-cmd .btn-qta.plus {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  border-color: #fda4af;
+  color: #ffffff;
+}
+
+.btn-qta {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid #4a3f28;
+  background: var(--input-bg);
+  color: var(--gold-light);
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-qta:active {
+  transform: scale(0.95);
+}
+
+.btn-qta.plus {
+  background: linear-gradient(135deg, #d4af37, #b38b22);
+  border-color: #f3e5ab;
+  color: #0b0b0e;
+}
+
+.qta-val {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 0.88rem;
+}
+
+.riepilogo-prechiusura {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+}
+
+.actions-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.btn-full {
+  grid-column: span 2;
+}
+
+.btn {
+  border: none;
+  border-radius: 9px;
+  padding: 9px 10px;
+  min-height: 42px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #d4af37, #aa821c);
+  color: #09090b;
+  border: 1px solid rgba(243, 229, 171, 0.45);
+}
+.btn-success { background: var(--success); }
+.btn-warning { background: linear-gradient(135deg, #f3e5ab, #d4af37); color: #09090b; }
+.btn-danger { background: var(--danger); }
+.btn-secondary { background: #26262f; color: #f3e5ab; border: 1px solid #3f3826; }
+
+.storico-section {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px;
+  margin-top: 10px;
+}
+
+.storico-item {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+  font-size: 0.74rem;
+  word-break: break-word;
+}
+
+.storico-item:last-child {
+  border-bottom: none;
+}
+
+.backup-section {
+  margin-top: 0;
+  margin-bottom: 10px;
+  padding: 8px 9px;
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.backup-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.backup-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.month-selector-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cards-incassi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 680px) {
+  .cards-incassi {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.card-stat {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.card-stat span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.card-stat strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.sub-tabs-report {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sub-tab-btn {
+  background: var(--subcard-bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 4px;
+  min-height: 38px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sub-tab-btn.active {
+  background: linear-gradient(135deg, #d4af37, #b38b22);
+  color: #09090b;
+  border-color: #f3e5ab;
+}
+
+.info-box-inventario {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.74rem;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.kpi-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 680px) {
+  .kpi-container {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.kpi-box {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.kpi-box span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.kpi-box strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+th, td {
+  padding: 6px 7px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  background: #17161c;
+  color: #e6c86e;
+  font-weight: 800;
+}
+
+.input-inventario-reale {
+  width: 80px;
+  padding: 5px 6px;
+  font-size: 0.76rem;
+}
+
+.stock-badge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.stock-ok {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.stock-low {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+}
+
+.badge-diff {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.badge-ok { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; }
+.badge-plus { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.badge-ammanco { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+.btn-venduti-chip {
+  background: rgba(212, 175, 55, 0.16);
+  color: #f3e5ab;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.del-btn {
+  background: var(--danger);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chart-container {
+  position: relative;
+  height: 230px;
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.box-voci-ambigue {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+  display: none;
+}
+
+.riga-voce-ambigua {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 8px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--nav-bg);
+  border-top: 1px solid rgba(212, 175, 55, 0.35);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  z-index: 100;
+  padding: 4px calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
+}
+
+.nav-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 2px;
+  min-height: 48px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.nav-btn.active {
+  color: #f8e7a1;
+  background: rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.save-indicator {
+  position: fixed;
+  top: calc(8px + var(--safe-top));
+  right: calc(8px + var(--safe-right));
+  z-index: 3000;
+  background: rgba(16, 185, 129, 0.92);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.save-indicator.show {
+  opacity: 1;
+}
+
+.toast-message {
+  position: fixed;
+  bottom: calc(68px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  background: #121217;
+  color: #f8e7a1;
+  border: 1px solid #d4af37;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  max-width: min(92vw, 480px);
+  text-align: center;
+}
+
+.toast-message.show {
+  opacity: 1;
+}
+
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: calc(10px + var(--safe-top)) calc(8px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(8px + var(--safe-left));
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+</style>
+</head>
+<body>
+
+<div id="saveIndicator" class="save-indicator">✓ Salvato</div>
+<div id="toastMsg" class="toast-message"></div>
+
+<!-- SETTORE 1: GESTIONE CASSA TOUCH & VELOCE -->
+<div id="app-cassa" class="app-view active">
+  <div class="container">
+    <h2 class="title-centered">
+      <span>Controllo Cassa Touch</span>
+      <div style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="btnToggleVistaCassa" onclick="toggleVistaCassa()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 34px; width: auto; background: linear-gradient(135deg, #d4af37, #aa821c); color: #09090b; border: 1px solid #f3e5ab;">⚡ Vista Touch Rapida</button>
+      </div>
+    </h2>
+
+    <div class="backup-section">
+      <div class="backup-title">📁 Gestione Dati e Backup JSON <span id="lblUltimoBackup" style="font-weight:500; color:#94a3b8; font-size:0.7rem;"></span></div>
+      <div class="backup-buttons">
+        <button type="button" class="btn btn-secondary" style="font-size: 0.72rem; padding: 4px 8px; min-height: 36px; flex: 1;" onclick="esportaDatiJSON()">📥 Export JSON</button>
+        <button type="button" class="btn btn-primary" style="font-size: 0.72rem; padding: 4px 8px; min-height: 36px; flex: 1;" onclick="document.getElementById('inputImportJSON').click()">📤 Import JSON</button>
+        <input type="file" id="inputImportJSON" accept=".json" style="display: none;" onchange="importaDatiJSON(event)">
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="settings-field">
+        <label for="selectBarca">Barca Attiva:</label>
+        <select id="selectBarca" onchange="cambiaBarcaCorrente()"></select>
+      </div>
+      <div class="settings-field">
+        <label for="txtOperatore">Addetto:</label>
+        <input type="text" id="txtOperatore" placeholder="es. Marco" oninput="salvaBozzaCassaInTempoReale()">
+      </div>
+      <div class="settings-field">
+        <label for="txtDataCassa">Data:</label>
+        <input type="text" id="txtDataCassa" placeholder="es. 7 dicembre 2026" oninput="aggiornaDataGlobale(this.value)">
+      </div>
+      <div class="settings-field">
+        <label for="selectMeteo">Meteo & Mare:</label>
+        <select id="selectMeteo" onchange="salvaBozzaCassaInTempoReale()">
+          <option value="☀️ Sole / Mare Calmo">☀️ Sole</option>
+          <option value="⛅ Nuvoloso">⛅ Nuvoloso</option>
+          <option value="🌊 Mare Mosso">🌊 Mosso</option>
+          <option value="🌧️ Pioggia / Vento">🌧️ Pioggia</option>
+        </select>
+      </div>
+      <div class="settings-field">
+        <label for="incassoCash">Cash (€):</label>
+        <input type="number" inputmode="decimal" id="incassoCash" value="" placeholder="120.00" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale()">
+      </div>
+      <div class="settings-field">
+        <label for="incassoPos">POS (€):</label>
+        <input type="number" inputmode="decimal" id="incassoPos" value="" placeholder="85.50" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale()">
+      </div>
+      <div class="settings-field" style="grid-column: span 2; display: flex; flex-direction: row; align-items: center; gap: 8px; background: rgba(192, 132, 252, 0.1); padding: 7px 10px; border-radius: 8px; border: 1px solid #c084fc;">
+        <input type="checkbox" id="chkGiornoFesta" style="width: 20px; height: 20px; flex-shrink: 0; accent-color: #c084fc; cursor: pointer;" onchange="salvaBozzaCassaInTempoReale()">
+        <label for="chkGiornoFesta" style="font-weight: bold; color: #c084fc; cursor: pointer; font-size: 0.78rem; margin: 0;">🎉 Giorno di Festa (Quota fissa azzerata a €0,00)</label>
+      </div>
+    </div>
+
+    <div class="sticky-cassa-header">
+      <div class="card-totale">
+        <div class="label">Totale Cassa (Clienti + Buoni Equipaggio)</div>
+        <div class="amount" id="totaleCassa">0.00 €</div>
+        <div class="details" id="dettaglioIncasso">Venduto: 0.00 € | B.Equip: 0.00 € | Comando: 0 pz</div>
+        <div style="margin-top: 2px;" id="boxPlusAmmanco"></div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.65rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 3px;">Seleziona Tariffa per il click:</div>
+        <div class="tariffa-selector-grid">
+          <button type="button" class="btn-tariffa active-Pass" id="btnTariffa_Pass" onclick="selezionaTariffaTouch('Pass')">🟡 Pass</button>
+          <button type="button" class="btn-tariffa" id="btnTariffa_Pen" onclick="selezionaTariffaTouch('Pen')">🟠 Pend</button>
+          <button type="button" class="btn-tariffa" id="btnTariffa_Buo" onclick="selezionaTariffaTouch('Buo')">🟣 Equip</button>
+          <button type="button" class="btn-tariffa" id="btnTariffa_Comando" onclick="selezionaTariffaTouch('Comando')">🔴 Cmd</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="alertBoxScorte" class="alert-box-scorte"></div>
+
+    <!-- SEZIONE AZIONI OPERATIVE IN ALTO -->
+    <div class="sezione-operativa-top">
+      <div class="sezione-operativa-title">Azioni Operative</div>
+      <div class="actions-box">
+        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Stampa Report</button>
+        <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
+        <button type="button" class="btn btn-danger btn-full" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
+      </div>
+    </div>
+
+    <div class="settings-grid" style="margin-bottom: 8px;">
+      <div class="settings-field">
+        <label for="filtroCategoriaCassa">📂 Categoria:</label>
+        <select id="filtroCategoriaCassa" onchange="filtraProdottiCassa()">
+          <option value="TUTTE">Tutte le Categorie</option>
+        </select>
+      </div>
+      <div class="settings-field">
+        <label for="cercaProdottoCassa">🔍 Cerca Prodotto:</label>
+        <input type="text" id="cercaProdottoCassa" placeholder="Cerca prodotto..." oninput="filtraProdottiCassa()">
+      </div>
+    </div>
+
+    <div class="prodotti-lista-touch" id="listaProdotti"></div>
+
+    <div class="riepilogo-prechiusura" id="boxRiepilogoPreChiusura">
+      <div style="font-weight:800; color:#e6c86e; margin-bottom:4px;">🧾 Riepilogo Battuto Prima della Chiusura</div>
+      <div id="contenutoRiepilogoPreChiusura" style="color:var(--text-muted);">Nessun prodotto battuto al momento.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTORE 2: CALCOLATORE INCASSI & ARCHIVIO -->
+<div id="app-incassi" class="app-view">
+  <div class="container">
+    <h1>
+      <span>Gestione Incassi</span>
+    </h1>
+
+    <div class="month-selector-bar">
+      <label for="selectMeseIncassi" style="white-space:nowrap;">📅 Mese:</label>
+      <select id="selectMeseIncassi" onchange="cambiaMeseCorrente()">
+        <option value="Dicembre 2026">Dicembre 2026</option>
+        <option value="Novembre 2026">Novembre 2026</option>
+        <option value="Ottobre 2026">Ottobre 2026</option>
+        <option value="Settembre 2026">Settembre 2026</option>
+      </select>
+    </div>
+
+    <div class="settings-grid" style="margin-bottom:8px;">
+      <div class="settings-field" style="grid-column:span 2;">
+        <label for="filtroBarcaIncassi">⚓ Filtra Incassi per Barca:</label>
+        <select id="filtroBarcaIncassi" onchange="aggiornaTabellaIncassi()">
+          <option value="TUTTE">Tutte le Barche</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards-incassi">
+      <div class="card-stat"><span>Incasso Totale</span><strong id="lblIncasso">€ 0.00</strong></div>
+      <div class="card-stat"><span>Media Giornaliera</span><strong id="lblMediaIncasso" style="color:#f3e5ab;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Quota 5%</span><strong id="lbl5p">€ 0.00</strong></div>
+      <div class="card-stat"><span>Quota Fissa</span><strong id="lblFissa">€ 0.00</strong></div>
+      <div class="card-stat"><span>Tot. Plus / Ammanco</span><strong id="lblTotDiff">€ 0.00</strong></div>
+      <div class="card-stat"><span>Netto Spettante</span><strong id="lblTotale" style="color:#34d399;">€ 0.00</strong></div>
+    </div>
+
+    <div class="storico-section" style="margin-top:0; margin-bottom:10px;">
+      <h3 style="font-size:0.84rem; margin-bottom:6px; color:#e6c86e;">📅 Media Incasso Giornaliera Barche — Giorno per Giorno (<span id="lblMeseMediaBarche">Dicembre 2026</span>)</h3>
+      <div class="table-responsive">
+        <table id="tabellaMediaBarche" style="min-width:460px;">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Barche Attive</th>
+              <th>Incasso Giorno</th>
+              <th>Media / Barca (Giorno)</th>
+              <th>Plus / Ammanco</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="settings-grid" style="margin-bottom:8px;">
+      <div class="settings-field" style="grid-column:span 2;">
+        <label for="txtFiltro">Filtra Data / Barca:</label>
+        <input type="text" id="txtFiltro" placeholder="Cerca..." oninput="aggiornaTabellaIncassi()">
+      </div>
+    </div>
+
+    <!-- Solo i 3 pulsanti richiesti nella sezione Incassi -->
+    <div id="boxAzioniIncassiEssenziali" class="actions-box" style="margin-bottom:10px;">
+      <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Stampa Report</button>
+      <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
+      <button type="button" class="btn btn-danger btn-full" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; font-size:0.74rem; color:var(--text-muted);">
+      <span id="lblContatore">0 record</span>
+    </div>
+
+    <div id="boxRiepilogoMeseArchiviato" style="display:none; background:rgba(212,175,55,0.12); border:1px solid #d4af37; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:0.76rem;"></div>
+
+    <div class="table-responsive">
+      <table id="tabellaIncassi">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Barca</th>
+            <th>Cash</th>
+            <th>POS</th>
+            <th>Totale Reale</th>
+            <th>Plus / Ammanco</th>
+            <th>Venduti</th>
+            <th>Condividi</th>
+            <th>5%</th>
+            <th>Fissa</th>
+            <th>Netto</th>
+            <th>Elimina</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SETTORE 3: REPORT INVENTARIO & SCHEDA PRODOTTO -->
+<div id="app-report-prodotti" class="app-view">
+  <div class="container">
+    <h2 class="title-centered">📦 Report & Scheda Prodotto</h2>
+
+    <div class="sub-tabs-report">
+      <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Inventario</button>
+      <button type="button" class="sub-tab-btn" id="btnSubStockEdit" onclick="cambiaSubTabReport('stock')">✏️ Modifica Stock Iniziale</button>
+      <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Prezzi</button>
+    </div>
+
+    <div id="view-sub-inventario">
+      <div class="settings-grid" style="margin-bottom: 8px;">
+        <div class="settings-field" style="grid-column: span 2;">
+          <label for="filtroBarcaProdotti">Seleziona Barca da Contare:</label>
+          <select id="filtroBarcaProdotti" onchange="cambiaBarcaDaReport()"></select>
+        </div>
+      </div>
+
+      <div class="kpi-container">
+        <div class="kpi-box"><span>Tot. Pezzi Scaricati</span><strong id="kpiPezziTotali">0 pz</strong></div>
+        <div class="kpi-box"><span>Incasso Generato</span><strong id="kpiIncassoProdotti">€ 0,00</strong></div>
+        <div class="kpi-box"><span>Scarto Cassa / Diff.</span><strong id="kpiDiffQuadratura">€ 0,00</strong></div>
+        <div class="kpi-box" style="background: rgba(16, 185, 129, 0.15); border-color: #10b981;">
+          <span>Rimanenza Reale a Bordo</span>
+          <strong id="kpiValoreMagazzino" style="color: #34d399;">€ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table id="tabellaReportProdotti">
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th>Prezzo</th>
+              <th>Iniziale / Reale Oggi</th>
+              <th>Conta Reale (+ / - / *)</th>
+              <th>Diff. (pz)</th>
+              <th>Ammanco/Plus</th>
+              <th>Valore Stock</th>
+              <th>Incasso Gen.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="actions-box" style="margin-top: 8px;">
+        <button type="button" class="btn btn-primary btn-full" onclick="applicaContaFisicaInventario()">💾 Salva Conta Inventario & Allinea Magazzino</button>
+        <button type="button" class="btn btn-success btn-full" onclick="generaPDFEInviaWhatsAppConta()">📄 Genera PDF Conta & Invia WhatsApp</button>
+      </div>
+
+      <div class="storico-section" style="margin-top: 12px; background: rgba(20, 20, 26, 0.95);">
+        <h3 style="font-size: 0.85rem; margin-bottom: 6px; color: #e6c86e;">⚖️ Quadratura Valore Caricato</h3>
+        <div class="table-responsive">
+          <table style="min-width: 520px;">
+            <thead>
+              <tr>
+                <th>Valore Caricato (€)</th>
+                <th>- Venduto / Incasso (€)</th>
+                <th>= Rimanenza Teorica (€)</th>
+                <th>Rimanenza Reale (€)</th>
+                <th>Stato Quadratura</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="cellValoreCaricatoTotale" style="font-weight:bold; color:white;">€ 0.00</td>
+                <td id="cellIncassoDefalcato" style="font-weight:bold; color:#f3e5ab;">€ 0.00</td>
+                <td id="cellRimanenzaTeorica" style="font-weight:bold; color:#f3e5ab;">= € 0.00</td>
+                <td id="cellRimanenzaReale" style="font-weight:bold; color:#34d399;">€ 0.00</td>
+                <td id="cellStatoQuadratura"><span class="badge-diff badge-ok">Allineato</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="dettaglioQuadraturaDoppio" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px;"></div>
+      </div>
+
+      <div class="storico-section">
+        <h3 style="font-size: 0.85rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+          <span>📋 Registro Conteggi Fisici</span>
+          <button type="button" class="btn btn-secondary" onclick="svuotaStoricoConteggi()" style="font-size: 0.65rem; padding: 2px 6px; min-height: 26px; width: auto;">Svuota</button>
+        </h3>
+        <div id="listaStoricoConteggi"></div>
+      </div>
+    </div>
+
+    <div id="view-sub-stock" style="display: none;">
+      <div class="info-box-inventario" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); color: #fef3c7;">
+        ✏️ <b>Modifica Stock Iniziale:</b><br>
+        Imposta e aggiorna lo <b>stock iniziale</b> per la barca selezionata (numero diretto o calcoli <b>+ / - / *</b>). Il residuo teorico e la quadratura del report si ricalcolano automaticamente sottraendo i pezzi venduti.
+      </div>
+
+      <div class="settings-grid" style="margin-bottom:8px;">
+        <div class="settings-field">
+          <label>Barca di Riferimento:</label>
+          <select id="filtroBarcaStockEdit" onchange="cambiaBarcaDaStockEdit()"></select>
+        </div>
+        <div class="settings-field">
+          <label>Soglia Sotto-Scorta (pz):</label>
+          <input type="number" inputmode="numeric" id="sogliaSottoScorta" value="5" min="0" onchange="renderizzaTabellaModificaStock()">
+        </div>
+        <div class="settings-field" style="grid-column: span 2; justify-content:center;">
+          <div id="lblUltimaContaStock" style="font-size:0.72rem; color:#34d399; font-weight:700;">Stock iniziale: ciclo attivo</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap;">
+        <input type="text" id="cercaProdottoStockEdit" placeholder="🔍 Filtra prodotto..." oninput="renderizzaTabellaModificaStock()" style="flex:1; min-width:140px;">
+        <button type="button" class="btn btn-success" onclick="inviaRiordinoWhatsApp()" style="width:auto; font-size:0.72rem; padding:6px 10px; min-height:38px;">📲 Riordino Sotto-Scorta</button>
+      </div>
+
+      <div class="table-responsive">
+        <table id="tabellaModificaStock" style="min-width: 440px;">
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th>Stock Iniziale</th>
+              <th>Venduti / Residuo</th>
+              <th>Modifica Stock Iniziale (+ / - / *)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-sub-listino" style="display: none;">
+      <div class="info-box-inventario">
+        🏷️ <b>Scheda Prodotti, Categorie & Prezzi:</b> Modifica i prezzi Pass, Pendolari e Buono Equipaggio, aggiungi un nuovo prodotto o una nuova categoria.
+      </div>
+      <div class="settings-grid" style="margin-bottom:8px;">
+        <div class="settings-field">
+          <label for="txtNuovoProdNome">Nuovo Prodotto:</label>
+          <input type="text" id="txtNuovoProdNome" placeholder="es. Coca Zero">
+        </div>
+        <div class="settings-field">
+          <label for="selectNuovoProdCat">Categoria:</label>
+          <select id="selectNuovoProdCat"></select>
+        </div>
+        <div class="settings-field">
+          <label for="txtNuovaCatNome">Oppure Nuova Categoria:</label>
+          <input type="text" id="txtNuovaCatNome" placeholder="es. Gelati">
+        </div>
+        <div class="settings-field">
+          <label for="txtNuovoProdIcona">Icona:</label>
+          <input type="text" id="txtNuovoProdIcona" value="🆕" maxlength="4">
+        </div>
+        <div class="settings-field">
+          <label for="txtNuovoProdPrezzo">Prezzo Pass (€):</label>
+          <input type="number" inputmode="decimal" id="txtNuovoProdPrezzo" step="0.50" min="0" value="2.50">
+        </div>
+        <div class="settings-field">
+          <label for="txtNuovoProdPen">Prezzo Pend (€):</label>
+          <input type="number" inputmode="decimal" id="txtNuovoProdPen" step="0.50" min="0" value="2.00">
+        </div>
+        <div class="settings-field">
+          <label for="txtNuovoProdStock">Stock Iniziale (pz):</label>
+          <input type="number" inputmode="numeric" id="txtNuovoProdStock" min="0" value="20">
+        </div>
+        <div class="settings-field" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="aggiungiNuovoProdottoCatalogo()">+ Crea Prodotto</button>
+        </div>
+      </div>
+      <div style="margin-bottom:8px; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" style="width:auto; min-height:34px; font-size:0.72rem;" onclick="ripristinaListinoDefault()">↩️ Ripristina Listino Default</button>
+      </div>
+      <div class="table-responsive">
+        <table id="tabellaListinoProdotti" style="min-width: 500px;">
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th>Categoria</th>
+              <th>Pass (€)</th>
+              <th>Pend (€)</th>
+              <th>Equip (€)</th>
+              <th>Salva</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTORE 4: STORICO & MOVIMENTI MERCE -->
+<div id="app-movimenti" class="app-view">
+  <div class="container">
+    <h2 class="title-centered">
+      <span>📜 Storico & Movimenti Merce</span>
+      <div style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="apriModalCaricoMerce()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 34px; width: auto;">📦 Carico Bolla</button>
+        <button type="button" class="btn btn-primary" onclick="apriModalTrasferimento()" style="font-size: 0.7rem; padding: 4px 8px; min-height: 34px; width: auto;">🔄 Sposta Barca</button>
+      </div>
+    </h2>
+
+    <div class="settings-grid" style="margin-bottom: 8px;">
+      <div class="settings-field">
+        <label for="filtroBarcaMovimenti">⚓ Filtra per Barca:</label>
+        <select id="filtroBarcaMovimenti" onchange="renderizzaSezioneMovimenti()">
+          <option value="TUTTE">Tutte le Barche</option>
+        </select>
+      </div>
+      <div class="settings-field">
+        <label for="filtroTipoMovimento">📂 Tipo Registro:</label>
+        <select id="filtroTipoMovimento" onchange="renderizzaSezioneMovimenti()">
+          <option value="TUTTI">Tutti i Movimenti & Chiusure</option>
+          <option value="CHIUSURE">Solo Chiusure Giornata</option>
+          <option value="CARICHI">Solo Carichi Bolla</option>
+          <option value="SPOSTAMENTI">Solo Spostamenti Tra Barche</option>
+        </select>
+      </div>
+      <div class="settings-field">
+        <label for="cercaMovimenti">🔍 Cerca Prodotto / Bolla / Addetto:</label>
+        <input type="text" id="cercaMovimenti" placeholder="es. Acqua, BOLLA-104, Marco..." oninput="renderizzaSezioneMovimenti()">
+      </div>
+    </div>
+
+    <div class="kpi-container">
+      <div class="kpi-box"><span>Giornate Chiuse</span><strong id="kpiMovChiusure">0</strong></div>
+      <div class="kpi-box"><span>Carichi Bolla</span><strong id="kpiMovCarichi" style="color:#34d399;">0</strong></div>
+      <div class="kpi-box"><span>Spostamenti Barca</span><strong id="kpiMovSpostamenti" style="color:#f3e5ab;">0</strong></div>
+      <div class="kpi-box"><span>Pezzi Spostati / Caricati</span><strong id="kpiMovPezzi" style="color:#e6c86e;">0 pz</strong></div>
+    </div>
+
+    <div id="boxCarichiBollaCard" class="storico-section">
+      <h3>📦 Registro Carichi Bolla</h3>
+      <div id="listaCarichi"></div>
+    </div>
+
+    <div id="boxSpostamentiBarcheCard" class="storico-section">
+      <h3>🔄 Registro Spostamenti Merce Tra Barche</h3>
+      <div id="listaTrasferimenti"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTORE 5: GRAFICI & STATISTICHE -->
+<div id="app-grafici" class="app-view">
+  <div class="container">
+    <h2 class="title-centered">📊 Grafici Performance</h2>
+
+    <div class="settings-grid" style="margin-bottom:8px;">
+      <div class="settings-field" style="grid-column:span 2;">
+        <label for="filtroBarcaGrafici">⚓ Filtra Grafici per Barca:</label>
+        <select id="filtroBarcaGrafici" onchange="renderizzaGrafici()">
+          <option value="TUTTE">Tutte le Barche</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="chartAndamentoIncassi"></canvas>
+    </div>
+
+    <div class="chart-container" style="height: 220px;">
+      <canvas id="chartTopProdotti"></canvas>
+    </div>
+
+    <div class="chart-container" style="height: 230px;">
+      <canvas id="chartMediaBarche"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE SCHEDA VENDUTI GIORNATA (MODIFICABILE) -->
+<div id="modalSchedaGiornata" class="modal-backdrop">
+  <div class="container" style="max-height:90dvh; overflow-y:auto; margin:0; width:100%;">
+    <h3 style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="titoloSchedaGiornata">🧾 Dettaglio Venduti Giornata</span>
+      <button type="button" class="del-btn" onclick="chiudiSchedaGiornata()">Chiudi</button>
+    </h3>
+
+    <div class="settings-grid" style="margin-bottom:8px;">
+      <div class="settings-field">
+        <label for="editGiornataData">Data:</label>
+        <input type="text" id="editGiornataData" placeholder="es. 7 dicembre 2026" oninput="aggiornaTitoloSchedaGiornata()">
+      </div>
+      <div class="settings-field">
+        <label for="editGiornataCash">Cash (€):</label>
+        <input type="number" inputmode="decimal" id="editGiornataCash" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
+      </div>
+      <div class="settings-field">
+        <label for="editGiornataPos">POS (€):</label>
+        <input type="number" inputmode="decimal" id="editGiornataPos" step="0.50" min="0" oninput="aggiornaAnteprimaSchedaGiornata()">
+      </div>
+      <div class="settings-field" style="grid-column: span 2; justify-content:center;">
+        <div id="riepilogoSchedaGiornata" style="font-size:0.75rem; line-height:1.35;"></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <input type="text" id="filtroProdottiScheda" placeholder="🔍 Filtra prodotto nella scheda..." oninput="filtraRigheSchedaGiornata()">
+    </div>
+
+    <div class="table-responsive" style="margin-bottom:10px; max-height:46dvh; overflow-y:auto;">
+      <table id="tabellaSchedaGiornata" style="min-width:500px;">
+        <thead>
+          <tr>
+            <th>Prodotto</th>
+            <th>🟡 Pass</th>
+            <th>🟠 Pend</th>
+            <th>🟣 Equip</th>
+            <th>🔴 Cmd</th>
+            <th>Totale (€)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="salvaModificheSchedaGiornata()">💾 Salva Modifiche Giornata</button>
+      <button type="button" class="btn btn-secondary" onclick="chiudiSchedaGiornata()">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE CARICO BOLLA INTELLIGENTE -->
+<div id="modalCaricoMerce" class="modal-backdrop">
+  <div class="container" style="max-height:90dvh; overflow-y:auto; margin:0; width:100%;">
+    <h3>📦 Carico Bolla Intelligente</h3>
+
+    <div style="background:rgba(212, 175, 55, 0.12); border:1px solid rgba(212, 175, 55, 0.45); border-radius:10px; padding:8px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+        <span style="font-size:0.78rem; font-weight:800; color:#f3e5ab;">📸 Fotografa o Carica Bolla</span>
+        <button type="button" class="btn btn-secondary" onclick="togglePannelloAccoppiamenti()" style="width:auto; font-size:0.68rem; padding:4px 8px; min-height:30px;">⚙️ Accoppiamenti</button>
+      </div>
+      <input type="file" id="inputFotoBolla" accept="image/*" capture="environment" style="display:none;" onchange="gestisciFotoBolla(event)">
+      <button type="button" class="btn btn-primary btn-full" onclick="document.getElementById('inputFotoBolla').click()">📷 Fotografa / Carica Immagine Bolla</button>
+      <div id="statoLetturaBolla" style="font-size:0.72rem; color:#e6c86e; margin-top:6px;"></div>
+
+      <div id="pannelloAccoppiamentiCustom" style="display:none; margin-top:8px; border-top:1px dashed rgba(243,229,171,0.25); padding-top:8px;">
+        <div style="font-size:0.72rem; font-weight:800; color:#34d399; margin-bottom:4px;">➕ Nuovo Accoppiamento</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-          <input type="text" id="nuovaVoceBollaAcc" placeholder="es. snickers / coca 0 / frizz" style="flex:1; min-width:140px; font-size:0.8rem;">
+          <input type="text" id="nuovaVoceBollaAcc" placeholder="es. snickers / coca 0" style="flex:1; min-width:140px; font-size:0.8rem;">
           <select id="nuovoTargetProdottoAcc" style="flex:1; min-width:140px; font-size:0.8rem;"></select>
           <button type="button" class="btn btn-success" style="width:auto; min-height:36px; font-size:0.75rem;" onclick="salvaNuovoAccoppiamento()">Salva</button>
         </div>
@@ -14,7 +1563,7 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
     </div>
 
     <div id="boxVociAmbigueBolla" class="box-voci-ambigue">
-      <div style="font-size:0.78rem; font-weight:800; color:#fbbf24;">❓ Non ho trovato una corrispondenza sicura: dove vuoi mettere queste quantità?</div>
+      <div style="font-size:0.78rem; font-weight:800; color:#fbbf24;">❓ Voci da collocare:</div>
       <div id="listaVociAmbigueBolla"></div>
     </div>
 
@@ -32,19 +1581,19 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
         <select id="selectProdottoCarico"></select>
       </div>
       <div class="settings-field">
-        <label>Quantità (+ / - / * o 6x24):</label>
-        <input type="text" inputmode="decimal" id="txtQtaCarico" placeholder="es. 24, 6*24, 12+12-2" oninput="aggiornaAnteprimaCalcoloCarico()">
+        <label>Quantità (+ / - / *):</label>
+        <input type="text" inputmode="decimal" id="txtQtaCarico" placeholder="es. 24, 6*24" oninput="aggiornaAnteprimaCalcoloCarico()">
         <div id="anteprimaCalcoloCarico" style="font-size:0.7rem; color:#34d399; font-weight:700; min-height:16px;"></div>
       </div>
     </div>
 
     <div style="display:flex; gap:6px; margin-bottom:8px;">
-      <button type="button" class="btn btn-primary" onclick="aggiungiVoceCarico()">+ Aggiungi Voce</button>
-      <button type="button" class="btn btn-secondary" onclick="chiudiModalCaricoMerce()">Chiudi</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="aggiungiVoceCarico()">+ Aggiungi Voce</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalCaricoMerce()">Chiudi</button>
     </div>
 
     <div class="table-responsive" style="margin-bottom:8px;">
-      <table id="tabellaCaricoItems">
+      <table id="tabellaCaricoItems" style="min-width: 320px;">
         <thead>
           <tr>
             <th>Prodotto</th>
@@ -62,7 +1611,7 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
 
 <!-- MODALE TRASFERIMENTO TRA BARCHE -->
 <div id="modalTrasferimento" class="modal-backdrop">
-  <div class="container" style="max-height:90vh; overflow-y:auto; margin:0; width:100%;">
+  <div class="container" style="max-height:90dvh; overflow-y:auto; margin:0; width:100%;">
     <h3>🔄 Sposta Merce Tra Barche</h3>
     <div class="settings-grid">
       <div class="settings-field">
@@ -83,8 +1632,8 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
       </div>
     </div>
     <div style="display:flex; gap:6px;">
-      <button type="button" class="btn btn-primary" onclick="confermaTrasferimento()">Conferma Spostamento</button>
-      <button type="button" class="btn btn-secondary" onclick="chiudiModalTrasferimento()">Annulla</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="confermaTrasferimento()">Conferma</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalTrasferimento()">Annulla</button>
     </div>
   </div>
 </div>
@@ -98,8 +1647,8 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
       <input type="text" id="txtNuovoMeseNome" placeholder="Gennaio 2027">
     </div>
     <div style="display:flex; gap:6px;">
-      <button type="button" class="btn btn-success" onclick="confermaNuovoMese()">Crea</button>
-      <button type="button" class="btn btn-secondary" onclick="chiudiModalNuovoMese()">Chiudi</button>
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="confermaNuovoMese()">Crea</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalNuovoMese()">Chiudi</button>
     </div>
   </div>
 </div>
@@ -109,6 +1658,7 @@ olla" accept="image/*" capture="environment" style="display:none;" onchange="ges
   <button type="button" class="nav-btn active" id="nav-cassa" onclick="cambiaTab('app-cassa')">💳<span>Cassa</span></button>
   <button type="button" class="nav-btn" id="nav-incassi" onclick="cambiaTab('app-incassi')">💰<span>Incassi</span></button>
   <button type="button" class="nav-btn" id="nav-report" onclick="cambiaTab('app-report-prodotti')">📦<span>Report</span></button>
+  <button type="button" class="nav-btn" id="nav-movimenti" onclick="cambiaTab('app-movimenti')">🔄<span>Movimenti</span></button>
   <button type="button" class="nav-btn" id="nav-grafici" onclick="cambiaTab('app-grafici')">📊<span>Grafici</span></button>
 </nav>
 
@@ -398,6 +1948,38 @@ function impostaStockBarcaProdotto(barca, idProd, nuovoStock, aggiornaAncheInizi
   if (barcaAttiva === b) {
     const p = prodotti.find(x => x.id === idProd);
     if (p) p.stock = val;
+  }
+
+  salvaDatiLocali();
+  generaListaProdottiCassa();
+  filtraProdottiCassa();
+  calcolaTotaleCassa();
+  aggiornaRiepilogoPreChiusura();
+}
+
+function impostaStockInizialeBarcaProdotto(barca, idProd, nuovoStockIniziale) {
+  const b = String(barca || getBarcaSalvata());
+  const p = prodotti.find(x => x.id === idProd);
+  if (!p) return;
+
+  const initVal = Math.max(0, parseInt(nuovoStockIniziale, 10) || 0);
+  if (!bozzePerBarca[b]) bozzePerBarca[b] = { stock: {}, stockIniziale: {}, vendite: {} };
+  if (!bozzePerBarca[b].stock) bozzePerBarca[b].stock = {};
+  if (!bozzePerBarca[b].stockIniziale) bozzePerBarca[b].stockIniziale = {};
+
+  bozzePerBarca[b].stockIniziale[idProd] = initVal;
+
+  const vendStorico = calcolaVenditePeriodoProdotto(b, p, false).tot;
+  const barcaAttiva = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
+  const vendBozzaAperta = barcaAttiva === b.trim().toUpperCase()
+    ? ((p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0))
+    : 0;
+
+  const residuoAllineato = Math.max(0, initVal - vendStorico);
+  bozzePerBarca[b].stock[idProd] = residuoAllineato;
+
+  if (barcaAttiva === b.trim().toUpperCase()) {
+    p.stock = Math.max(0, residuoAllineato - vendBozzaAperta);
   }
 
   salvaDatiLocali();
@@ -720,9 +2302,10 @@ function inviaRiordinoWhatsApp() {
   const soglia = Math.max(0, parseInt(document.getElementById("sogliaSottoScorta")?.value || "5", 10) || 0);
   const sotto = [];
   prodotti.forEach(p => {
-    const qta = getStockInizialeBarcaProdotto(barca, p);
-    if (qta <= soglia) {
-      sotto.push(`• ${p.n}: ${qta} pz`);
+    const vend = calcolaVenditePeriodoProdotto(barca, p, true).tot;
+    const residuo = Math.max(0, getStockInizialeBarcaProdotto(barca, p) - vend);
+    if (residuo <= soglia) {
+      sotto.push(`• ${p.n}: ${residuo} pz residui (iniziale ${getStockInizialeBarcaProdotto(barca, p)} pz)`);
     }
   });
   if (!sotto.length) {
@@ -754,6 +2337,7 @@ function popolaSelectBarche() {
   const selectFiltroProdotti = document.getElementById("filtroBarcaProdotti");
   const selectStockEdit = document.getElementById("filtroBarcaStockEdit");
   const selectIncassiBarca = document.getElementById("filtroBarcaIncassi");
+  const selectMovimentiBarca = document.getElementById("filtroBarcaMovimenti");
   const selectGraficiBarca = document.getElementById("filtroBarcaGrafici");
 
   if (!selectCassa) return;
@@ -768,7 +2352,7 @@ function popolaSelectBarche() {
     });
   });
 
-  [selectIncassiBarca, selectGraficiBarca].forEach(sel => {
+  [selectIncassiBarca, selectMovimentiBarca, selectGraficiBarca].forEach(sel => {
     if (!sel) return;
     const prev = sel.value || "TUTTE";
     sel.innerHTML = `<option value="TUTTE">Tutte le Barche</option>`;
@@ -797,10 +2381,13 @@ function cambiaTab(tabId) {
     "app-cassa": "nav-cassa",
     "app-incassi": "nav-incassi",
     "app-report-prodotti": "nav-report",
+    "app-movimenti": "nav-movimenti",
     "app-grafici": "nav-grafici"
   };
   const navBtn = document.getElementById(mapNav[tabId]);
   if (navBtn) navBtn.classList.add("active");
+
+  window.scrollTo({ top: 0, behavior: "instant" });
 
   if (tabId === "app-incassi") aggiornaTabellaIncassi();
   if (tabId === "app-report-prodotti") {
@@ -810,6 +2397,7 @@ function cambiaTab(tabId) {
     renderizzaSchedaProdotti();
     renderizzaStoricoConteggi();
   }
+  if (tabId === "app-movimenti") renderizzaSezioneMovimenti();
   if (tabId === "app-grafici") renderizzaGrafici();
 }
 
@@ -917,10 +2505,7 @@ function renderizzaTabellaModificaStock() {
 
   const lblUltima = document.getElementById("lblUltimaContaStock");
   if (lblUltima) {
-    const ultimaConta = storicoConteggi.find(c => String(c.barca || "").trim().toUpperCase() === String(barca || "").trim().toUpperCase());
-    lblUltima.textContent = ultimaConta
-      ? `Ultima conta reale: ${ultimaConta.data}`
-      : `Ultima conta reale: base ciclo`;
+    lblUltima.textContent = `Stock iniziale attivo per ${barca}`;
   }
 
   tbody.innerHTML = "";
@@ -928,14 +2513,17 @@ function renderizzaTabellaModificaStock() {
     const catName = p.cat || p.n;
     const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
     if (filtro && !p.n.toLowerCase().includes(filtro) && !catName.toLowerCase().includes(filtro)) return;
-    const ultimaContaReale = getStockInizialeBarcaProdotto(barca, p);
-    const isLow = ultimaContaReale <= soglia;
+    const stockIniziale = getStockInizialeBarcaProdotto(barca, p);
+    const venduti = calcolaVenditePeriodoProdotto(barca, p, true).tot;
+    const residuo = Math.max(0, stockIniziale - venduti);
+    const isLow = residuo <= soglia;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
-      <td><span class="stock-badge ${isLow ? "stock-low" : "stock-ok"}">${ultimaContaReale} pz</span></td>
+      <td><span class="stock-badge stock-ok">${stockIniziale} pz</span></td>
+      <td><span class="stock-badge ${isLow ? "stock-low" : "stock-ok"}">-${venduti}v → ${residuo} pz</span></td>
       <td>
-        <input type="text" inputmode="decimal" class="input-inventario-reale" style="width:120px;" value="${ultimaContaReale}" placeholder="+6 / *2 / -3" onkeydown="if(event.key==='Enter'){applicaEspressioneStockRow('${barca}', '${p.id}', this); this.blur();}" onchange="applicaEspressioneStockRow('${barca}', '${p.id}', this)">
+        <input type="text" inputmode="decimal" class="input-inventario-reale" style="width:105px;" value="${stockIniziale}" placeholder="+6 / *2 / -3" onkeydown="if(event.key==='Enter'){applicaEspressioneStockRow('${barca}', '${p.id}', this); this.blur();}" onchange="applicaEspressioneStockRow('${barca}', '${p.id}', this)">
       </td>
     `;
     tbody.appendChild(tr);
@@ -945,15 +2533,17 @@ function renderizzaTabellaModificaStock() {
 function applicaEspressioneStockRow(barca, idProd, inputEl) {
   const p = prodotti.find(x => x.id === idProd);
   if (!p || !inputEl) return;
-  const ultimaContaReale = getStockInizialeBarcaProdotto(barca, p);
-  const calcolato = valutaEspressioneMatematica(inputEl.value, ultimaContaReale);
+  const stockInizialeAttuale = getStockInizialeBarcaProdotto(barca, p);
+  const calcolato = valutaEspressioneMatematica(inputEl.value, stockInizialeAttuale);
   if (calcolato === null) {
-    inputEl.value = String(ultimaContaReale);
+    inputEl.value = String(stockInizialeAttuale);
     return;
   }
-  impostaStockBarcaProdotto(barca, idProd, calcolato, true);
+  impostaStockInizialeBarcaProdotto(barca, idProd, calcolato);
   inputEl.value = String(calcolato);
-  mostraAvviso(`Ultima conta reale ${p.n} aggiornata a ${calcolato} pz.`);
+  renderizzaTabellaModificaStock();
+  aggiornaReportProdotti();
+  mostraAvviso(`Stock iniziale ${p.n} aggiornato a ${calcolato} pz su ${barca}.`);
 }
 
 function aggiornaRiepilogoPreChiusura() {
@@ -996,6 +2586,7 @@ function generaListaProdottiCassa() {
   const cont = document.getElementById("listaProdotti");
   if (!cont) return;
   cont.innerHTML = "";
+  cont.classList.toggle("pos-grid-mode", !vistaDettaglioCassa);
   const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
 
   prodotti.forEach(p => {
@@ -1010,56 +2601,85 @@ function generaListaProdottiCassa() {
     const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
 
     let qtaCorrenteTariffa = qp;
-    if (tariffaAttivaTouch === "Pen") qtaCorrenteTariffa = qpe;
-    if (tariffaAttivaTouch === "Buo") qtaCorrenteTariffa = qb;
-    if (tariffaAttivaTouch === "Comando") qtaCorrenteTariffa = qc;
+    let prezzoTariffaCorrente = `€${p.p.toFixed(2)}`;
+    if (tariffaAttivaTouch === "Pen") {
+      qtaCorrenteTariffa = qpe;
+      prezzoTariffaCorrente = `€${p.pen.toFixed(2)}`;
+    } else if (tariffaAttivaTouch === "Buo") {
+      qtaCorrenteTariffa = qb;
+      prezzoTariffaCorrente = `€${(parseFloat(p.prezzoBuo) || 0).toFixed(2)}`;
+    } else if (tariffaAttivaTouch === "Comando") {
+      qtaCorrenteTariffa = qc;
+      prezzoTariffaCorrente = "CMD";
+    }
 
     const card = document.createElement("div");
-    card.className = "prod-card-touch";
     card.dataset.name = p.n.toLowerCase();
     card.dataset.cat = catName;
 
     if (!vistaDettaglioCassa) {
+      card.className = `pos-tile-touch ${totPz > 0 ? "has-qty" : ""}`;
+      card.onclick = () => modificaQta(p.id, tariffaAttivaTouch, 1);
+
+      const badges = [];
+      if (qp > 0) badges.push(`<span class="pos-pill pos-pill-pass">P:${qp}</span>`);
+      if (qpe > 0) badges.push(`<span class="pos-pill pos-pill-pen">Pn:${qpe}</span>`);
+      if (qb > 0) badges.push(`<span class="pos-pill pos-pill-buo">Eq:${qb}</span>`);
+      if (qc > 0) badges.push(`<span class="pos-pill pos-pill-cmd">Cm:${qc}</span>`);
+
       card.innerHTML = `
-        <div class="prod-card-top">
-          <div>
-            <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
-            <div class="prod-meta">Pass €${p.p.toFixed(2)} • Init: ${stockInit} • Residuo: <b>${residuo} pz</b></div>
-          </div>
-          <div class="qta-group">
-            <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', '${tariffaAttivaTouch}', -1)">-</button>
-            <span class="qta-val">${qtaCorrenteTariffa}</span>
-            <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', '${tariffaAttivaTouch}', 1)">+</button>
-          </div>
+        <div class="pos-tile-header">
+          <span class="pos-tile-icon">${p.i}</span>
+          <span class="pos-tile-price">${prezzoTariffaCorrente}</span>
         </div>
-        <div class="prod-meta">Riepilogo: Pass ${qp} | Pend ${qpe} | Equip ${qb} | Cmd ${qc}</div>
+        <div>
+          <div class="pos-tile-name">${p.n}</div>
+          <div class="prod-meta" style="margin-top:2px;">Stock: <b>${residuo} pz</b></div>
+        </div>
+        <div class="pos-tile-footer">
+          <div class="pos-tile-badges">${badges.length ? badges.join("") : `<span style="color:var(--text-muted);">Tocca +1</span>`}</div>
+          ${qtaCorrenteTariffa > 0 ? `<button type="button" class="btn-pos-minus" onclick="event.stopPropagation(); modificaQta('${p.id}', '${tariffaAttivaTouch}', -1)">-1</button>` : ""}
+        </div>
       `;
     } else {
+      card.className = "prod-card-touch";
       card.innerHTML = `
         <div class="prod-card-top">
           <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
           <div class="prod-meta">Init: ${stockInit} • Residuo: <b>${residuo} pz</b></div>
         </div>
         <div class="prod-controls">
-          <div class="qta-group"><span style="font-size:0.7rem; color:#7dd3fc;">Pass:</span>
-            <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pass', -1)">-</button>
-            <span class="qta-val">${qp}</span>
-            <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pass', 1)">+</button>
+          <div class="qta-col-dettaglio col-pass">
+            <span class="qta-col-label" style="color:#f8e7a1;">Pass</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pass', -1)">-</button>
+              <span class="qta-val">${qp}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pass', 1)">+</button>
+            </div>
           </div>
-          <div class="qta-group"><span style="font-size:0.7rem; color:#fdba74;">Pen:</span>
-            <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pen', -1)">-</button>
-            <span class="qta-val">${qpe}</span>
-            <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pen', 1)">+</button>
+          <div class="qta-col-dettaglio col-pen">
+            <span class="qta-col-label" style="color:#fdba74;">Pend</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pen', -1)">-</button>
+              <span class="qta-val">${qpe}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pen', 1)">+</button>
+            </div>
           </div>
-          <div class="qta-group"><span style="font-size:0.7rem; color:#d8b4fe;">Eq:</span>
-            <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Buo', -1)">-</button>
-            <span class="qta-val">${qb}</span>
-            <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Buo', 1)">+</button>
+          <div class="qta-col-dettaglio col-buo">
+            <span class="qta-col-label" style="color:#d8b4fe;">Equip</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Buo', -1)">-</button>
+              <span class="qta-val">${qb}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Buo', 1)">+</button>
+            </div>
           </div>
-          <div class="qta-group"><span style="font-size:0.7rem; color:#fda4af;">Cmd:</span>
-            <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Comando', -1)">-</button>
-            <span class="qta-val">${qc}</span>
-            <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Comando', 1)">+</button>
+          <div class="qta-col-dettaglio col-cmd">
+            <span class="qta-col-label" style="color:#fda4af;">Cmd</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Comando', -1)">-</button>
+              <span class="qta-val">${qc}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Comando', 1)">+</button>
+            </div>
           </div>
         </div>
       `;
@@ -1071,7 +2691,7 @@ function generaListaProdottiCassa() {
 function filtraProdottiCassa() {
   const q = (document.getElementById("cercaProdottoCassa")?.value || "").toLowerCase().trim();
   const cat = document.getElementById("filtroCategoriaCassa")?.value || "TUTTE";
-  document.querySelectorAll("#listaProdotti .prod-card-touch").forEach(card => {
+  document.querySelectorAll("#listaProdotti .prod-card-touch, #listaProdotti .pos-tile-touch").forEach(card => {
     const matchCat = cat === "TUTTE" || card.dataset.cat === cat;
     const matchTxt = !q || card.dataset.name.includes(q) || (card.dataset.cat || "").toLowerCase().includes(q);
     card.style.display = (matchCat && matchTxt) ? "flex" : "none";
@@ -1270,7 +2890,7 @@ function salvaGiornataInStorico() {
 
   salvaDatiLocali();
   salvaBozzaCassaInTempoReale();
-  renderizzaStorico();
+  renderizzaSezioneMovimenti();
   generaListaProdottiCassa();
   filtraProdottiCassa();
   calcolaTotaleCassa();
@@ -1280,14 +2900,83 @@ function salvaGiornataInStorico() {
   mostraAvviso(`🔒 Giornata salvata per ${barca} (${data}). Stock scalato!`);
 }
 
-function renderizzaStorico() {
+function renderizzaSezioneMovimenti() {
+  const barcaFiltro = document.getElementById("filtroBarcaMovimenti")?.value || "TUTTE";
+  const tipoFiltro = document.getElementById("filtroTipoMovimento")?.value || "TUTTI";
+  const q = (document.getElementById("cercaMovimenti")?.value || "").toLowerCase().trim();
+
+  const chiusureFiltrate = storicoGiornate.filter(g => {
+    const matchBarca = barcaFiltro === "TUTTE" || String(g.barca || "").trim().toUpperCase() === barcaFiltro;
+    const vociTxt = (g.dettaglioPezzi || []).map(x => x.nome || "").join(" ").toLowerCase();
+    const matchQ = !q ||
+      String(g.data || "").toLowerCase().includes(q) ||
+      String(g.barca || "").toLowerCase().includes(q) ||
+      String(g.operatore || "").toLowerCase().includes(q) ||
+      vociTxt.includes(q);
+    return matchBarca && matchQ;
+  });
+
+  const carichiFiltrati = storicoCarichi.filter(c => {
+    const matchBarca = barcaFiltro === "TUTTE" || String(c.barca || "").trim().toUpperCase() === barcaFiltro;
+    const matchQ = !q ||
+      String(c.data || "").toLowerCase().includes(q) ||
+      String(c.barca || "").toLowerCase().includes(q) ||
+      String(c.bolla || "").toLowerCase().includes(q) ||
+      String(c.voci || "").toLowerCase().includes(q);
+    return matchBarca && matchQ;
+  });
+
+  const spostamentiFiltrati = storicoTrasferimenti.filter(t => {
+    const matchBarca = barcaFiltro === "TUTTE" ||
+      String(t.da || "").trim().toUpperCase() === barcaFiltro ||
+      String(t.a || "").trim().toUpperCase() === barcaFiltro;
+    const matchQ = !q ||
+      String(t.data || "").toLowerCase().includes(q) ||
+      String(t.da || "").toLowerCase().includes(q) ||
+      String(t.a || "").toLowerCase().includes(q) ||
+      String(t.prodotto || "").toLowerCase().includes(q);
+    return matchBarca && matchQ;
+  });
+
+  let pezziCaricati = 0;
+  carichiFiltrati.forEach(c => {
+    const matches = [...String(c.voci || "").matchAll(/(\d+)\s*x/gi)];
+    matches.forEach(m => { pezziCaricati += (parseInt(m[1], 10) || 0); });
+  });
+
+  let pezziSpostati = 0;
+  spostamentiFiltrati.forEach(t => {
+    pezziSpostati += (parseInt(t.qta, 10) || 0);
+  });
+
+  const elCh = document.getElementById("kpiMovChiusure");
+  const elCa = document.getElementById("kpiMovCarichi");
+  const elSp = document.getElementById("kpiMovSpostamenti");
+  const elPz = document.getElementById("kpiMovPezzi");
+  if (elCh) elCh.textContent = String(chiusureFiltrate.length);
+  if (elCa) elCa.textContent = String(carichiFiltrati.length);
+  if (elSp) elSp.textContent = String(spostamentiFiltrati.length);
+  if (elPz) elPz.textContent = `${pezziCaricati + pezziSpostati} pz`;
+
+  const boxCh = document.getElementById("boxStoricoChiusureCard");
+  const boxCa = document.getElementById("boxCarichiBollaCard");
+  const boxSp = document.getElementById("boxSpostamentiBarcheCard");
+  if (boxCh) boxCh.style.display = (tipoFiltro === "TUTTI" || tipoFiltro === "CHIUSURE") ? "block" : "none";
+  if (boxCa) boxCa.style.display = (tipoFiltro === "TUTTI" || tipoFiltro === "CARICHI") ? "block" : "none";
+  if (boxSp) boxSp.style.display = (tipoFiltro === "TUTTI" || tipoFiltro === "SPOSTAMENTI") ? "block" : "none";
+
+  renderizzaStoricoCarichi(carichiFiltrati);
+  renderizzaStoricoTrasferimenti(spostamentiFiltrati);
+}
+
+function renderizzaStorico(lista = storicoGiornate) {
   const cont = document.getElementById("listaStorico");
   if (!cont) return;
-  if (!storicoGiornate.length) {
+  if (!lista.length) {
     cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessuna giornata chiusa registrata.</div>`;
     return;
   }
-  cont.innerHTML = storicoGiornate.slice(0, 15).map(g => `
+  cont.innerHTML = lista.slice(0, 20).map(g => `
     <div class="storico-item">
       <b>${g.data}</b> — <b>${g.barca}</b> (${g.operatore}) ${g.festa ? "🎉" : ""}<br>
       Cash: €${(g.cash || 0).toFixed(2)} | POS: €${(g.pos || 0).toFixed(2)} | Presunto: €${(g.totaleTeorico || 0).toFixed(2)} | Diff: €${(g.diff || 0).toFixed(2)}
@@ -1334,7 +3023,8 @@ function apriModalCaricoMerce() {
   const selBarca = document.getElementById("selectBarcaCarico");
   const selProd = document.getElementById("selectProdottoCarico");
   selBarca.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-  selBarca.value = document.getElementById("selectBarca").value || getBarcaSalvata();
+  const barcaRif = document.getElementById("filtroBarcaMovimenti")?.value;
+  selBarca.value = (barcaRif && barcaRif !== "TUTTE") ? barcaRif : (document.getElementById("selectBarca").value || getBarcaSalvata());
   selProd.innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n} [${p.cat || p.n}]</option>`).join("");
   document.getElementById("txtNumBolla").value = "";
   document.getElementById("txtQtaCarico").value = "";
@@ -1412,6 +3102,7 @@ function confermaCaricoBolla() {
   }
   const barcaDest = document.getElementById("selectBarcaCarico").value;
   const numBolla = (document.getElementById("txtNumBolla").value || "BOLLA").trim();
+  const vociDettaglio = carichiTemporanei.map(x => ({ id: x.id, nome: x.nome, qta: x.qta }));
 
   carichiTemporanei.forEach(item => {
     const prod = prodotti.find(p => p.id === item.id);
@@ -1429,27 +3120,87 @@ function confermaCaricoBolla() {
     data: dataGlobaleCassa,
     barca: barcaDest,
     bolla: numBolla,
-    voci: carichiTemporanei.map(x => `${x.qta}x ${x.nome}`).join(", ")
+    voci: vociDettaglio.map(x => `${x.qta}x ${x.nome}`).join(", "),
+    vociDettaglio
   });
 
   carichiTemporanei = [];
   salvaDatiLocali();
-  renderizzaStoricoCarichi();
+  renderizzaSezioneMovimenti();
   renderizzaTabellaModificaStock();
   aggiornaReportProdotti();
   chiudiModalCaricoMerce();
   mostraAvviso(`📦 Carico ${numBolla} registrato su ${barcaDest}.`);
 }
 
-function renderizzaStoricoCarichi() {
+function estraiVociDaCarico(carico) {
+  if (Array.isArray(carico?.vociDettaglio) && carico.vociDettaglio.length > 0) {
+    return carico.vociDettaglio
+      .map(v => ({
+        id: v.id,
+        nome: v.nome,
+        qta: Math.max(0, parseInt(v.qta, 10) || 0)
+      }))
+      .filter(v => v.qta > 0);
+  }
+  const estratte = [];
+  const parti = String(carico?.voci || "").split(",");
+  parti.forEach(parte => {
+    const m = parte.trim().match(/^(\d+)\s*[xX×]\s*(.+)$/);
+    if (!m) return;
+    const qta = parseInt(m[1], 10) || 0;
+    const nome = m[2].trim();
+    if (!qta || !nome) return;
+    const prod = prodotti.find(p => p.n.trim().toLowerCase() === nome.toLowerCase());
+    estratte.push({ id: prod ? prod.id : null, nome, qta });
+  });
+  return estratte;
+}
+
+function eliminaCaricoBolla(caricoId) {
+  const idx = storicoCarichi.findIndex(c => c.id === caricoId);
+  if (idx === -1) return;
+  const carico = storicoCarichi[idx];
+  const barca = String(carico.barca || "").trim();
+  const voci = estraiVociDaCarico(carico);
+
+  if (barca && voci.length > 0) {
+    voci.forEach(v => {
+      const prod = v.id
+        ? prodotti.find(p => p.id === v.id)
+        : prodotti.find(p => p.n.trim().toLowerCase() === String(v.nome || "").trim().toLowerCase());
+      if (!prod) return;
+      const corrStock = getStockBarcaProdotto(barca, prod);
+      const corrInit = getStockInizialeBarcaProdotto(barca, prod);
+      const nuovoStock = Math.max(0, corrStock - v.qta);
+      const nuovoInit = Math.max(0, corrInit - v.qta);
+      impostaStockBarcaProdotto(barca, prod.id, nuovoStock, false);
+      if (bozzePerBarca[barca] && bozzePerBarca[barca].stockIniziale) {
+        bozzePerBarca[barca].stockIniziale[prod.id] = nuovoInit;
+      }
+    });
+  }
+
+  storicoCarichi.splice(idx, 1);
+  salvaDatiLocali();
+  renderizzaSezioneMovimenti();
+  renderizzaTabellaModificaStock();
+  aggiornaReportProdotti();
+  mostraAvviso(`🗑️ Bolla ${carico.bolla || ""} eliminata e stock di ${barca} riallineato.`);
+}
+
+function renderizzaStoricoCarichi(lista = storicoCarichi) {
   const cont = document.getElementById("listaCarichi");
   if (!cont) return;
-  if (!storicoCarichi.length) {
+  if (!lista.length) {
     cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessun carico bolla registrato.</div>`;
     return;
   }
-  cont.innerHTML = storicoCarichi.slice(0, 12).map(c => `
-    <div class="storico-item"><b>${c.data}</b> — <b>${c.barca}</b> (${c.bolla}): ${c.voci}</div>
+  cont.innerHTML = lista.slice(0, 20).map(c => `
+    <div class="storico-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div><b>${c.data}</b> — <b>${c.barca}</b> (${c.bolla}): ${c.voci}</div>
+      <button type="button" class="del-btn" onclick="eliminaCaricoBolla(${c.id})" title="Elimina bolla e stornalo stock">Elimina</button>
+    </div>
   `).join("");
 }
 
@@ -1783,8 +3534,9 @@ function apriModalTrasferimento() {
   const prod = document.getElementById("selectProdottoTrasferimento");
   orig.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
   dest.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-  orig.value = document.getElementById("selectBarca").value || listaBarche[0];
-  dest.value = listaBarche[1] || listaBarche[0];
+  const barcaRif = document.getElementById("filtroBarcaMovimenti")?.value;
+  orig.value = (barcaRif && barcaRif !== "TUTTE") ? barcaRif : (document.getElementById("selectBarca").value || listaBarche[0]);
+  dest.value = listaBarche.find(b => b !== orig.value) || listaBarche[0];
   prod.innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
   document.getElementById("txtQtaTrasferimento").value = "1";
   document.getElementById("modalTrasferimento").classList.add("open");
@@ -1825,19 +3577,19 @@ function confermaTrasferimento() {
   });
 
   salvaDatiLocali();
-  renderizzaStoricoTrasferimenti();
+  renderizzaSezioneMovimenti();
   chiudiModalTrasferimento();
   mostraAvviso(`🔄 Spostati ${qta} ${prod.n} da ${bOrig} a ${bDest}.`);
 }
 
-function renderizzaStoricoTrasferimenti() {
+function renderizzaStoricoTrasferimenti(lista = storicoTrasferimenti) {
   const cont = document.getElementById("listaTrasferimenti");
   if (!cont) return;
-  if (!storicoTrasferimenti.length) {
+  if (!lista.length) {
     cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessuno spostamento registrato.</div>`;
     return;
   }
-  cont.innerHTML = storicoTrasferimenti.slice(0, 10).map(t => `
+  cont.innerHTML = lista.slice(0, 20).map(t => `
     <div class="storico-item"><b>${t.data}</b> — ${t.qta}x <b>${t.prodotto}</b>: ${t.da} → ${t.a}</div>
   `).join("");
 }
@@ -2211,7 +3963,7 @@ function aggiornaTabellaMediaBarche(meseSelezionato, barcaFiltro = "TUTTE") {
       <td style="white-space:nowrap;"><b>${g.data}</b></td>
       <td>${numBarche} barc${numBarche === 1 ? "a" : "he"}</td>
       <td>€ ${g.totale.toFixed(2)}</td>
-      <td><b style="color:#38bdf8;">€ ${mediaGiorno.toFixed(2)}</b></td>
+      <td><b style="color:#f3e5ab;">€ ${mediaGiorno.toFixed(2)}</b></td>
       <td style="font-weight:800; color:${diffCol};">${g.diff >= 0 ? "+" : ""}€ ${g.diff.toFixed(2)}</td>
     `;
     tbody.appendChild(tr);
@@ -2388,7 +4140,7 @@ function salvaModificheSchedaGiornata() {
   item.diff = diff;
 
   salvaDatiLocali();
-  renderizzaStorico();
+  renderizzaSezioneMovimenti();
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
   chiudiSchedaGiornata();
@@ -2531,7 +4283,7 @@ function aggiornaReportProdotti() {
     tr.innerHTML = `
       <td><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
       <td style="color:#c084fc; font-weight:bold;">€ ${p.p.toFixed(2)}</td>
-      <td><span style="color:#94a3b8; font-size:0.7rem;">Init: ${stockIniziale} (-${vendite.tot}v)</span> <br><b style="color:#38bdf8;">${giacenzaPresunta} pz</b></td>
+      <td><span style="color:#94a3b8; font-size:0.7rem;">Init: ${stockIniziale} (-${vendite.tot}v)</span> <br><b style="color:#f3e5ab;">${giacenzaPresunta} pz</b></td>
       <td><input type="text" inputmode="decimal" class="input-inventario-reale" id="conta_reale_${p.id}" value="${giacenzaPresunta}" placeholder="+6 / *2 / -3" oninput="ricalcolaAmmancoSingolo('${p.id}', ${giacenzaPresunta}, ${p.p})" onkeydown="if(event.key==='Enter'){confermaCalcoloContaReale('${p.id}', ${giacenzaPresunta}, ${p.p}); this.blur();}" onchange="confermaCalcoloContaReale('${p.id}', ${giacenzaPresunta}, ${p.p})"></td>
       <td id="diff_pz_${p.id}" style="font-weight:bold; color:#94a3b8;">0 pz</td>
       <td id="ammanco_eur_${p.id}" style="font-weight:bold; color:#94a3b8;">€ 0.00</td>
@@ -2584,6 +4336,7 @@ function applicaContaFisicaInventario() {
 
   salvaDatiLocali();
   renderizzaStoricoConteggi();
+  renderizzaTabellaModificaStock();
   aggiornaReportProdotti();
   mostraAvviso(`💾 Conta salvata su ${barcaSel}! Ripartenza impostata dalle quantità reali.`);
 }
@@ -2643,10 +4396,10 @@ function renderizzaSchedaProdotti() {
     return `
       <tr>
         <td><span>${p.i}</span> <b>${p.n}</b></td>
-        <td><select id="cat_p_${p.id}" style="min-width:120px; font-size:0.74rem;">${catOpts}</select></td>
-        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_p_${p.id}" value="${p.p.toFixed(2)}" style="width:74px;"></td>
-        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_pen_${p.id}" value="${p.pen.toFixed(2)}" style="width:74px;"></td>
-        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_buo_${p.id}" value="${(p.prezzoBuo || 0).toFixed(2)}" style="width:74px;"></td>
+        <td><select id="cat_p_${p.id}" style="min-width:110px; font-size:0.74rem;">${catOpts}</select></td>
+        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_p_${p.id}" value="${p.p.toFixed(2)}" style="width:68px;"></td>
+        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_pen_${p.id}" value="${p.pen.toFixed(2)}" style="width:68px;"></td>
+        <td><input type="number" inputmode="decimal" step="0.50" min="0" id="prz_buo_${p.id}" value="${(p.prezzoBuo || 0).toFixed(2)}" style="width:68px;"></td>
         <td><button type="button" class="btn btn-success" style="width:auto; min-height:28px; padding:4px 8px; font-size:0.7rem;" onclick="salvaPrezziProdotto('${p.id}')">Salva</button></td>
       </tr>
     `;
@@ -2710,8 +4463,8 @@ function renderizzaGrafici() {
       datasets: [{
         label: `Incasso Giornaliero (€)${barcaFiltro !== "TUTTE" ? " - " + barcaFiltro : ""}`,
         data: valoriIncassi.length ? valoriIncassi : [0],
-        borderColor: "#818cf8",
-        backgroundColor: "rgba(129, 140, 248, 0.15)",
+        borderColor: "#d4af37",
+        backgroundColor: "rgba(212, 175, 55, 0.18)",
         fill: true,
         tension: 0.3
       }]
@@ -2719,10 +4472,10 @@ function renderizzaGrafici() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "white" } } },
+      plugins: { legend: { labels: { color: "#f3e5ab" } } },
       scales: {
-        x: { ticks: { color: "#9ca3af" } },
-        y: { ticks: { color: "#9ca3af" } }
+        x: { ticks: { color: "#a39b86" } },
+        y: { ticks: { color: "#a39b86" } }
       }
     }
   });
@@ -2756,10 +4509,10 @@ function renderizzaGrafici() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "white" } } },
+      plugins: { legend: { labels: { color: "#f3e5ab" } } },
       scales: {
-        x: { ticks: { color: "#9ca3af" } },
-        y: { ticks: { color: "#9ca3af" } }
+        x: { ticks: { color: "#a39b86" } },
+        y: { ticks: { color: "#a39b86" } }
       }
     }
   });
@@ -2798,16 +4551,16 @@ function renderizzaGrafici() {
         datasets: [{
           label: `Media Giornaliera per Barca (€)${barcaFiltro !== "TUTTE" ? " - " + barcaFiltro : ""}`,
           data: serieMediaGiornaliera.length ? serieMediaGiornaliera.map(r => r.media) : [0],
-          backgroundColor: "#38bdf8"
+          backgroundColor: "#e6c86e"
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "white" } } },
+        plugins: { legend: { labels: { color: "#f3e5ab" } } },
         scales: {
-          x: { ticks: { color: "#9ca3af" } },
-          y: { ticks: { color: "#9ca3af" } }
+          x: { ticks: { color: "#a39b86" } },
+          y: { ticks: { color: "#a39b86" } }
         }
       }
     });
@@ -2888,9 +4641,7 @@ function importaDatiJSON(event) {
       popolaSelectCategorie();
       popolaSelectBarche();
       caricaBozzaBarcaCorrente();
-      renderizzaStorico();
-      renderizzaStoricoTrasferimenti();
-      renderizzaStoricoCarichi();
+      renderizzaSezioneMovimenti();
       renderizzaStoricoConteggi();
       aggiornaTabellaIncassi();
       aggiornaReportProdotti();
@@ -2916,14 +4667,22 @@ window.addEventListener("DOMContentLoaded", () => {
   popolaSelectCategorie();
   popolaSelectBarche();
   caricaBozzaBarcaCorrente();
-  renderizzaStorico();
-  renderizzaStoricoTrasferimenti();
-  renderizzaStoricoCarichi();
+  renderizzaSezioneMovimenti();
   renderizzaStoricoConteggi();
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
   renderizzaTabellaModificaStock();
   renderizzaSchedaProdotti();
+});
+
+window.addEventListener("pageshow", () => {
+  generaListaProdottiCassa();
+  filtraProdottiCassa();
+  calcolaTotaleCassa();
+  aggiornaRiepilogoPreChiusura();
+  aggiornaTabellaIncassi();
+  aggiornaReportProdotti();
+  renderizzaSezioneMovimenti();
 });
 </script>
 </body>
