@@ -1236,6 +1236,18 @@ th {
         </div>
       </div>
 
+      <!-- VERIFICA RAPIDA VENDUTO ESATTO DA ULTIMA CONTA REALE -->
+      <div class="storico-section" style="margin-top:0; margin-bottom:10px; border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08);">
+        <div style="font-size:0.76rem; font-weight:800; color:#f3e5ab; margin-bottom:6px;">🔎 Verifica Esatta Venduto da Ultima Conta Reale</div>
+        <div class="settings-grid" style="margin-bottom:6px;">
+          <div class="settings-field" style="grid-column: span 2;">
+            <label for="selectProdottoVerificaConta">Prodotto da verificare (es. Peroni):</label>
+            <select id="selectProdottoVerificaConta" onchange="aggiornaBoxVerificaVendutoDaConta()"></select>
+          </div>
+        </div>
+        <div id="boxRisultatoVerificaConta" style="font-size:0.78rem; line-height:1.45;"></div>
+      </div>
+
       <div class="kpi-container">
         <div class="kpi-box"><span>Tot. Pezzi Scaricati</span><strong id="kpiPezziTotali">0 pz</strong></div>
         <div class="kpi-box"><span>Incasso Generato</span><strong id="kpiIncassoProdotti">€ 0,00</strong></div>
@@ -4280,6 +4292,16 @@ function aggiornaReportProdotti() {
     const tr = document.createElement("tr");
     const catName = p.cat || p.n;
     const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
+    tr.style.cursor = "pointer";
+    tr.title = "Tocca per verificare il dettaglio venduto da ultima conta reale";
+    tr.onclick = (e) => {
+      if (e.target && e.target.tagName === "INPUT") return;
+      const selVer = document.getElementById("selectProdottoVerificaConta");
+      if (selVer) {
+        selVer.value = p.id;
+        aggiornaBoxVerificaVendutoDaConta();
+      }
+    };
     tr.innerHTML = `
       <td><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
       <td style="color:#c084fc; font-weight:bold;">€ ${p.p.toFixed(2)}</td>
@@ -4304,13 +4326,161 @@ function aggiornaReportProdotti() {
   kpiDiff.style.color = diffCassaTotale >= 0 ? "#34d399" : "#f87171";
   document.getElementById("kpiValoreMagazzino").textContent = `€ ${valorePresuntoTotale.toFixed(2)}`;
 
+  popolaSelectVerificaProdotto();
+  aggiornaBoxVerificaVendutoDaConta();
   aggiornaRiepilogoQuadraturaDalDom();
+}
+
+function getUltimaContaBarca(barca) {
+  const bUpper = String(barca || "").trim().toUpperCase();
+  return (storicoConteggi || []).find(c => String(c.barca || "").trim().toUpperCase() === bUpper) || null;
+}
+
+function getTimestampEvento(item) {
+  if (!item) return 0;
+  const tsData = parseTimestampDataItaliana(item.data);
+  if (tsData > 0) return tsData;
+  return Number(item.id) || 0;
+}
+
+function popolaSelectVerificaProdotto() {
+  const sel = document.getElementById("selectProdottoVerificaConta");
+  if (!sel) return;
+  const prev = sel.value || (prodotti.find(p => p.id === "per")?.id) || (prodotti[0]?.id || "");
+  sel.innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function calcolaDettaglioVendutoDaUltimaConta(barca, prodObj) {
+  const bUpper = String(barca || "").trim().toUpperCase();
+  const ultimaConta = getUltimaContaBarca(bUpper);
+  const tsConta = ultimaConta ? getTimestampEvento(ultimaConta) : 0;
+  const idConta = ultimaConta ? (Number(ultimaConta.id) || 0) : 0;
+
+  let pass = 0, pen = 0, buo = 0, comando = 0, incasso = 0;
+  let giorniConteggiati = 0;
+
+  storicoGiornate.forEach(g => {
+    if (String(g.barca || "").trim().toUpperCase() !== bUpper) return;
+    if (ultimaConta) {
+      const tsG = getTimestampEvento(g);
+      const idG = Number(g.id) || 0;
+      if (tsG < tsConta) return;
+      if (tsG === tsConta && idConta > 0 && idG > 0 && idG <= idConta) return;
+    }
+    const itemP = (g.dettaglioPezzi || []).find(x => x.id === prodObj.id);
+    if (!itemP) return;
+
+    const qp = parseInt(itemP.pass, 10) || 0;
+    const qpe = parseInt(itemP.pen, 10) || 0;
+    const qb = parseInt(itemP.buo, 10) || 0;
+    const qc = parseInt(itemP.comando, 10) || 0;
+    const przB = itemP.prezzoBuo !== undefined ? (parseFloat(itemP.prezzoBuo) || 0) : (parseFloat(prodObj.prezzoBuo) || 0);
+
+    if (qp + qpe + qb + qc > 0) giorniConteggiati++;
+    pass += qp;
+    pen += qpe;
+    buo += qb;
+    comando += qc;
+    incasso += (qp * prodObj.p) + (qpe * prodObj.pen) + (qb * przB);
+  });
+
+  // Aggiunge anche eventuale vendita in corso non ancora chiusa in cassa
+  const barcaAttiva = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
+  let bozzaApertaPz = 0;
+  if (barcaAttiva === bUpper) {
+    const qpCur = parseInt(prodObj.qtaPass, 10) || 0;
+    const qpeCur = parseInt(prodObj.qtaPen, 10) || 0;
+    const qbCur = parseInt(prodObj.qtaBuo, 10) || 0;
+    const qcCur = parseInt(prodObj.qtaComando, 10) || 0;
+    const przBCur = parseFloat(prodObj.prezzoBuo) || 0;
+
+    pass += qpCur;
+    pen += qpeCur;
+    buo += qbCur;
+    comando += qcCur;
+    bozzaApertaPz = qpCur + qpeCur + qbCur + qcCur;
+    incasso += (qpCur * prodObj.p) + (qpeCur * prodObj.pen) + (qbCur * przBCur);
+  }
+
+  // Calcola carichi bolla ricevuti dopo la conta reale
+  let carichiBollaPz = 0;
+  storicoCarichi.forEach(c => {
+    if (String(c.barca || "").trim().toUpperCase() !== bUpper) return;
+    if (ultimaConta) {
+      const tsC = getTimestampEvento(c);
+      const idC = Number(c.id) || 0;
+      if (tsC < tsConta) return;
+      if (tsC === tsConta && idConta > 0 && idC > 0 && idC <= idConta) return;
+    }
+    const voci = estraiVociDaCarico(c);
+    voci.forEach(v => {
+      if (v.id === prodObj.id || String(v.nome || "").trim().toLowerCase() === prodObj.n.trim().toLowerCase()) {
+        carichiBollaPz += v.qta;
+      }
+    });
+  });
+
+  const qtaPartenzaConta = (ultimaConta && ultimaConta.snapshotReale && ultimaConta.snapshotReale[prodObj.id] !== undefined)
+    ? (parseInt(ultimaConta.snapshotReale[prodObj.id], 10) || 0)
+    : getStockInizialeBarcaProdotto(bUpper, prodObj);
+
+  const totVenduto = pass + pen + buo + comando;
+  const giacenzaTeoricaAttuale = Math.max(0, qtaPartenzaConta + carichiBollaPz - totVenduto);
+
+  return {
+    ultimaConta,
+    qtaPartenzaConta,
+    carichiBollaPz,
+    pass,
+    pen,
+    buo,
+    comando,
+    totVenduto,
+    incasso,
+    giacenzaTeoricaAttuale,
+    giorniConteggiati,
+    bozzaApertaPz
+  };
+}
+
+function aggiornaBoxVerificaVendutoDaConta() {
+  const box = document.getElementById("boxRisultatoVerificaConta");
+  const sel = document.getElementById("selectProdottoVerificaConta");
+  if (!box || !sel) return;
+
+  const barcaSel = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  const prod = prodotti.find(p => p.id === sel.value) || prodotti[0];
+  if (!prod) return;
+
+  const dati = calcolaDettaglioVendutoDaUltimaConta(barcaSel, prod);
+  const labelPartenza = dati.ultimaConta
+    ? `dalla conta reale del <b>${dati.ultimaConta.data}</b>`
+    : `dall'inizio ciclo (nessuna conta fisica ancora registrata)`;
+
+  box.innerHTML = `
+    <div style="margin-bottom:4px;">
+      ${prod.i} <b>${prod.n}</b> su <b>${barcaSel}</b> ${labelPartenza}:
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:4px;">
+      <span style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#34d399; padding:3px 8px; border-radius:8px; font-weight:900; font-size:0.86rem;">
+        Venduto Esatto: ${dati.totVenduto} pz (€${dati.incasso.toFixed(2)})
+      </span>
+      <span style="color:var(--text-muted); font-size:0.72rem;">
+        (Pass: <b>${dati.pass}</b> • Pend: <b>${dati.pen}</b> • Equip: <b>${dati.buo}</b> • Cmd: <b>${dati.comando}</b>${dati.bozzaApertaPz > 0 ? ` • di cui ${dati.bozzaApertaPz} pz in cassa aperta` : ""})
+      </span>
+    </div>
+    <div style="font-size:0.72rem; color:#e5dcc5;">
+      Partenza conta: <b>${dati.qtaPartenzaConta} pz</b> + Bolle dopo conta: <b>${dati.carichiBollaPz} pz</b> − Venduti: <b>${dati.totVenduto} pz</b> = Attesi ora a bordo: <b style="color:#f3e5ab;">${dati.giacenzaTeoricaAttuale} pz</b>
+    </div>
+  `;
 }
 
 function applicaContaFisicaInventario() {
   const barcaSel = document.getElementById("filtroBarcaProdotti").value || getBarcaSalvata();
   let totaleDiffEur = 0;
   const rettifiche = [];
+  const snapshotReale = {};
 
   prodotti.forEach(p => {
     const inp = document.getElementById(`conta_reale_${p.id}`);
@@ -4323,6 +4493,7 @@ function applicaContaFisicaInventario() {
       totaleDiffEur += diff * p.p;
       rettifiche.push(`${p.n}: ${diff >= 0 ? "+" : ""}${diff} pz`);
     }
+    snapshotReale[p.id] = reale;
     impostaStockBarcaProdotto(barcaSel, p.id, reale, true);
   });
 
@@ -4331,6 +4502,7 @@ function applicaContaFisicaInventario() {
     data: dataGlobaleCassa,
     barca: barcaSel,
     diffEur: totaleDiffEur,
+    snapshotReale,
     dettaglio: rettifiche.length ? rettifiche.join(", ") : "Nessuna differenza"
   });
 
