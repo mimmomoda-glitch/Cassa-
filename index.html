@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root {
   --primary: #d4af37;
@@ -1559,8 +1560,12 @@ th {
         <span style="font-size:0.78rem; font-weight:800; color:#f3e5ab;">📸 Fotografa o Carica Bolla</span>
         <button type="button" class="btn btn-secondary" onclick="togglePannelloAccoppiamenti()" style="width:auto; font-size:0.68rem; padding:4px 8px; min-height:30px;">⚙️ Accoppiamenti</button>
       </div>
-      <input type="file" id="inputFotoBolla" accept="image/*" capture="environment" style="display:none;" onchange="gestisciFotoBolla(event)">
-      <button type="button" class="btn btn-primary btn-full" onclick="document.getElementById('inputFotoBolla').click()">📷 Fotografa / Carica Immagine Bolla</button>
+      <input type="file" id="inputScattaFotoBolla" accept="image/*" capture="environment" style="display:none;" onchange="gestisciFotoBolla(event)">
+      <input type="file" id="inputGalleriaFotoBolla" accept="image/*,application/pdf" style="display:none;" onchange="gestisciFotoBolla(event)">
+      <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:6px;">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('inputScattaFotoBolla').click()">📷 Scatta Foto</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('inputGalleriaFotoBolla').click()">🖼️ Galleria / File</button>
+      </div>
       <div id="statoLetturaBolla" style="font-size:0.72rem; color:#e6c86e; margin-top:6px;"></div>
 
       <div id="pannelloAccoppiamentiCustom" style="display:none; margin-top:8px; border-top:1px dashed rgba(243,229,171,0.25); padding-top:8px;">
@@ -3467,13 +3472,28 @@ function analizzaRigheBollaTesto(testoEstratto) {
   const ambigue = [];
 
   righe.forEach(riga => {
-    const lower = riga.toLowerCase();
-    if (lower.includes("trasferimento merci") || lower.includes("descrizione dei beni") || lower.includes("p.iva") || lower.includes("consegna")) return;
-    const match = riga.match(/^([0-9xX×+\s]+)\s+(.+)$/);
-    if (!match) return;
-    const qtaCalcolata = calcolaQuantitaDaTestoBolla(match[1]);
-    const descrizione = match[2].trim();
-    if (qtaCalcolata <= 0 || !descrizione) return;
+    const pulita = riga.replace(/^[-•*]\s*/, "").replace(/\s*(pz|pezzi|cf|colli|cartoni|bt|bott)\.?\s*$/i, "").trim();
+    const lower = pulita.toLowerCase();
+    if (lower.includes("trasferimento merci") || lower.includes("descrizione dei beni") || lower.includes("p.iva") || lower.includes("consegna") || lower.includes("totale")) return;
+
+    let qtaRaw = "";
+    let descrizione = "";
+
+    const matchPrefix = pulita.match(/^([0-9]+(?:\s*[xX×+*]\s*[0-9]+)*)\s+(.+)$/);
+    const matchSuffix = pulita.match(/^(.+?)\s+([0-9]+(?:\s*[xX×+*]\s*[0-9]+)*)$/);
+
+    if (matchPrefix) {
+      qtaRaw = matchPrefix[1];
+      descrizione = matchPrefix[2].trim();
+    } else if (matchSuffix) {
+      descrizione = matchSuffix[1].trim();
+      qtaRaw = matchSuffix[2];
+    } else {
+      return;
+    }
+
+    const qtaCalcolata = calcolaQuantitaDaTestoBolla(qtaRaw);
+    if (qtaCalcolata <= 0 || !descrizione || descrizione.length < 2) return;
 
     const esito = trovaProdottoDaVoceBolla(descrizione);
     if (esito && esito.ignora) return;
@@ -3488,6 +3508,72 @@ function analizzaRigheBollaTesto(testoEstratto) {
   return { caricate, ambigue };
 }
 
+async function leggiBollaConOCRLocale(file, statoEl) {
+  if (!file.type.startsWith("image/") || !window.Tesseract) return "";
+  if (statoEl) statoEl.textContent = "🔍 Lettura OCR locale della bolla in corso...";
+  const { dataUrl } = await ridimensionaImmagineBolla(file);
+  const res = await window.Tesseract.recognize(dataUrl, "ita+eng");
+  return res?.data?.text || "";
+}
+
+function ridimensionaImmagineBolla(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        resolve({
+          dataUrl: res,
+          base64: res.includes(",") ? res.split(",")[1] : res,
+          mimeType: file.type || "application/pdf"
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const maxDim = 1600;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        URL.revokeObjectURL(objUrl);
+        resolve({
+          dataUrl,
+          base64: dataUrl.split(",")[1],
+          mimeType: "image/jpeg"
+        });
+      } catch (err) {
+        URL.revokeObjectURL(objUrl);
+        reject(err);
+      }
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(objUrl);
+      reject(err);
+    };
+    img.src = objUrl;
+  });
+}
+
 async function gestisciFotoBolla(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -3495,46 +3581,51 @@ async function gestisciFotoBolla(event) {
   if (statoEl) statoEl.textContent = "⏳ Lettura bolla in corso...";
 
   try {
-    const base64Data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        resolve(res.includes(",") ? res.split(",")[1] : res);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-
+    const { base64, mimeType } = await ridimensionaImmagineBolla(file);
     const apiKey = "";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-    const prompt = "Trascrivi esattamente le righe della bolla nel formato 'QUANTITA DESCRIZIONE' (esempio: 6X24 NAT, 12+12 GATORADE). Ignora intestazioni e righe barrate. Rispondi solo con le righe.";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const prompt = "Estrai da questa bolla di consegna tutte le righe con quantità e descrizione articolo. Rispondi SOLO con una riga per articolo nel formato: QUANTITA DESCRIZIONE (esempio: 6x24 Acqua oppure 24 Peroni). Ignora righe barrate o intestazioni.";
 
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{
-          role: "user",
-          parts: [
-            { text: prompt },
-            { inlineData: { mimeType: file.type || "image/jpeg", data: base64Data } }
-          ]
-        }]
-      })
-    });
+    let result = null;
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: base64 } }
+            ]
+          }]
+        })
+      });
+      if (response.ok) {
+        result = await response.json();
+      }
+    } catch (apiErr) {
+      result = null;
+    }
 
-    const result = await response.json();
-    const testoEstratto = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    let testoEstratto = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!testoEstratto.trim()) {
+      testoEstratto = await leggiBollaConOCRLocale(file, statoEl);
+    }
+
     const { caricate, ambigue } = analizzaRigheBollaTesto(testoEstratto);
     aggiornaTabellaCaricoItems();
     mostraVociAmbigueInterattive(ambigue);
 
     if (statoEl) {
-      statoEl.textContent = `✅ Riconosciute ${caricate} voci in bolla${ambigue.length ? ` • ${ambigue.length} voci da collocare` : ""}.`;
+      if (caricate > 0 || ambigue.length > 0) {
+        statoEl.textContent = `✅ Riconosciute ${caricate} voci in bolla${ambigue.length ? ` • ${ambigue.length} voci da collocare` : ""}.`;
+      } else {
+        statoEl.textContent = "⚠️ Nessuna riga articolo leggibile trovata nella foto: puoi aggiungerle manualmente sotto.";
+      }
     }
   } catch (err) {
-    console.error(err);
-    if (statoEl) statoEl.textContent = "⚠️ Lettura automatica non disponibile senza chiave/connessione: inserisci pure le righe manualmente.";
+    if (statoEl) statoEl.textContent = "⚠️ Impossibile leggere la foto: aggiungi pure le voci manualmente sotto.";
   } finally {
     event.target.value = "";
   }
