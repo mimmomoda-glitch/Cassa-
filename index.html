@@ -1093,6 +1093,8 @@ th {
     <div class="sezione-operativa-top">
       <div class="sezione-operativa-title">Azioni Operative</div>
       <div class="actions-box">
+        <button type="button" class="btn btn-success" onclick="salvaGiornataInStorico()">🔒 Chiudi & Salva Giornata</button>
+        <button type="button" class="btn btn-primary" onclick="inviaWhatsApp()">📲 Invia WhatsApp</button>
         <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Stampa Report</button>
         <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
         <button type="button" class="btn btn-danger btn-full" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
@@ -1116,85 +1118,53 @@ th {
 
     <div class="riepilogo-prechiusura" id="boxRiepilogoPreChiusura">
       <div style="font-weight:800; color:#e6c86e; margin-bottom:4px;">🧾 Riepilogo Battuto Prima della Chiusura</div>
-      <div id="contenutoRiepilogoPreChiusura" style="color:var(--text-muted);">Nessun prodotto battuto al momento.</div>
+      <div id="contenutoRiepilogoPreChiusura" style="color:var(--text-muted); margin-bottom:8px;">Nessun prodotto battuto al momento.</div>
+      <div class="actions-box">
+        <button type="button" class="btn btn-success btn-full" onclick="salvaGiornataInStorico()">🔒 Conferma e Salva Vendita Giornaliera</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- SETTORE 2: CALCOLATORE INCASSI & ARCHIVIO -->
+<!-- SETTORE 2: INCASSI MENSILI & QUADRATURA -->
 <div id="app-incassi" class="app-view">
   <div class="container">
-    <h1>
-      <span>Gestione Incassi</span>
-    </h1>
+    <h2 class="title-centered">
+      <span>💰 Registro Incassi Mensili</span>
+      <span id="lblContatore" style="font-size:0.72rem; color:var(--text-muted);">0 record</span>
+    </h2>
 
     <div class="month-selector-bar">
-      <label for="selectMeseIncassi" style="white-space:nowrap;">📅 Mese:</label>
-      <select id="selectMeseIncassi" onchange="cambiaMeseCorrente()">
-        <option value="Dicembre 2026">Dicembre 2026</option>
-        <option value="Novembre 2026">Novembre 2026</option>
-        <option value="Ottobre 2026">Ottobre 2026</option>
-        <option value="Settembre 2026">Settembre 2026</option>
-      </select>
+      <select id="selectMeseIncassi" onchange="cambiaMeseCorrente()" style="flex:1;"></select>
+      <button type="button" class="btn btn-primary" onclick="apriModalNuovoMese()" style="width:auto; min-height:38px; padding:6px 10px;">➕ Mese</button>
+      <button type="button" class="btn btn-warning" onclick="archiviaMeseCorrente()" style="width:auto; min-height:38px; padding:6px 10px;">🗄️ Archivia</button>
+    </div>
+
+    <div id="boxRiepilogoMeseArchiviato" class="info-box-inventario" style="display:none;"></div>
+
+    <div class="cards-incassi">
+      <div class="card-stat"><span>Incasso Mese</span><strong id="lblIncasso" style="color:#f8e7a1;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Media / Turno</span><strong id="lblMediaIncasso" style="color:#e6c86e;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Quota 5%</span><strong id="lbl5p" style="color:#38bdf8;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Quota Fissa</span><strong id="lblFissa" style="color:#c084fc;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Plus / Ammanco</span><strong id="lblTotDiff">€ 0.00</strong></div>
+      <div class="card-stat"><span>Netto Spettante</span><strong id="lblTotale" style="color:#34d399;">€ 0.00</strong></div>
     </div>
 
     <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field" style="grid-column:span 2;">
-        <label for="filtroBarcaIncassi">⚓ Filtra Incassi per Barca:</label>
+      <div class="settings-field">
+        <label for="filtroBarcaIncassi">⚓ Filtra Barca:</label>
         <select id="filtroBarcaIncassi" onchange="aggiornaTabellaIncassi()">
           <option value="TUTTE">Tutte le Barche</option>
         </select>
       </div>
-    </div>
-
-    <div class="cards-incassi">
-      <div class="card-stat"><span>Incasso Totale</span><strong id="lblIncasso">€ 0.00</strong></div>
-      <div class="card-stat"><span>Media Giornaliera</span><strong id="lblMediaIncasso" style="color:#f3e5ab;">€ 0.00</strong></div>
-      <div class="card-stat"><span>Quota 5%</span><strong id="lbl5p">€ 0.00</strong></div>
-      <div class="card-stat"><span>Quota Fissa</span><strong id="lblFissa">€ 0.00</strong></div>
-      <div class="card-stat"><span>Tot. Plus / Ammanco</span><strong id="lblTotDiff">€ 0.00</strong></div>
-      <div class="card-stat"><span>Netto Spettante</span><strong id="lblTotale" style="color:#34d399;">€ 0.00</strong></div>
-    </div>
-
-    <div class="storico-section" style="margin-top:0; margin-bottom:10px;">
-      <h3 style="font-size:0.84rem; margin-bottom:6px; color:#e6c86e;">📅 Media Incasso Giornaliera Barche — Giorno per Giorno (<span id="lblMeseMediaBarche">Dicembre 2026</span>)</h3>
-      <div class="table-responsive">
-        <table id="tabellaMediaBarche" style="min-width:460px;">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Barche Attive</th>
-              <th>Incasso Giorno</th>
-              <th>Media / Barca (Giorno)</th>
-              <th>Plus / Ammanco</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field" style="grid-column:span 2;">
-        <label for="txtFiltro">Filtra Data / Barca:</label>
+      <div class="settings-field">
+        <label for="txtFiltro">🔍 Cerca Data / Barca:</label>
         <input type="text" id="txtFiltro" placeholder="Cerca..." oninput="aggiornaTabellaIncassi()">
       </div>
     </div>
 
-    <!-- Solo i 3 pulsanti richiesti nella sezione Incassi -->
-    <div id="boxAzioniIncassiEssenziali" class="actions-box" style="margin-bottom:10px;">
-      <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Stampa Report</button>
-      <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
-      <button type="button" class="btn btn-danger btn-full" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; font-size:0.74rem; color:var(--text-muted);">
-      <span id="lblContatore">0 record</span>
-    </div>
-
-    <div id="boxRiepilogoMeseArchiviato" style="display:none; background:rgba(212,175,55,0.12); border:1px solid #d4af37; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:0.76rem;"></div>
-
-    <div class="table-responsive">
+    <div class="table-responsive" style="margin-bottom:10px;">
       <table id="tabellaIncassi">
         <thead>
           <tr>
@@ -1202,155 +1172,147 @@ th {
             <th>Barca</th>
             <th>Cash</th>
             <th>POS</th>
-            <th>Totale Reale</th>
-            <th>Plus / Ammanco</th>
+            <th>Totale</th>
+            <th>Diff</th>
             <th>Venduti</th>
-            <th>Condividi</th>
+            <th>WA</th>
             <th>5%</th>
             <th>Fissa</th>
             <th>Netto</th>
-            <th>Elimina</th>
+            <th>Del</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
+
+    <div class="storico-section">
+      <h3>📊 Media Giornaliera per Barca (<span id="lblMeseMediaBarche"></span>)</h3>
+      <div class="table-responsive">
+        <table id="tabellaMediaBarche" style="min-width:460px;">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Barche Attive</th>
+              <th>Incasso Totale</th>
+              <th>Media / Barca</th>
+              <th>Diff Giorno</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- SETTORE 3: REPORT INVENTARIO & SCHEDA PRODOTTO -->
+<!-- SETTORE 3: REPORT PRODOTTI, INVENTARIO, STOCK & LISTINO -->
 <div id="app-report-prodotti" class="app-view">
   <div class="container">
-    <h2 class="title-centered">📦 Report & Scheda Prodotto</h2>
+    <h2 class="title-centered">
+      <span>📦 Report, Inventario & Magazzino</span>
+      <button type="button" class="btn btn-warning" onclick="generaPDFEInviaWhatsAppConta()" style="width:auto; font-size:0.7rem; padding:4px 8px; min-height:34px;">📄 PDF + WA Conta</button>
+    </h2>
 
     <div class="sub-tabs-report">
-      <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Inventario</button>
-      <button type="button" class="sub-tab-btn" id="btnSubStockEdit" onclick="cambiaSubTabReport('stock')">✏️ Modifica Stock Iniziale</button>
-      <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Prezzi</button>
+      <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Inventario & Venduti</button>
+      <button type="button" class="sub-tab-btn" id="btnSubStockEdit" onclick="cambiaSubTabReport('stock')">📦 Stock Iniziale</button>
+      <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Listino & Categorie</button>
     </div>
 
+    <!-- SOTTO-SCHEDA 1: INVENTARIO E QUADRATURA -->
     <div id="view-sub-inventario">
-      <div class="settings-grid" style="margin-bottom: 8px;">
-        <div class="settings-field" style="grid-column: span 2;">
-          <label for="filtroBarcaProdotti">Seleziona Barca da Contare:</label>
+      <div class="settings-grid" style="margin-bottom:8px;">
+        <div class="settings-field" style="grid-column:span 2;">
+          <label for="filtroBarcaProdotti">⚓ Barca Selezionata:</label>
           <select id="filtroBarcaProdotti" onchange="cambiaBarcaDaReport()"></select>
         </div>
       </div>
 
-      <!-- VERIFICA RAPIDA VENDUTO ESATTO DA ULTIMA CONTA REALE -->
-      <div class="storico-section" style="margin-top:0; margin-bottom:10px; border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.08);">
-        <div style="font-size:0.76rem; font-weight:800; color:#f3e5ab; margin-bottom:6px;">🔎 Verifica Esatta Venduto da Ultima Conta Reale</div>
-        <div class="settings-grid" style="margin-bottom:6px;">
-          <div class="settings-field" style="grid-column: span 2;">
-            <label for="selectProdottoVerificaConta">Prodotto da verificare (es. Peroni):</label>
-            <select id="selectProdottoVerificaConta" onchange="aggiornaBoxVerificaVendutoDaConta()"></select>
-          </div>
+      <!-- VERIFICA ESATTA VENDUTO DA ULTIMA CONTA REALE -->
+      <div class="info-box-inventario" style="border-color:#10b981; background:rgba(16,185,129,0.08);">
+        <div style="font-weight:800; color:#34d399; margin-bottom:6px;">🔎 Verifica Esatta Venduto da Ultima Conta Reale</div>
+        <div class="settings-field" style="margin-bottom:6px;">
+          <label for="selectProdottoVerificaConta">Seleziona Prodotto (o tocca una riga nella tabella sotto):</label>
+          <select id="selectProdottoVerificaConta" onchange="aggiornaBoxVerificaVendutoDaConta()"></select>
         </div>
-        <div id="boxRisultatoVerificaConta" style="font-size:0.78rem; line-height:1.45;"></div>
+        <div id="boxRisultatoVerificaConta"></div>
       </div>
 
       <div class="kpi-container">
-        <div class="kpi-box"><span>Tot. Pezzi Scaricati</span><strong id="kpiPezziTotali">0 pz</strong></div>
-        <div class="kpi-box"><span>Incasso Generato</span><strong id="kpiIncassoProdotti">€ 0,00</strong></div>
-        <div class="kpi-box"><span>Scarto Cassa / Diff.</span><strong id="kpiDiffQuadratura">€ 0,00</strong></div>
-        <div class="kpi-box" style="background: rgba(16, 185, 129, 0.15); border-color: #10b981;">
-          <span>Rimanenza Reale a Bordo</span>
-          <strong id="kpiValoreMagazzino" style="color: #34d399;">€ 0,00</strong>
-        </div>
+        <div class="kpi-box"><span>Pezzi Venduti</span><strong id="kpiPezziTotali" style="color:#f8e7a1;">0 pz</strong></div>
+        <div class="kpi-box"><span>Incasso Prodotti</span><strong id="kpiIncassoProdotti" style="color:#34d399;">€ 0.00</strong></div>
+        <div class="kpi-box"><span>Diff Cassa Storico</span><strong id="kpiDiffQuadratura">€ 0.00</strong></div>
+        <div class="kpi-box"><span>Valore Giacenza Reale</span><strong id="kpiValoreMagazzino" style="color:#e6c86e;">€ 0.00</strong></div>
       </div>
 
-      <div class="table-responsive">
+      <div class="info-box-inventario">
+        <div>Caricato Iniziale: <b id="cellValoreCaricatoTotale">€ 0.00</b> | Incasso Reale: <b id="cellIncassoDefalcato">€ 0.00</b></div>
+        <div>Rimanenza Teorica: <b id="cellRimanenzaTeorica">= € 0.00</b> | Rimanenza Reale: <b id="cellRimanenzaReale">€ 0.00</b> | Stato: <span id="cellStatoQuadratura"></span></div>
+        <div id="dettaglioQuadraturaDoppio" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;"></div>
+      </div>
+
+      <div class="table-responsive" style="margin-bottom:10px;">
         <table id="tabellaReportProdotti">
           <thead>
             <tr>
               <th>Prodotto</th>
               <th>Prezzo</th>
-              <th>Iniziale / Reale Oggi</th>
-              <th>Conta Reale (+ / - / *)</th>
-              <th>Diff. (pz)</th>
-              <th>Ammanco/Plus</th>
-              <th>Valore Stock</th>
-              <th>Incasso Gen.</th>
+              <th>Teorico</th>
+              <th>Conta Reale</th>
+              <th>Diff Pz</th>
+              <th>Diff €</th>
+              <th>Val. Reale</th>
+              <th>Venduto €</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
 
-      <div class="actions-box" style="margin-top: 8px;">
-        <button type="button" class="btn btn-primary btn-full" onclick="applicaContaFisicaInventario()">💾 Salva Conta Inventario & Allinea Magazzino</button>
-        <button type="button" class="btn btn-success btn-full" onclick="generaPDFEInviaWhatsAppConta()">📄 Genera PDF Conta & Invia WhatsApp</button>
-      </div>
-
-      <div class="storico-section" style="margin-top: 12px; background: rgba(20, 20, 26, 0.95);">
-        <h3 style="font-size: 0.85rem; margin-bottom: 6px; color: #e6c86e;">⚖️ Quadratura Valore Caricato</h3>
-        <div class="table-responsive">
-          <table style="min-width: 520px;">
-            <thead>
-              <tr>
-                <th>Valore Caricato (€)</th>
-                <th>- Venduto / Incasso (€)</th>
-                <th>= Rimanenza Teorica (€)</th>
-                <th>Rimanenza Reale (€)</th>
-                <th>Stato Quadratura</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td id="cellValoreCaricatoTotale" style="font-weight:bold; color:white;">€ 0.00</td>
-                <td id="cellIncassoDefalcato" style="font-weight:bold; color:#f3e5ab;">€ 0.00</td>
-                <td id="cellRimanenzaTeorica" style="font-weight:bold; color:#f3e5ab;">= € 0.00</td>
-                <td id="cellRimanenzaReale" style="font-weight:bold; color:#34d399;">€ 0.00</td>
-                <td id="cellStatoQuadratura"><span class="badge-diff badge-ok">Allineato</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div id="dettaglioQuadraturaDoppio" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px;"></div>
+      <div class="actions-box" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-success btn-full" onclick="applicaContaFisicaInventario()">💾 Salva Conta Fisica Reale & Riparti da Qui</button>
       </div>
 
       <div class="storico-section">
-        <h3 style="font-size: 0.85rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-          <span>📋 Registro Conteggi Fisici</span>
-          <button type="button" class="btn btn-secondary" onclick="svuotaStoricoConteggi()" style="font-size: 0.65rem; padding: 2px 6px; min-height: 26px; width: auto;">Svuota</button>
+        <h3 style="display:flex; justify-content:space-between; align-items:center;">
+          <span>📋 Storico Conteggi Fisici</span>
+          <button type="button" class="del-btn" onclick="svuotaStoricoConteggi()">Svuota</button>
         </h3>
         <div id="listaStoricoConteggi"></div>
       </div>
     </div>
 
-    <div id="view-sub-stock" style="display: none;">
-      <div class="info-box-inventario" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); color: #fef3c7;">
-        ✏️ <b>Modifica Stock Iniziale:</b><br>
-        Imposta e aggiorna lo <b>stock iniziale</b> per la barca selezionata (numero diretto o calcoli <b>+ / - / *</b>). Il residuo teorico e la quadratura del report si ricalcolano automaticamente sottraendo i pezzi venduti.
-      </div>
-
+    <!-- SOTTO-SCHEDA 2: MODIFICA STOCK INIZIALE -->
+    <div id="view-sub-stock" style="display:none;">
       <div class="settings-grid" style="margin-bottom:8px;">
         <div class="settings-field">
-          <label>Barca di Riferimento:</label>
+          <label for="filtroBarcaStockEdit">⚓ Barca:</label>
           <select id="filtroBarcaStockEdit" onchange="cambiaBarcaDaStockEdit()"></select>
         </div>
         <div class="settings-field">
-          <label>Soglia Sotto-Scorta (pz):</label>
-          <input type="number" inputmode="numeric" id="sogliaSottoScorta" value="5" min="0" onchange="renderizzaTabellaModificaStock()">
+          <label for="sogliaSottoScorta">⚠️ Soglia Scorta (pz):</label>
+          <input type="number" inputmode="numeric" id="sogliaSottoScorta" value="5" min="0" oninput="renderizzaTabellaModificaStock()">
         </div>
-        <div class="settings-field" style="grid-column: span 2; justify-content:center;">
-          <div id="lblUltimaContaStock" style="font-size:0.72rem; color:#34d399; font-weight:700;">Stock iniziale: ciclo attivo</div>
+        <div class="settings-field">
+          <label for="cercaProdottoStockEdit">🔍 Cerca Prodotto:</label>
+          <input type="text" id="cercaProdottoStockEdit" placeholder="Cerca..." oninput="renderizzaTabellaModificaStock()">
         </div>
       </div>
 
-      <div style="margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap;">
-        <input type="text" id="cercaProdottoStockEdit" placeholder="🔍 Filtra prodotto..." oninput="renderizzaTabellaModificaStock()" style="flex:1; min-width:140px;">
-        <button type="button" class="btn btn-success" onclick="inviaRiordinoWhatsApp()" style="width:auto; font-size:0.72rem; padding:6px 10px; min-height:38px;">📲 Riordino Sotto-Scorta</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <span id="lblUltimaContaStock" style="font-size:0.74rem; color:#e6c86e; font-weight:700;"></span>
+        <button type="button" class="btn btn-success" onclick="inviaRiordinoWhatsApp()" style="width:auto; min-height:34px; font-size:0.72rem; padding:4px 10px;">📲 Riordino Sotto-Scorta WA</button>
       </div>
 
       <div class="table-responsive">
-        <table id="tabellaModificaStock" style="min-width: 440px;">
+        <table id="tabellaModificaStock" style="min-width:460px;">
           <thead>
             <tr>
               <th>Prodotto</th>
-              <th>Stock Iniziale</th>
-              <th>Venduti / Residuo</th>
-              <th>Modifica Stock Iniziale (+ / - / *)</th>
+              <th>Iniziale</th>
+              <th>Venduto → Residuo</th>
+              <th>Modifica (+ / - / *)</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1358,48 +1320,44 @@ th {
       </div>
     </div>
 
-    <div id="view-sub-listino" style="display: none;">
-      <div class="info-box-inventario">
-        🏷️ <b>Scheda Prodotti, Categorie & Prezzi:</b> Modifica i prezzi Pass, Pendolari e Buono Equipaggio, aggiungi un nuovo prodotto o una nuova categoria.
-      </div>
-      <div class="settings-grid" style="margin-bottom:8px;">
-        <div class="settings-field">
-          <label for="txtNuovoProdNome">Nuovo Prodotto:</label>
-          <input type="text" id="txtNuovoProdNome" placeholder="es. Coca Zero">
+    <!-- SOTTO-SCHEDA 3: LISTINO PREZZI E NUOVI PRODOTTI -->
+    <div id="view-sub-listino" style="display:none;">
+      <div class="sezione-operativa-top">
+        <div class="sezione-operativa-title">➕ Nuovo Prodotto o Categoria</div>
+        <div class="settings-grid" style="margin-bottom:6px;">
+          <div class="settings-field">
+            <label for="txtNuovoProdNome">Nome Prodotto:</label>
+            <input type="text" id="txtNuovoProdNome" placeholder="es. Cornetto Algida">
+          </div>
+          <div class="settings-field">
+            <label for="selectNuovoProdCat">Categoria Esistente:</label>
+            <select id="selectNuovoProdCat"></select>
+          </div>
+          <div class="settings-field">
+            <label for="txtNuovaCatNome">Oppure Nuova Categoria:</label>
+            <input type="text" id="txtNuovaCatNome" placeholder="es. Gelati">
+          </div>
+          <div class="settings-field">
+            <label for="txtNuovoProdIcona">Icona Emoji:</label>
+            <input type="text" id="txtNuovoProdIcona" value="🆕" maxlength="4">
+          </div>
+          <div class="settings-field">
+            <label for="txtNuovoProdPrezzo">Prezzo Pass (€):</label>
+            <input type="number" inputmode="decimal" step="0.50" id="txtNuovoProdPrezzo" placeholder="3.00">
+          </div>
+          <div class="settings-field">
+            <label for="txtNuovoProdStock">Stock Iniziale (pz):</label>
+            <input type="number" inputmode="numeric" id="txtNuovoProdStock" placeholder="20">
+          </div>
         </div>
-        <div class="settings-field">
-          <label for="selectNuovoProdCat">Categoria:</label>
-          <select id="selectNuovoProdCat"></select>
-        </div>
-        <div class="settings-field">
-          <label for="txtNuovaCatNome">Oppure Nuova Categoria:</label>
-          <input type="text" id="txtNuovaCatNome" placeholder="es. Gelati">
-        </div>
-        <div class="settings-field">
-          <label for="txtNuovoProdIcona">Icona:</label>
-          <input type="text" id="txtNuovoProdIcona" value="🆕" maxlength="4">
-        </div>
-        <div class="settings-field">
-          <label for="txtNuovoProdPrezzo">Prezzo Pass (€):</label>
-          <input type="number" inputmode="decimal" id="txtNuovoProdPrezzo" step="0.50" min="0" value="2.50">
-        </div>
-        <div class="settings-field">
-          <label for="txtNuovoProdPen">Prezzo Pend (€):</label>
-          <input type="number" inputmode="decimal" id="txtNuovoProdPen" step="0.50" min="0" value="2.00">
-        </div>
-        <div class="settings-field">
-          <label for="txtNuovoProdStock">Stock Iniziale (pz):</label>
-          <input type="number" inputmode="numeric" id="txtNuovoProdStock" min="0" value="20">
-        </div>
-        <div class="settings-field" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-primary" onclick="aggiungiNuovoProdottoCatalogo()">+ Crea Prodotto</button>
+        <div class="actions-box">
+          <button type="button" class="btn btn-success" onclick="aggiungiNuovoProdottoCatalogo()">+ Crea Prodotto / Categoria</button>
+          <button type="button" class="btn btn-danger" onclick="ripristinaListinoDefault()">↩️ Ripristina Default</button>
         </div>
       </div>
-      <div style="margin-bottom:8px; display:flex; justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" style="width:auto; min-height:34px; font-size:0.72rem;" onclick="ripristinaListinoDefault()">↩️ Ripristina Listino Default</button>
-      </div>
+
       <div class="table-responsive">
-        <table id="tabellaListinoProdotti" style="min-width: 500px;">
+        <table id="tabellaListinoProdotti" style="min-width:540px;">
           <thead>
             <tr>
               <th>Prodotto</th>
