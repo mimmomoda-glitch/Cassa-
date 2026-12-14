@@ -871,34 +871,35 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
           <select id="filtroBarcaProdotti" onchange="cambiaBarcaDaReport()"></select>
         </div>
         <div class="settings-field">
-          <label>📊 Stato Quadratura:</label>
-          <div style="font-size:0.74rem; color:var(--text-muted); padding-top:4px;">Conta Reale vs Rimanenza Presunta</div>
+          <label>💶 Compensazione Inventariale:</label>
+          <div style="font-size:0.74rem; color:var(--text-muted); padding-top:4px;">Plus / Ammanco in € tra prodotti</div>
         </div>
       </div>
 
-      <div class="kpi-container">
-        <div class="kpi-box"><span>Valore Rimanenza Presunta</span><strong id="kpiValorePresunto" style="color:#f3e5ab;">€ 0.00</strong></div>
-        <div class="kpi-box"><span>Valore Conta Reale</span><strong id="kpiValoreMagazzino" style="color:#34d399;">€ 0.00</strong></div>
-        <div class="kpi-box"><span>Plus / Ammanco Totale</span><strong id="kpiDiffQuadratura">€ 0.00</strong></div>
-        <div class="kpi-box"><span>Rimanenza Reale (pz)</span><strong id="kpiPezziResidui" style="color:#e6c86e;">0 pz</strong></div>
-      </div>
-
-      <div class="info-box-inventario">
-        <div><b>Base Partenza:</b> <b id="cellStockIniziale">0 pz</b> | <b>Bolle:</b> <b id="cellBolleTot">+0 pz</b> | <b>Spostamenti:</b> <b id="cellSpostTot">0 pz</b> | <b>Venduti:</b> <b id="cellVendutiTot">-0 pz</b></div>
-        <div><b>Presunto:</b> <b id="cellRimanenzaTeorica">0 pz</b> | <b>Conta Reale:</b> <b id="cellRimanenzaReale">0 pz</b> | <b>Diff Reale vs Presunto:</b> <b id="cellDiffMerceVsPres">0 pz (€0.00)</b></div>
-        <div><b>Stato Quadratura:</b> <span id="cellStatoQuadratura"></span></div>
-        <div id="dettaglioQuadraturaDoppio" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;"></div>
-      </div>
-
-      <div class="storico-section" id="cardFormulaSoldiPeriodo" style="margin-bottom:10px; border-color:rgba(212,175,55,0.45);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-          <span style="font-size:0.78rem; font-weight:800; color:#f3e5ab;">💶 Bilancio Totale a Valore (Compensazione Merce + Incassi)</span>
+      <!-- Card principale: SOLO compensazione inventariale Plus / Ammanco economico -->
+      <div class="storico-section" id="cardCompensazioneInventariale" style="margin-bottom:10px; border-color:rgba(212,175,55,0.65); background:linear-gradient(135deg, #17140d 0%, #14141a 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <span style="font-size:0.86rem; font-weight:900; color:#f8e7a1;">💶 Compensazione Inventariale (Plus / Ammanco Economico)</span>
           <span id="badgeEsitoSoldiPeriodo"></span>
         </div>
-        <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;">
-          <b>Regola Compensazione (€):</b> i plus in euro di un prodotto compensano gli ammanchi di un altro (<code>Valore Reale − Valore Presunto</code>), sommati allo scarto incassi (<code>Incassi − Battuto</code>).
+        <div id="dettaglioFormulaSoldiPeriodo" style="font-size:1.05rem; font-weight:800; line-height:1.45;"></div>
+        <div id="dettaglioQuadraturaDoppio" style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;"></div>
+      </div>
+
+      <!-- Schemi secondari nascosti per lasciare solo la compensazione inventariale economica -->
+      <div id="schemiSecondariInventario" style="display:none;">
+        <div class="kpi-container">
+          <div class="kpi-box"><span>Valore Rimanenza Presunta</span><strong id="kpiValorePresunto" style="color:#f3e5ab;">€ 0.00</strong></div>
+          <div class="kpi-box"><span>Valore Conta Reale</span><strong id="kpiValoreMagazzino" style="color:#34d399;">€ 0.00</strong></div>
+          <div class="kpi-box"><span>Plus / Ammanco Totale</span><strong id="kpiDiffQuadratura">€ 0.00</strong></div>
+          <div class="kpi-box"><span>Rimanenza Reale (pz)</span><strong id="kpiPezziResidui" style="color:#e6c86e;">0 pz</strong></div>
         </div>
-        <div id="dettaglioFormulaSoldiPeriodo" style="font-size:0.76rem; line-height:1.45;"></div>
+
+        <div class="info-box-inventario">
+          <div><b>Base Partenza:</b> <b id="cellStockIniziale">0 pz</b> | <b>Bolle:</b> <b id="cellBolleTot">+0 pz</b> | <b>Spostamenti:</b> <b id="cellSpostTot">0 pz</b> | <b>Venduti:</b> <b id="cellVendutiTot">-0 pz</b></div>
+          <div><b>Presunto:</b> <b id="cellRimanenzaTeorica">0 pz</b> | <b>Conta Reale:</b> <b id="cellRimanenzaReale">0 pz</b> | <b>Diff Reale vs Presunto:</b> <b id="cellDiffMerceVsPres">0 pz (€0.00)</b></div>
+          <div><b>Stato Quadratura:</b> <span id="cellStatoQuadratura"></span></div>
+        </div>
       </div>
 
       <div class="table-responsive" style="margin-bottom:10px;">
@@ -3230,51 +3231,34 @@ function aggiornaRiepilogoBoxInventario(dati, ancora) {
   else if (dati.diffQuadraturaEur > 0) statoEl.innerHTML = `<span class="badge-diff badge-plus">PLUS +€${dati.diffQuadraturaEur.toFixed(2)}</span>`;
   else statoEl.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO -€${Math.abs(dati.diffQuadraturaEur).toFixed(2)}</span>`;
 
-  document.getElementById("dettaglioQuadraturaDoppio").textContent =
-    `Base: ${ancora.etichettaBase} • Presunto €${dati.valorePresuntoTot.toFixed(2)} vs Reale €${dati.valoreRealeTot.toFixed(2)} = ${dati.diffQuadraturaEur >= 0 ? "+" : ""}€${dati.diffQuadraturaEur.toFixed(2)}.`;
-
-  const bUpper = String(dati.barca || "").trim().toUpperCase();
-  let incassiRealiPeriodo = 0;
-  let vendutoBattutoPeriodo = 0;
-  let numChiusurePeriodo = 0;
-
-  (storicoGiornate || []).forEach(g => {
-    if (String(g.barca || "").trim().toUpperCase() !== bUpper) return;
-    numChiusurePeriodo += 1;
-    incassiRealiPeriodo += (parseFloat(g.cash) || 0) + (parseFloat(g.pos) || 0);
-    vendutoBattutoPeriodo += parseFloat(g.totaleTeorico) || 0;
-  });
-
-  incassiRealiPeriodo = Number(incassiRealiPeriodo.toFixed(2));
-  vendutoBattutoPeriodo = Number(vendutoBattutoPeriodo.toFixed(2));
-  const diffCassaEur = Number((incassiRealiPeriodo - vendutoBattutoPeriodo).toFixed(2));
-  const diffMerceCompensataEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
-  const bilancioNettoTotale = Number((diffMerceCompensataEur + diffCassaEur).toFixed(2));
-
+  // Compensazione inventariale economica netta tra tutti i prodotti (Valore Conta Reale - Valore Rimanenza Presunta)
+  const compensazioneEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
   const badgeSoldi = document.getElementById("badgeEsitoSoldiPeriodo");
   const detSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo");
+  const detQuad = document.getElementById("dettaglioQuadraturaDoppio");
 
   if (badgeSoldi) {
-    if (numChiusurePeriodo === 0 && Math.abs(bilancioNettoTotale) < 0.01) {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-ok">PARI (€0.00)</span>`;
-    } else if (Math.abs(bilancioNettoTotale) < 0.01) {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-ok">CONTI IN PARI (€0.00)</span>`;
-    } else if (bilancioNettoTotale < 0) {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO NETTO: -€${Math.abs(bilancioNettoTotale).toFixed(2)}</span>`;
+    if (Math.abs(compensazioneEur) < 0.01) {
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-ok">PAREGGIO €0.00</span>`;
+    } else if (compensazioneEur > 0) {
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-plus">PLUS ECONOMICO: +€${compensazioneEur.toFixed(2)}</span>`;
     } else {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-plus">PLUS NETTO: +€${bilancioNettoTotale.toFixed(2)}</span>`;
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO ECONOMICO: -€${Math.abs(compensazioneEur).toFixed(2)}</span>`;
     }
   }
 
   if (detSoldi) {
-    const sMerce = diffMerceCompensataEur >= 0 ? "+" : "-";
-    const sCassa = diffCassaEur >= 0 ? "+" : "-";
-    const sTot = bilancioNettoTotale >= 0 ? "+" : "-";
-    detSoldi.innerHTML = `
-      Compensazione Merce (€): <b>${sMerce}€${Math.abs(diffMerceCompensataEur).toFixed(2)}</b> •
-      Scarto Cassa (Incassi €${incassiRealiPeriodo.toFixed(2)} − Battuto €${vendutoBattutoPeriodo.toFixed(2)}): <b>${sCassa}€${Math.abs(diffCassaEur).toFixed(2)}</b> →
-      Totale: <b style="color:${Math.abs(bilancioNettoTotale) < 0.01 ? "#e2e8f0" : (bilancioNettoTotale > 0 ? "#34d399" : "#f87171")};">${sTot}€${Math.abs(bilancioNettoTotale).toFixed(2)}</b>
-    `;
+    if (Math.abs(compensazioneEur) < 0.01) {
+      detSoldi.innerHTML = `<span style="color:#e2e8f0;">Compensazione Inventariale: €0.00 (Plus e Ammanchi si compensano)</span>`;
+    } else if (compensazioneEur > 0) {
+      detSoldi.innerHTML = `<span style="color:#34d399;">Plus Economico Netto: +€${compensazioneEur.toFixed(2)}</span>`;
+    } else {
+      detSoldi.innerHTML = `<span style="color:#f87171;">Ammanco Economico Netto: -€${Math.abs(compensazioneEur).toFixed(2)}</span>`;
+    }
+  }
+
+  if (detQuad) {
+    detQuad.textContent = `Valore Reale €${dati.valoreRealeTot.toFixed(2)} − Valore Presunto €${dati.valorePresuntoTot.toFixed(2)} • Base: ${ancora.etichettaBase}`;
   }
 }
 
