@@ -2352,41 +2352,99 @@ function generaListaProdottiCassa() {
       card.className = "prod-card-touch";
       card.innerHTML = `
         <div class="prod-card-top">
-          <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
-          <div class="prod-meta">Stock: <b>${residuo} pz</b></div>
+          <div>
+            <div class="prod-title">${p.i} ${p.n}${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</div>
+            <div class="prod-meta">Stock: <b>${residuo} pz</b> • Pass €${p.p.toFixed(2)} | Pend €${p.pen.toFixed(2)} | Equip €${(parseFloat(p.prezzoBuo) || 0).toFixed(2)}</div>
+          </div>
+          <span class="pos-tile-price">Tot: ${totPz} pz</span>
         </div>
         <div class="prod-controls">
-          <div class="qta-col-dettaglio"><span class="qta-col-label" style="color:#f8e7a1;">Pass</span><div class="qta-col-btns"><button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pass', -1)">-</button><span class="qta-val">${qp}</span><button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pass', 1)">+</button></div></div>
-          <div class="qta-col-dettaglio"><span class="qta-col-label" style="color:#fdba74;">Pend</span><div class="qta-col-btns"><button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pen', -1)">-</button><span class="qta-val">${qpe}</span><button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pen', 1)">+</button></div></div>
-          <div class="qta-col-dettaglio"><span class="qta-col-label" style="color:#d8b4fe;">Equip</span><div class="qta-col-btns"><button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Buo', -1)">-</button><span class="qta-val">${qb}</span><button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Buo', 1)">+</button></div></div>
-          <div class="qta-col-dettaglio"><span class="qta-col-label" style="color:#fda4af;">Cmd</span><div class="qta-col-btns"><button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Comando', -1)">-</button><span class="qta-val">${qc}</span><button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Comando', 1)">+</button></div></div>
+          <div class="qta-col-dettaglio">
+            <span class="qta-col-label" style="color:#f8e7a1;">Pass</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pass', -1)">-</button>
+              <span class="qta-val">${qp}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pass', 1)">+</button>
+            </div>
+          </div>
+          <div class="qta-col-dettaglio">
+            <span class="qta-col-label" style="color:#fdba74;">Pend</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Pen', -1)">-</button>
+              <span class="qta-val">${qpe}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Pen', 1)">+</button>
+            </div>
+          </div>
+          <div class="qta-col-dettaglio">
+            <span class="qta-col-label" style="color:#d8b4fe;">Equip</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Buo', -1)">-</button>
+              <span class="qta-val">${qb}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Buo', 1)">+</button>
+            </div>
+          </div>
+          <div class="qta-col-dettaglio">
+            <span class="qta-col-label" style="color:#fda4af;">Cmd</span>
+            <div class="qta-col-btns">
+              <button type="button" class="btn-qta" onclick="modificaQta('${p.id}', 'Comando', -1)">-</button>
+              <span class="qta-val">${qc}</span>
+              <button type="button" class="btn-qta plus" onclick="modificaQta('${p.id}', 'Comando', 1)">+</button>
+            </div>
+          </div>
         </div>
       `;
     }
+
     cont.appendChild(card);
   });
 }
 
 function filtraProdottiCassa() {
-  const q = (document.getElementById("cercaProdottoCassa")?.value || "").toLowerCase().trim();
   const cat = document.getElementById("filtroCategoriaCassa")?.value || "TUTTE";
-  document.querySelectorAll("#listaProdotti .prod-card-touch, #listaProdotti .pos-tile-touch").forEach(card => {
+  const q = (document.getElementById("cercaProdottoCassa")?.value || "").toLowerCase().trim();
+  document.querySelectorAll("#listaProdotti > div").forEach(card => {
     const matchCat = cat === "TUTTE" || card.dataset.cat === cat;
-    const matchTxt = !q || card.dataset.name.includes(q) || (card.dataset.cat || "").toLowerCase().includes(q);
-    card.style.display = (matchCat && matchTxt) ? "flex" : "none";
+    const matchTxt = !q || (card.dataset.name || "").includes(q) || (card.dataset.cat || "").toLowerCase().includes(q);
+    card.style.display = (matchCat && matchTxt) ? "" : "none";
   });
+}
+
+function aggiornaContaRealeDaVendita(idProd, deltaVenduto) {
+  const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
+  const bUpper = String(barca || "").trim().toUpperCase();
+  const prod = prodotti.find(p => p.id === idProd);
+  if (!prod) return;
+  if (!bozzePerBarca[bUpper]) {
+    bozzePerBarca[bUpper] = { operatore: "", data: dataGlobaleCassa, meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false, stock: {}, stockIniziale: {}, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {} };
+  }
+  bozzePerBarca[bUpper].contaReale = bozzePerBarca[bUpper].contaReale || {};
+  const residuoDopo = calcolaResiduoBarcaProdotto(bUpper, prod, true).residuoTeorico;
+
+  if (bozzePerBarca[bUpper].contaReale[idProd] !== undefined) {
+    const realeCorrente = parseInt(bozzePerBarca[bUpper].contaReale[idProd], 10) || 0;
+    bozzePerBarca[bUpper].contaReale[idProd] = Math.max(0, realeCorrente - (parseInt(deltaVenduto, 10) || 0));
+  } else {
+    bozzePerBarca[bUpper].contaReale[idProd] = Math.max(0, residuoDopo);
+  }
 }
 
 function modificaQta(idProd, tipo, delta) {
   const prod = prodotti.find(p => p.id === idProd);
   if (!prod) return;
+  const primaTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
   if (tipo === "Pass") prod.qtaPass = Math.max(0, (prod.qtaPass || 0) + delta);
   else if (tipo === "Pen") prod.qtaPen = Math.max(0, (prod.qtaPen || 0) + delta);
   else if (tipo === "Buo") prod.qtaBuo = Math.max(0, (prod.qtaBuo || 0) + delta);
   else if (tipo === "Comando") prod.qtaComando = Math.max(0, (prod.qtaComando || 0) + delta);
+  const dopoTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
+  const deltaEffettivo = dopoTot - primaTot;
 
-  if (delta > 0) {
-    cronologiaBattute.push({ idProd, tipo, delta });
+  if (deltaEffettivo !== 0) {
+    aggiornaContaRealeDaVendita(idProd, deltaEffettivo);
+  }
+
+  if (delta > 0 && deltaEffettivo > 0) {
+    cronologiaBattute.push({ idProd, tipo, delta: deltaEffettivo });
     if (cronologiaBattute.length > 50) cronologiaBattute.shift();
   }
   vibraFeedback();
@@ -2403,10 +2461,17 @@ function annullaUltimaBattuta() {
   if (!ultima) { mostraAvviso("Nessuna battuta recente da annullare."); return; }
   const prod = prodotti.find(p => p.id === ultima.idProd);
   if (!prod) return;
+  const primaTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
   if (ultima.tipo === "Pass") prod.qtaPass = Math.max(0, (prod.qtaPass || 0) - ultima.delta);
   else if (ultima.tipo === "Pen") prod.qtaPen = Math.max(0, (prod.qtaPen || 0) - ultima.delta);
   else if (ultima.tipo === "Buo") prod.qtaBuo = Math.max(0, (prod.qtaBuo || 0) - ultima.delta);
   else if (ultima.tipo === "Comando") prod.qtaComando = Math.max(0, (prod.qtaComando || 0) - ultima.delta);
+  const dopoTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
+  const deltaEffettivo = dopoTot - primaTot;
+
+  if (deltaEffettivo !== 0) {
+    aggiornaContaRealeDaVendita(ultima.idProd, deltaEffettivo);
+  }
 
   vibraFeedback();
   generaListaProdottiCassa();
@@ -2461,7 +2526,13 @@ function calcolaTotaleCassa() {
 }
 
 function azzeraQuantitaCassa() {
-  prodotti.forEach(p => { p.qtaPass = 0; p.qtaPen = 0; p.qtaBuo = 0; p.qtaComando = 0; });
+  prodotti.forEach(p => {
+    const totVendutoPrima = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
+    if (totVendutoPrima > 0) {
+      aggiornaContaRealeDaVendita(p.id, -totVendutoPrima);
+    }
+    p.qtaPass = 0; p.qtaPen = 0; p.qtaBuo = 0; p.qtaComando = 0;
+  });
   cronologiaBattute = [];
   generaListaProdottiCassa();
   filtraProdottiCassa();
@@ -2625,45 +2696,45 @@ function apriModalCaricoMerce(tipoIniziale = "BOLLA") {
   const selProd = document.getElementById("selectProdottoCarico");
 
   selBarca.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-  selOrig.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-  selDest.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
+  // Compensazione inventariale economica netta tra tutti i prodotti + scarto cassa live
+  const barcaAttiva = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
+  let scartoCassaLive = 0;
+  if (String(dati.barca || "").trim().toUpperCase() === barcaAttiva) {
+    let vendutoLive = 0;
+    prodotti.forEach(p => {
+      vendutoLive += ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen) + ((p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0));
+    });
+    const incassoLive = (parseFloat(document.getElementById("incassoCash")?.value) || 0) + (parseFloat(document.getElementById("incassoPos")?.value) || 0);
+    scartoCassaLive = Number((incassoLive - vendutoLive).toFixed(2));
+  }
+  const compensazioneMerceEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
+  const compensazioneEur = Number((compensazioneMerceEur + scartoCassaLive).toFixed(2));
+  const badgeSoldi = document.getElementById("badgeEsitoSoldiPeriodo");
+  const detSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo");
+  const detQuad = document.getElementById("dettaglioQuadraturaDoppio");
 
-  const barcaRif = document.getElementById("filtroBarcaMovimenti")?.value;
-  const barcaBase = (barcaRif && barcaRif !== "TUTTE") ? barcaRif : (document.getElementById("selectBarca").value || getBarcaSalvata());
-  selBarca.value = barcaBase;
-  selOrig.value = barcaBase;
-  selDest.value = barcaBase === "NAPOLI JET" ? "SALERNO JET" : "NAPOLI JET";
+  if (badgeSoldi) {
+    if (Math.abs(compensazioneEur) < 0.01) {
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-ok">PAREGGIO €0.00</span>`;
+    } else if (compensazioneEur > 0) {
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-plus">PLUS ECONOMICO: +€${compensazioneEur.toFixed(2)}</span>`;
+    } else {
+      badgeSoldi.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO ECONOMICO: -€${Math.abs(compensazioneEur).toFixed(2)}</span>`;
+    }
+  }
 
-  selProd.innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
-  document.getElementById("txtNumBolla").value = "";
-  document.getElementById("txtQtaCarico").value = "";
-  aggiornaAnteprimaCalcoloCarico();
-  document.getElementById("statoLetturaBolla").textContent = "";
-  mostraVociAmbigueInterattive([]);
-  aggiornaTabellaCaricoItems();
+  if (detSoldi) {
+    if (Math.abs(compensazioneEur) < 0.01) {
+      detSoldi.innerHTML = `<span style="color:#e2e8f0;">Compensazione Inventariale: €0.00 (Plus e Ammanchi si compensano)</span>`;
+    } else if (compensazioneEur > 0) {
+      detSoldi.innerHTML = `<span style="color:#34d399;">Plus Economico Netto: +€${compensazioneEur.toFixed(2)}</span>`;
+    } else {
+      detSoldi.innerHTML = `<span style="color:#f87171;">Ammanco Economico Netto: -€${Math.abs(compensazioneEur).toFixed(2)}</span>`;
+    }
+  }
 
-  if (selTipo) selTipo.value = tipoIniziale === "SPOSTAMENTO" ? "SPOSTAMENTO" : "BOLLA";
-  cambiaTipoMovimentoModal();
-  document.getElementById("modalCaricoMerce").classList.add("open");
-}
-
-function cambiaTipoMovimentoModal() {
-  const tipo = document.getElementById("selectTipoMovimentoModal")?.value || "BOLLA";
-  const isSpost = tipo === "SPOSTAMENTO";
-  document.getElementById("titoloModalMovimentoUnico").textContent = isSpost ? "🔄 Sposta Merce Tra Barche" : "📦 Carico Bolla Intelligente";
-  document.getElementById("sezioneOcrBolla").style.display = isSpost ? "none" : "block";
-  document.getElementById("campiModalBolla").style.display = isSpost ? "none" : "grid";
-  document.getElementById("campiModalSpostamento").style.display = isSpost ? "grid" : "none";
-  const btnConf = document.getElementById("btnConfermaMovimentoUnico");
-  if (btnConf) btnConf.textContent = isSpost ? "🔄 Conferma Spostamento Tra Barche" : "📦 Conferma Carico a Bordo";
-}
-
-function confermaMovimentoUnico() {
-  const tipo = document.getElementById("selectTipoMovimentoModal")?.value || "BOLLA";
-  if (tipo === "SPOSTAMENTO") {
-    confermaSpostamentoDaFinestraUnica();
-  } else {
-    confermaCaricoBolla();
+  if (detQuad) {
+    detQuad.textContent = `Merce: ${compensazioneMerceEur >= 0 ? "+" : ""}€${compensazioneMerceEur.toFixed(2)} • Cassa Live: ${scartoCassaLive >= 0 ? "+" : ""}€${scartoCassaLive.toFixed(2)} • Base: ${ancora.etichettaBase}`;
   }
 }
 
@@ -3231,8 +3302,22 @@ function aggiornaRiepilogoBoxInventario(dati, ancora) {
   else if (dati.diffQuadraturaEur > 0) statoEl.innerHTML = `<span class="badge-diff badge-plus">PLUS +€${dati.diffQuadraturaEur.toFixed(2)}</span>`;
   else statoEl.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO -€${Math.abs(dati.diffQuadraturaEur).toFixed(2)}</span>`;
 
-  // Compensazione inventariale economica netta tra tutti i prodotti (Valore Conta Reale - Valore Rimanenza Presunta)
-  const compensazioneEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
+  // Compensazione inventariale economica netta: somma dello scarto fisico merce + scarto cassa in tempo reale
+  const barcaAttiva = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
+  const barcaReport = String(dati.barca || "").trim().toUpperCase();
+  let scartoCassaLive = 0;
+  let vendutoLive = 0;
+
+  if (barcaReport === barcaAttiva) {
+    prodotti.forEach(p => {
+      vendutoLive += ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen) + ((p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0));
+    });
+    const incassoLive = (parseFloat(document.getElementById("incassoCash")?.value) || 0) + (parseFloat(document.getElementById("incassoPos")?.value) || 0);
+    scartoCassaLive = Number((incassoLive - vendutoLive).toFixed(2));
+  }
+
+  const compensazioneMerceEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
+  const compensazioneEur = Number((compensazioneMerceEur + scartoCassaLive).toFixed(2));
   const badgeSoldi = document.getElementById("badgeEsitoSoldiPeriodo");
   const detSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo");
   const detQuad = document.getElementById("dettaglioQuadraturaDoppio");
@@ -3249,7 +3334,7 @@ function aggiornaRiepilogoBoxInventario(dati, ancora) {
 
   if (detSoldi) {
     if (Math.abs(compensazioneEur) < 0.01) {
-      detSoldi.innerHTML = `<span style="color:#e2e8f0;">Compensazione Inventariale: €0.00 (Plus e Ammanchi si compensano)</span>`;
+      detSoldi.innerHTML = `<span style="color:#e2e8f0;">Ammanco / Plus Economico Netto: €0.00</span>`;
     } else if (compensazioneEur > 0) {
       detSoldi.innerHTML = `<span style="color:#34d399;">Plus Economico Netto: +€${compensazioneEur.toFixed(2)}</span>`;
     } else {
@@ -3258,7 +3343,7 @@ function aggiornaRiepilogoBoxInventario(dati, ancora) {
   }
 
   if (detQuad) {
-    detQuad.textContent = `Valore Reale €${dati.valoreRealeTot.toFixed(2)} − Valore Presunto €${dati.valorePresuntoTot.toFixed(2)} • Base: ${ancora.etichettaBase}`;
+    detQuad.textContent = `Scarto Merce: ${compensazioneMerceEur >= 0 ? "+" : ""}€${compensazioneMerceEur.toFixed(2)} • Battuto Cassa: €${vendutoLive.toFixed(2)} • Cassa Live: ${scartoCassaLive >= 0 ? "+" : ""}€${scartoCassaLive.toFixed(2)}`;
   }
 }
 
