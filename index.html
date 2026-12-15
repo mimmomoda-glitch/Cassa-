@@ -2612,28 +2612,18 @@ function salvaGiornataInStorico() {
 }
 
 function costruisciTestoWhatsApp(barca, data, cash, pos) {
-  let vendutoClienti = 0, buoniEquip = 0, pezziComando = 0;
-  const righe = [];
-  prodotti.forEach(p => {
-    const qp = p.qtaPass || 0, qpe = p.qtaPen || 0, qb = p.qtaBuo || 0, qc = p.qtaComando || 0;
-    if (qp || qpe || qb || qc) {
-      vendutoClienti += (qp * p.p) + (qpe * p.pen);
-      buoniEquip += qb * (parseFloat(p.prezzoBuo) || 0);
-      pezziComando += qc;
-      righe.push(`- ${p.n}: Pass ${qp}, Pen ${qpe}, Equip ${qb}, Cmd ${qc}`);
-    }
-  });
-  const totTeorico = vendutoClienti + buoniEquip;
-  const totReale = (parseFloat(cash) || 0) + (parseFloat(pos) || 0);
-  const diff = totReale - totTeorico;
+  const cashVal = parseFloat(cash) || 0;
+  const posVal = parseFloat(pos) || 0;
+  const totReale = cashVal + posVal;
+  const dataPulita = String(data || "").replace(/\s+/g, " ").trim();
 
   return [
-    `⚓ *CHIUSURA CASSA - ${barca}*`,
-    `📅 Data: ${data}`,
-    `💵 Cash: €${(parseFloat(cash) || 0).toFixed(2)} | 💳 POS: €${(parseFloat(pos) || 0).toFixed(2)} | *Tot Reale: €${totReale.toFixed(2)}*`,
-    `🧾 *Teorico: €${totTeorico.toFixed(2)}* | Diff: *${diff >= 0 ? "+" : ""}€${diff.toFixed(2)}*`,
-    righe.length ? `\n*Dettaglio:*\n${righe.join("\n")}` : ""
-  ].filter(Boolean).join("\n");
+    `Buonasera, incasso giornaliero ${barca}, ${dataPulita}`,
+    ``,
+    `Tot. Cash €${cashVal.toFixed(2)}`,
+    `Tot. Pos €${posVal.toFixed(2)}`,
+    `Totale €${totReale.toFixed(2)}`
+  ].join("\n");
 }
 
 function inviaWhatsApp() {
@@ -3500,7 +3490,6 @@ function applicaContaFisicaInventario() {
     }
   });
 
-  // Azzera bolle e spostamenti relativi alla barca chiusa così si riparte dal reale contato
   storicoCarichi = (storicoCarichi || []).filter(c => String(c.barca || "").trim().toUpperCase() !== bUpper);
   storicoTrasferimenti = (storicoTrasferimenti || []).filter(t => {
     const da = String(t.da || "").trim().toUpperCase();
@@ -3508,7 +3497,6 @@ function applicaContaFisicaInventario() {
     return da !== bUpper && a !== bUpper;
   });
 
-  // Azzera giornate e record incassi (plus/ammanco/differenze) della barca per iniziare un nuovo ciclo pulito
   const giornateEliminateIds = new Set(
     (storicoGiornate || [])
       .filter(g => String(g.barca || "").trim().toUpperCase() === bUpper)
