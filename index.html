@@ -3479,16 +3479,53 @@ function applicaContaFisicaInventario() {
   }
   bozzePerBarca[bUpper].contaRealeSalvata = {};
   bozzePerBarca[bUpper].contaReale = {};
-  bozzePerBarca[bUpper].stockIniziale = bozzePerBarca[bUpper].stockIniziale || {};
-  bozzePerBarca[bUpper].stock = bozzePerBarca[bUpper].stock || {};
+  bozzePerBarca[bUpper].stockIniziale = {};
+  bozzePerBarca[bUpper].stock = {};
+  bozzePerBarca[bUpper].vendite = {};
+  bozzePerBarca[bUpper].cash = "";
+  bozzePerBarca[bUpper].pos = "";
 
   dati.righe.forEach(r => {
     bozzePerBarca[bUpper].contaRealeSalvata[r.prod.id] = r.contaReale;
     bozzePerBarca[bUpper].contaReale[r.prod.id] = r.contaReale;
     bozzePerBarca[bUpper].stockIniziale[r.prod.id] = r.contaReale;
     bozzePerBarca[bUpper].stock[r.prod.id] = r.contaReale;
+    bozzePerBarca[bUpper].vendite[r.prod.id] = { qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0 };
     r.prod.stock = r.contaReale;
+    if (String(document.getElementById("selectBarca")?.value || "").trim().toUpperCase() === bUpper) {
+      r.prod.qtaPass = 0;
+      r.prod.qtaPen = 0;
+      r.prod.qtaBuo = 0;
+      r.prod.qtaComando = 0;
+    }
   });
+
+  // Azzera bolle e spostamenti relativi alla barca chiusa così si riparte dal reale contato
+  storicoCarichi = (storicoCarichi || []).filter(c => String(c.barca || "").trim().toUpperCase() !== bUpper);
+  storicoTrasferimenti = (storicoTrasferimenti || []).filter(t => {
+    const da = String(t.da || "").trim().toUpperCase();
+    const a = String(t.a || "").trim().toUpperCase();
+    return da !== bUpper && a !== bUpper;
+  });
+
+  // Azzera giornate e record incassi (plus/ammanco/differenze) della barca per iniziare un nuovo ciclo pulito
+  const giornateEliminateIds = new Set(
+    (storicoGiornate || [])
+      .filter(g => String(g.barca || "").trim().toUpperCase() === bUpper)
+      .map(g => g.id)
+  );
+  storicoGiornate = (storicoGiornate || []).filter(g => String(g.barca || "").trim().toUpperCase() !== bUpper);
+  datiIncassi = (datiIncassi || []).filter(d => {
+    const stessaBarca = String(d.postazione || "").trim().toUpperCase() === bUpper;
+    const collegataAGiornataEliminata = d.giornataId && giornateEliminateIds.has(d.giornataId);
+    return !stessaBarca && !collegataAGiornataEliminata;
+  });
+
+  if (String(document.getElementById("selectBarca")?.value || "").trim().toUpperCase() === bUpper) {
+    if (document.getElementById("incassoCash")) document.getElementById("incassoCash").value = "";
+    if (document.getElementById("incassoPos")) document.getElementById("incassoPos").value = "";
+    cronologiaBattute = [];
+  }
 
   storicoConteggi.unshift({
     id: Date.now(),
@@ -3504,9 +3541,14 @@ function applicaContaFisicaInventario() {
   aggiornaReportProdotti();
   renderizzaTabellaModificaStock();
   renderizzaStoricoConteggi();
+  renderizzaSezioneMovimenti();
+  aggiornaTabellaIncassi();
+  renderizzaGrafici();
   generaListaProdottiCassa();
   filtraProdottiCassa();
-  mostraAvviso(`💾 Conta reale applicata su ${bUpper} (${dati.contaRealeTot} pz).`);
+  calcolaTotaleCassa();
+  aggiornaRiepilogoPreChiusura();
+  mostraAvviso(`💾 Nuovo ciclo avviato su ${bUpper}: differenze, plus/ammanco, bolle e spostamenti azzerati dal reale (${dati.contaRealeTot} pz).`);
 }
 
 function svuotaStoricoConteggi() {
