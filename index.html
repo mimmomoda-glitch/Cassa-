@@ -1289,14 +1289,12 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
     <div id="sezioneOcrBolla">
       <div style="background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.45); border-radius:10px; padding:8px; margin-bottom:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-          <span style="font-size:0.78rem; font-weight:800; color:#f3e5ab;">📸 Fotografa o Carica Bolla</span>
+          <span style="font-size:0.78rem; font-weight:800; color:#f3e5ab;">🖼️ Carica Bolla da Galleria</span>
           <button type="button" class="btn btn-secondary" onclick="togglePannelloAccoppiamenti()" style="width:auto; font-size:0.68rem; padding:4px 8px; min-height:30px;">⚙️ Accoppiamenti</button>
         </div>
-        <input type="file" id="inputScattaFotoBolla" accept="image/*" capture="environment" style="display:none;" onchange="gestisciFotoBolla(event)">
-        <input type="file" id="inputGalleriaFotoBolla" accept="image/*,application/pdf" style="display:none;" onchange="gestisciFotoBolla(event)">
-        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
-          <button type="button" class="btn btn-primary" onclick="document.getElementById('inputScattaFotoBolla').click()">📷 Scatta Foto</button>
-          <button type="button" class="btn btn-secondary" onclick="document.getElementById('inputGalleriaFotoBolla').click()">🖼️ Galleria / File</button>
+        <input type="file" id="inputGalleriaFotoBolla" accept="image/*,application/pdf" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; z-index:-1;" onchange="gestisciFotoBolla(event)">
+        <div style="display:flex; gap:6px;">
+          <label for="inputGalleriaFotoBolla" class="btn btn-primary" style="flex:1; margin:0; cursor:pointer; text-align:center;">🖼️ Scegli da Galleria</label>
         </div>
         <div id="statoLetturaBolla" style="font-size:0.72rem; color:#e6c86e; margin-top:6px;"></div>
         <img id="anteprimaFotoBolla" alt="Anteprima bolla" style="display:none; width:100%; max-height:170px; object-fit:contain; border-radius:8px; margin-top:6px; border:1px solid var(--border); background:#09090c;">
@@ -1761,15 +1759,16 @@ function getAncoraContaReale(barca) {
   const contaMap = (bozza.contaRealeSalvata && typeof bozza.contaRealeSalvata === "object") ? bozza.contaRealeSalvata : {};
   const haContaReale = Object.keys(contaMap).length > 0;
   const ultimaContaStorico = (storicoConteggi || []).find(c => String(c.barca || "").trim().toUpperCase() === bUpper);
-  const tsConta = ultimaContaStorico
-    ? Math.max(parseDataTimestamp(ultimaContaStorico.data), Number(ultimaContaStorico.id) || 0)
-    : 0;
+  const tsConta = Math.max(
+    Number(bozza.ultimaContaTs) || 0,
+    ultimaContaStorico ? (Number(ultimaContaStorico.id) || 0) : 0
+  );
   return {
     haContaReale,
     contaMap,
     tsConta,
-    dataConta: ultimaContaStorico?.data || "",
-    etichettaBase: haContaReale ? `Conta Reale (${ultimaContaStorico?.data || "salvata"})` : "Stock Iniziale"
+    dataConta: bozza.ultimaContaData || ultimaContaStorico?.data || "",
+    etichettaBase: haContaReale ? `Conta Reale (${bozza.ultimaContaData || ultimaContaStorico?.data || "salvata"})` : "Stock Iniziale"
   };
 }
 
@@ -1778,26 +1777,14 @@ function movimentoSuccessivoAConta(itemData, itemId, ancora) {
   const tsConta = Number(ancora.tsConta) || 0;
   if (!tsConta) return true;
   const numId = Number(itemId) || 0;
-  if (numId > 1e11) {
-    if (numId >= tsConta) return true;
+  if (numId > 0) {
+    return numId > tsConta;
   }
   const tsItem = parseDataTimestamp(itemData);
-  if (tsItem > 0) {
-    const giornoConta = new Date(tsConta);
-    giornoConta.setHours(0, 0, 0, 0);
-    const giornoItem = new Date(tsItem);
-    giornoItem.setHours(0, 0, 0, 0);
-    return giornoItem.getTime() >= giornoConta.getTime();
-  }
-  return true;
+  return tsItem > tsConta;
 }
-
 function getStockInizialeBarcaProdotto(barca, prodObj) {
   const bUpper = String(barca || "").trim().toUpperCase();
-  const ancora = getAncoraContaReale(bUpper);
-  if (ancora.haContaReale && ancora.contaMap[prodObj.id] !== undefined) {
-    return Math.max(0, parseInt(ancora.contaMap[prodObj.id], 10) || 0);
-  }
   const bozza = bozzePerBarca[bUpper] || bozzePerBarca[barca];
   if (bozza && bozza.stockIniziale && bozza.stockIniziale[prodObj.id] !== undefined) {
     return Math.max(0, parseInt(bozza.stockIniziale[prodObj.id], 10) || 0);
@@ -1819,10 +1806,15 @@ function calcolaMovimentiBarcaProdotto(barca, prodObj) {
 
   let bolle = 0;
   (storicoCarichi || []).forEach(c => {
-    if (String(c.barca || "").trim().toUpperCase() !== bUpper) return;
+    const barcaCarico = String(c.barca || "").trim().toUpperCase();
+    if (barcaCarico !== bUpper) return;
     if (!movimentoSuccessivoAConta(c.data, c.id, ancora)) return;
     estraiVociDaCarico(c).forEach(v => {
-      if (voceCorrispondeAProdotto(v.id, v.nome, prodObj)) {
+      const matchDiretto = voceCorrispondeAProdotto(v.id, v.nome, prodObj);
+      const vNorm = normalizzaTestoMatch(v.nome || "");
+      const matchAbbinato = !matchDiretto && vNorm && abbinaVoceBollaAProdotto(v.nome, v.id)?.id === prodObj.id;
+      const matchParziale = !matchDiretto && !matchAbbinato && nomeProdNorm && vNorm && (vNorm.includes(nomeProdNorm) || nomeProdNorm.includes(vNorm));
+      if (matchDiretto || matchAbbinato || matchParziale) {
         bolle += (parseInt(v.qta, 10) || 0);
       }
     });
@@ -1832,6 +1824,7 @@ function calcolaMovimentiBarcaProdotto(barca, prodObj) {
   let spostUscita = 0;
   (storicoTrasferimenti || []).forEach(t => {
     if (!t) return;
+    if (!movimentoSuccessivoAConta(t.data, t.id, ancora)) return;
     const tIdNorm = String(t.prodottoId || t.idProdotto || t.prodId || "").trim().toLowerCase();
     const tNomeRaw = String(t.prodotto || t.nomeProdotto || t.nome || "").trim().toLowerCase();
     const tNomeNorm = normalizzaTestoMatch(t.prodotto || t.nomeProdotto || t.nome || "");
@@ -1979,7 +1972,9 @@ function normalizzaBozzeImportate(rawBozze) {
       vendite: src.vendite && typeof src.vendite === "object" ? { ...src.vendite } : {},
       prezziBuo: src.prezziBuo || src.prezzoBuo || {},
       contaReale: src.contaReale && typeof src.contaReale === "object" ? { ...src.contaReale } : {},
-      contaRealeSalvata: src.contaRealeSalvata && typeof src.contaRealeSalvata === "object" ? { ...src.contaRealeSalvata } : {}
+      contaRealeSalvata: src.contaRealeSalvata && typeof src.contaRealeSalvata === "object" ? { ...src.contaRealeSalvata } : {},
+      ultimaContaTs: Number(src.ultimaContaTs) || 0,
+      ultimaContaData: src.ultimaContaData || ""
     };
   });
   return out;
@@ -3710,40 +3705,31 @@ async function gestisciFotoBolla(event) {
   const boxOcr = document.getElementById("boxTestoOcrBolla");
   const txtOcr = document.getElementById("txtTestoOcrBolla");
 
-  if (anteprima) {
-    if (String(file.type || "").startsWith("image/")) {
-      anteprima.src = URL.createObjectURL(file);
-      anteprima.style.display = "block";
-    } else {
-      anteprima.style.display = "none";
-      anteprima.src = "";
-    }
+  if (anteprima && String(file.type || "").startsWith("image/")) {
+    anteprima.src = URL.createObjectURL(file);
+    anteprima.style.display = "block";
   }
 
   if (stato) stato.textContent = "⏳ Lettura bolla in corso...";
-  vociAmbigueBolla = [];
-  renderizzaVociAmbigueBolla();
 
   try {
     let numeroBolla = "";
     const abbinateMap = new Map();
     const ambigueList = [];
-    let letturaRiuscita = false;
 
     const compresso = await comprimeImmaginePerVision(file);
     const b64Payload = compresso ? compresso.base64 : await fileToBase64Data(file);
     const mimePayload = compresso ? compresso.mimeType : (file.type || "image/jpeg");
 
     try {
-      const visionRes = await chiamaGeminiVisionBolla(b64Payload, mimePayload);
-      if (visionRes.numeroBolla) numeroBolla = visionRes.numeroBolla;
-      (visionRes.voci || []).forEach(v => {
+      const resVision = await chiamaGeminiVisionBolla(b64Payload, mimePayload);
+      if (resVision && resVision.numeroBolla) numeroBolla = resVision.numeroBolla;
+      (resVision?.voci || []).forEach(v => {
         const q = Math.max(0, parseInt(v.quantita, 10) || 0);
         if (q <= 0) return;
         const prod = abbinaVoceBollaAProdotto(v.voceOriginale || "", v.id || "");
         if (prod) {
           abbinateMap.set(prod.id, (abbinateMap.get(prod.id) || 0) + q);
-          letturaRiuscita = true;
         } else {
           ambigueList.push({
             voceOriginale: String(v.voceOriginale || "Voce bolla").trim(),
@@ -3752,11 +3738,11 @@ async function gestisciFotoBolla(event) {
           });
         }
       });
-    } catch (visionErr) {
-      // Fallback automatico su OCR locale Tesseract se disponibile
+    } catch (errVision) {
+      // Fallback locale con OCR se la chiamata visione non è disponibile
     }
 
-    if (!letturaRiuscita && ambigueList.length === 0 && typeof Tesseract !== "undefined" && String(file.type || "").startsWith("image/")) {
+    if (abbinateMap.size === 0 && typeof Tesseract !== "undefined" && String(file.type || "").startsWith("image/")) {
       const imgPrep = await preelaboraImmaginePerOcr(file);
       const ocrRes = await Tesseract.recognize(imgPrep, "ita+eng");
       const testoLetto = ocrRes?.data?.text || "";
@@ -3768,7 +3754,6 @@ async function gestisciFotoBolla(event) {
       if (!numeroBolla && estrLocale.numeroBolla) numeroBolla = estrLocale.numeroBolla;
       estrLocale.abbinate.forEach(item => {
         abbinateMap.set(item.id, (abbinateMap.get(item.id) || 0) + item.qta);
-        letturaRiuscita = true;
       });
       estrLocale.ambigue.forEach(a => ambigueList.push(a));
     }
@@ -3792,6 +3777,10 @@ async function gestisciFotoBolla(event) {
   } finally {
     event.target.value = "";
   }
+}
+
+function chiudiModalCaricoMerce() {
+  document.getElementById("modalCaricoMerce").classList.remove("open");
 }
 
 function togglePannelloAccoppiamenti() {
@@ -4098,8 +4087,6 @@ function confermaSpostamentoDaFinestraUnica() {
   mostraAvviso(`🔄 Spostamento completato da ${da} a ${a}.`);
 }
 
-function chiudiModalCaricoMerce() { document.getElementById("modalCaricoMerce").classList.remove("open"); }
-
 function calcolaQuantitaDaTestoBolla(qtaStr) {
   const c = valutaEspressioneMatematica(qtaStr, 0);
   return c === null ? 0 : c;
@@ -4191,13 +4178,22 @@ function confermaCaricoBolla() {
     impostaStockBarcaProdotto(barcaDest, item.id, residuo, false);
   });
 
+  const selReport = document.getElementById("filtroBarcaProdotti");
+  if (selReport && selReport.value !== barcaDest) {
+    selReport.value = barcaDest;
+  }
+  const selStock = document.getElementById("filtroBarcaStockEdit");
+  if (selStock && selStock.value !== barcaDest) {
+    selStock.value = barcaDest;
+  }
+
   salvaDatiLocali();
   renderizzaSezioneMovimenti();
   renderizzaTabellaModificaStock();
   aggiornaReportProdotti();
   aggiornaCardScorteLampeggiante();
   chiudiModalCaricoMerce();
-  mostraAvviso(`📦 Carico ${numBolla} registrato su ${barcaDest} (Presunto e Reale aggiornati).`);
+  mostraAvviso(`📦 Carico ${numBolla} registrato su ${barcaDest} (visibile in Report -> Bolle).`);
 }
 
 function eliminaCaricoBolla(caricoId) {
@@ -4694,6 +4690,14 @@ function applicaContaFisicaInventario() {
   bozzePerBarca[bUpper].contaReale = bozzePerBarca[bUpper].contaReale || {};
   bozzePerBarca[bUpper].contaRealeSalvata = bozzePerBarca[bUpper].contaRealeSalvata || {};
   bozzePerBarca[bUpper].stockIniziale = bozzePerBarca[bUpper].stockIniziale || {};
+  bozzePerBarca[bUpper].vendite = {};
+
+  const tsConta = Math.max(
+    Date.now(),
+    ...(storicoCarichi || []).map(c => Number(c.id) || 0),
+    ...(storicoTrasferimenti || []).map(t => Number(t.id) || 0),
+    ...(storicoGiornate || []).map(g => Number(g.id) || 0)
+  ) + 1;
 
   let totRealePz = 0, totPresuntoPz = 0, valReale = 0, valDiff = 0;
   const righeSalv = [];
@@ -4712,14 +4716,25 @@ function applicaContaFisicaInventario() {
     bozzePerBarca[bUpper].stockIniziale[p.id] = reale;
     bozzePerBarca[bUpper].stock[p.id] = reale;
 
+    if (bUpper === String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase()) {
+      p.qtaPass = 0;
+      p.qtaPen = 0;
+      p.qtaBuo = 0;
+      p.qtaComando = 0;
+    }
+
     totRealePz += reale; totPresuntoPz += presunto;
     valReale += reale * prezzoRif; valDiff += diffPz * prezzoRif;
     if (diffPz !== 0) righeSalv.push(`${p.n}: ${reale} pz (${diffPz > 0 ? `+${diffPz}` : diffPz})`);
   });
 
   const dataConta = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
+  bozzePerBarca[bUpper].ultimaContaTs = tsConta;
+  bozzePerBarca[bUpper].ultimaContaData = dataConta;
+  cronologiaBattute = [];
+
   storicoConteggi.unshift({
-    id: Date.now(), data: dataConta, barca, totRealePz, totPresuntoPz,
+    id: tsConta, data: dataConta, barca, totRealePz, totPresuntoPz,
     diffPz: totRealePz - totPresuntoPz, valReale: Number(valReale.toFixed(2)),
     valDiff: Number(valDiff.toFixed(2)), dettaglio: righeSalv.join(" • ") || "Nessuno scarto"
   });
@@ -4730,7 +4745,7 @@ function applicaContaFisicaInventario() {
   renderizzaTabellaModificaStock();
   renderizzaStoricoConteggi();
   aggiornaCardScorteLampeggiante();
-  mostraAvviso(`💾 Conta reale applicata su ${barca} (${totRealePz} pz).`);
+  mostraAvviso(`💾 Conta reale applicata su ${barca}: nuove basi iniziali impostate a ${totRealePz} pz.`);
 }
 
 function renderizzaStoricoConteggi() {
@@ -5000,36 +5015,44 @@ function renderizzaGrafici() {
 }
 
 document.addEventListener("click", (e) => {
-  const target = e.target.closest("[data-action]");
-  if (!target) return;
-  const action = target.dataset.action;
+  try {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.dataset.action;
 
-  if (action === "nav") { cambiaTab(target.dataset.tab); return; }
-  if (action === "tariffa") { selezionaTariffaTouch(target.dataset.tariffa); return; }
-  if (action === "toggleVista") { toggleVistaCassa(); return; }
-  if (action === "openScorte") { apriOrdineScorteDaCard(); return; }
-  if (action === "qta") {
-    e.stopPropagation();
-    const id = target.dataset.id;
-    const tariffa = target.dataset.tariffa || tariffaAttivaTouch;
-    const delta = parseInt(target.dataset.delta || "1", 10);
-    modificaQta(id, tariffa, delta);
+    if (action === "nav") { cambiaTab(target.dataset.tab); return; }
+    if (action === "tariffa") { selezionaTariffaTouch(target.dataset.tariffa); return; }
+    if (action === "toggleVista") { toggleVistaCassa(); return; }
+    if (action === "openScorte") { apriOrdineScorteDaCard(); return; }
+    if (action === "qta") {
+      e.stopPropagation();
+      const id = target.dataset.id;
+      const tariffa = target.dataset.tariffa || tariffaAttivaTouch;
+      const delta = parseInt(target.dataset.delta || "1", 10);
+      modificaQta(id, tariffa, delta);
+    }
+  } catch (err) {
+    mostraAvviso("⚠️ Errore durante il tocco, riprova.");
   }
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  caricaDatiLocali();
-  popolaSelectBarche();
-  popolaSelectCategorie();
-  sincronizzaMesiDisponibili();
-  caricaBozzaBarcaCorrente();
-  aggiornaTabellaIncassi();
-  aggiornaReportProdotti();
-  renderizzaTabellaModificaStock();
-  renderizzaSchedaProdotti();
-  renderizzaStoricoConteggi();
-  renderizzaSezioneMovimenti();
-  aggiornaCardScorteLampeggiante();
+  try {
+    caricaDatiLocali();
+    popolaSelectBarche();
+    popolaSelectCategorie();
+    sincronizzaMesiDisponibili();
+    caricaBozzaBarcaCorrente();
+    aggiornaTabellaIncassi();
+    aggiornaReportProdotti();
+    renderizzaTabellaModificaStock();
+    renderizzaSchedaProdotti();
+    renderizzaStoricoConteggi();
+    renderizzaSezioneMovimenti();
+    aggiornaCardScorteLampeggiante();
+  } catch (err) {
+    mostraAvviso("⚠️ Avvio completato con avviso.");
+  }
 });
 </script>
 </body>
