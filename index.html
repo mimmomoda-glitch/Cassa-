@@ -53,7 +53,7 @@ body {
   touch-action: manipulation;
 }
 
-button, input, select {
+button, input, select, textarea {
   touch-action: manipulation;
 }
 
@@ -122,7 +122,7 @@ label {
   font-weight: 700;
 }
 
-input, select {
+input, select, textarea {
   background: var(--input-bg);
   color: var(--text);
   border: 1px solid #3a3220;
@@ -134,7 +134,7 @@ input, select {
   min-width: 0;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
 }
@@ -1299,6 +1299,12 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
           <button type="button" class="btn btn-secondary" onclick="document.getElementById('inputGalleriaFotoBolla').click()">🖼️ Galleria / File</button>
         </div>
         <div id="statoLetturaBolla" style="font-size:0.72rem; color:#e6c86e; margin-top:6px;"></div>
+        <img id="anteprimaFotoBolla" alt="Anteprima bolla" style="display:none; width:100%; max-height:170px; object-fit:contain; border-radius:8px; margin-top:6px; border:1px solid var(--border); background:#09090c;">
+        <details id="boxTestoOcrBolla" style="display:none; margin-top:6px;">
+          <summary style="font-size:0.7rem; color:#a39b86; cursor:pointer;">🔍 Testo letto dalla bolla (tocca per vedere/ricalcolare)</summary>
+          <textarea id="txtTestoOcrBolla" rows="4" style="width:100%; margin-top:5px; background:#0d0d12; color:#faf8f2; border:1px solid var(--border); border-radius:8px; padding:6px; font-size:0.74rem;"></textarea>
+          <button type="button" class="btn btn-primary" style="margin-top:5px; min-height:34px; font-size:0.72rem;" onclick="ricalcolaBollaDaTestoManuale()">🔄 Ricalcola Voci Bolla dal Testo</button>
+        </details>
         <div id="pannelloAccoppiamentiCustom" style="display:none; margin-top:8px; border-top:1px dashed rgba(243,229,171,0.25); padding-top:8px;">
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
             <input type="text" id="nuovaVoceBollaAcc" placeholder="es. snickers" style="flex:1; min-width:120px; font-size:0.8rem;">
@@ -1553,6 +1559,7 @@ let storicoConteggi = [];
 let datiIncassi = [];
 let mesiArchivati = [];
 let carichiTemporanei = [];
+let vociAmbigueBolla = [];
 let cronologiaBattute = [];
 let ultimoBackupTimestamp = "";
 let chartAndamentoInstance = null;
@@ -2749,14 +2756,32 @@ function aggiornaContaRealeDaVendita(idProd, deltaVenduto) {
   }
 }
 
+function aggiornaContaRealeDaMovimento(barca, idProd, deltaPezzi, residuoPrima) {
+  const bUpper = String(barca || "").trim().toUpperCase();
+  const prod = prodotti.find(p => p.id === idProd);
+  if (!prod) return;
+  if (!bozzePerBarca[bUpper]) {
+    bozzePerBarca[bUpper] = { operatore: "", data: dataGlobaleCassa, meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false, stock: {}, stockIniziale: {}, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {} };
+  }
+  bozzePerBarca[bUpper].contaReale = bozzePerBarca[bUpper].contaReale || {};
+  const delta = parseInt(deltaPezzi, 10) || 0;
+  const baseReale = bozzePerBarca[bUpper].contaReale[idProd] !== undefined
+    ? (parseInt(bozzePerBarca[bUpper].contaReale[idProd], 10) || 0)
+    : (parseInt(residuoPrima, 10) || 0);
+  bozzePerBarca[bUpper].contaReale[idProd] = Math.max(0, baseReale + delta);
+}
+
 function modificaQta(idProd, tipo, delta) {
   const prod = prodotti.find(p => p.id === idProd);
   if (!prod) return;
+
   const primaTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
+
   if (tipo === "Pass") prod.qtaPass = Math.max(0, (prod.qtaPass || 0) + delta);
   else if (tipo === "Pen") prod.qtaPen = Math.max(0, (prod.qtaPen || 0) + delta);
   else if (tipo === "Buo") prod.qtaBuo = Math.max(0, (prod.qtaBuo || 0) + delta);
   else if (tipo === "Comando") prod.qtaComando = Math.max(0, (prod.qtaComando || 0) + delta);
+
   const dopoTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
   const deltaEffettivo = dopoTot - primaTot;
 
@@ -2807,7 +2832,6 @@ function annullaUltimaBattuta() {
 }
 
 function calcolaTotaleCassa() {
-  const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
   let vendutoClienti = 0, buoniEquip = 0, pezziComando = 0;
 
   prodotti.forEach(p => {
@@ -2952,8 +2976,9 @@ function modificaCampoPromemoria(idProd, campo, delta) {
     } else if (diffCampo < 0) {
       const restituitoAPass = Math.abs(diffCampo);
       r[campo] = nuovoVal;
-      r.pass = Math.max(0, (parseInt(r.pass, 10) || 0) + restituitoAPass);
-      r.totaleRilevato = Math.max(totVincolato, r.pass + r.pen + r.buo + r.comando);
+      const altriDopo = (r.pen || 0) + (r.buo || 0) + (r.comando || 0);
+      r.pass = Math.max(0, Math.min(totVincolato - altriDopo, (parseInt(r.pass, 10) || 0) + restituitoAPass));
+      r.totaleRilevato = Math.max(totVincolato, r.pass + altriDopo);
     }
   }
 
@@ -2961,78 +2986,58 @@ function modificaCampoPromemoria(idProd, campo, delta) {
   renderizzaPromemoriaSera();
 }
 
-function impostaCampoPromemoria(idProd, campo, valRaw) {
+function impostaCampoPromemoria(idProd, campo, valore) {
   const r = righePromemoriaSera.find(x => x.id === idProd);
   if (!r) return;
-  const nuovoVal = Math.max(0, parseInt(valRaw, 10) || 0);
-
-  if (campo === "pass") {
-    r.pass = nuovoVal;
-    ricalcolaTotaleRigaPromemoria(r);
-  } else {
-    const altriPrima = (r.pen || 0) + (r.buo || 0) + (r.comando || 0);
-    const totVincolato = Math.max(r.totaleRilevato || 0, (r.pass || 0) + altriPrima);
-    const valAttuale = Math.max(0, parseInt(r[campo], 10) || 0);
-    const diffCampo = nuovoVal - valAttuale;
-
-    if (diffCampo > 0) {
-      const passDisponibile = Math.max(0, parseInt(r.pass, 10) || 0);
-      const scalatoDaPass = Math.min(passDisponibile, diffCampo);
-      r.pass = passDisponibile - scalatoDaPass;
-      r[campo] = valAttuale + scalatoDaPass;
-      r.totaleRilevato = Math.max(totVincolato, r.pass + r.pen + r.buo + r.comando);
-    } else if (diffCampo < 0) {
-      const restituitoAPass = Math.abs(diffCampo);
-      r[campo] = nuovoVal;
-      r.pass = Math.max(0, (parseInt(r.pass, 10) || 0) + restituitoAPass);
-      r.totaleRilevato = Math.max(totVincolato, r.pass + r.pen + r.buo + r.comando);
-    }
-  }
-
-  aggiornaRiepilogoLivePromemoria();
-  renderizzaPromemoriaSera();
+  const pulito = Math.max(0, parseInt(valore, 10) || 0);
+  const delta = pulito - (parseInt(r[campo], 10) || 0);
+  modificaCampoPromemoria(idProd, campo, delta);
 }
 
 function aggiornaRiepilogoLivePromemoria() {
   const el = document.getElementById("riepilogoLivePromemoria");
   if (!el) return;
-  let tot = 0, p = 0, pe = 0, b = 0, c = 0;
+  let totPass = 0, totPen = 0, totBuo = 0, totCmd = 0, totAll = 0;
   righePromemoriaSera.forEach(r => {
-    p += r.pass || 0;
-    pe += r.pen || 0;
-    b += r.buo || 0;
-    c += r.comando || 0;
-    tot += (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0);
+    totPass += parseInt(r.pass, 10) || 0;
+    totPen += parseInt(r.pen, 10) || 0;
+    totBuo += parseInt(r.buo, 10) || 0;
+    totCmd += parseInt(r.comando, 10) || 0;
+    totAll += parseInt(r.totaleRilevato, 10) || 0;
   });
-  el.textContent = `Totale: ${tot} pz (Pass: ${p} | Pend: ${pe} | Equip: ${b} | Cmd: ${c})`;
+  el.textContent = `Totale: ${totAll} pz (Pass: ${totPass} | Pend: ${totPen} | Equip: ${totBuo} | Cmd: ${totCmd})`;
 }
 
 function renderizzaPromemoriaSera() {
   const cont = document.getElementById("listaRighePromemoriaSera");
   if (!cont) return;
 
-  const visibili = righePromemoriaSera.filter(r => {
-    const somma = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0);
-    return !filtroPromemoriaSoloAttivi || somma > 0 || (r.totaleRilevato || 0) > 0;
-  });
+  const righeVisibili = filtroPromemoriaSoloAttivi
+    ? righePromemoriaSera.filter(r => ((r.totaleRilevato || 0) + (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0)) > 0)
+    : righePromemoriaSera;
 
-  if (!visibili.length) {
-    cont.innerHTML = `<div class="storico-item" style="color:var(--text-muted);">Nessun prodotto con quantità &gt; 0. Premi "Mostra Tutti" o carica la foto del foglio.</div>`;
+  if (!righeVisibili.length) {
+    cont.innerHTML = `<div class="storico-item" style="color:var(--text-muted); text-align:center;">${filtroPromemoriaSoloAttivi ? "Nessuna riga con X o quantità > 0. Tocca 'Mostra Tutti' o carica una foto." : "Nessun prodotto disponibile."}</div>`;
     aggiornaRiepilogoLivePromemoria();
     return;
   }
 
-  cont.innerHTML = visibili.map(r => {
-    const somma = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0);
+  cont.innerHTML = righeVisibili.map(r => {
+    const attivo = ((r.totaleRilevato || 0) + (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0)) > 0;
     return `
-      <div class="promemoria-row-card ${somma > 0 ? "attivo" : ""}">
+      <div class="promemoria-row-card ${attivo ? "attivo" : ""}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <b>${r.icona} ${r.nome}</b>
-          <span class="pos-tile-price">Tot: ${somma} pz</span>
+          <div>
+            <b>${r.icona} ${r.nome}</b>
+            <span class="cat-badge">Rilevato/X: ${r.totaleRilevato || 0} pz</span>
+          </div>
+          <div style="font-size:0.72rem; font-weight:800; color:#f8e7a1;">
+            Tot: ${(r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0)} pz
+          </div>
         </div>
         <div class="promemoria-grid-4">
           <div class="promemoria-box-qta">
-            <span class="qta-col-label" style="color:#f8e7a1;">🟡 Pass</span>
+            <div class="qta-col-label" style="color:#f8e7a1;">🟡 Pass</div>
             <div class="promemoria-stepper">
               <button type="button" class="btn-qta" onclick="modificaCampoPromemoria('${r.id}', 'pass', -1)">-</button>
               <input type="number" min="0" value="${r.pass || 0}" onchange="impostaCampoPromemoria('${r.id}', 'pass', this.value)">
@@ -3040,7 +3045,7 @@ function renderizzaPromemoriaSera() {
             </div>
           </div>
           <div class="promemoria-box-qta">
-            <span class="qta-col-label" style="color:#fdba74;">🟠 Pend</span>
+            <div class="qta-col-label" style="color:#fdba74;">🟠 Pend</div>
             <div class="promemoria-stepper">
               <button type="button" class="btn-qta" onclick="modificaCampoPromemoria('${r.id}', 'pen', -1)">-</button>
               <input type="number" min="0" value="${r.pen || 0}" onchange="impostaCampoPromemoria('${r.id}', 'pen', this.value)">
@@ -3048,7 +3053,7 @@ function renderizzaPromemoriaSera() {
             </div>
           </div>
           <div class="promemoria-box-qta">
-            <span class="qta-col-label" style="color:#d8b4fe;">🟣 Equip</span>
+            <div class="qta-col-label" style="color:#d8b4fe;">🟣 Equip</div>
             <div class="promemoria-stepper">
               <button type="button" class="btn-qta" onclick="modificaCampoPromemoria('${r.id}', 'buo', -1)">-</button>
               <input type="number" min="0" value="${r.buo || 0}" onchange="impostaCampoPromemoria('${r.id}', 'buo', this.value)">
@@ -3056,7 +3061,7 @@ function renderizzaPromemoriaSera() {
             </div>
           </div>
           <div class="promemoria-box-qta">
-            <span class="qta-col-label" style="color:#fda4af;">🔴 Cmd</span>
+            <div class="qta-col-label" style="color:#fda4af;">🔴 Cmd</div>
             <div class="promemoria-stepper">
               <button type="button" class="btn-qta" onclick="modificaCampoPromemoria('${r.id}', 'comando', -1)">-</button>
               <input type="number" min="0" value="${r.comando || 0}" onchange="impostaCampoPromemoria('${r.id}', 'comando', this.value)">
@@ -3072,7 +3077,9 @@ function renderizzaPromemoriaSera() {
 }
 
 function applicaPromemoriaSuPass() {
-  let righeApplicate = 0;
+  let righeImportate = 0;
+  let pezziImportati = 0;
+
   righePromemoriaSera.forEach(r => {
     const qp = Math.max(0, parseInt(r.pass, 10) || 0);
     const qpe = Math.max(0, parseInt(r.pen, 10) || 0);
@@ -3084,17 +3091,24 @@ function applicaPromemoriaSuPass() {
     const prod = prodotti.find(p => p.id === r.id);
     if (!prod) return;
 
+    const primaTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
     prod.qtaPass = (prod.qtaPass || 0) + qp;
     prod.qtaPen = (prod.qtaPen || 0) + qpe;
     prod.qtaBuo = (prod.qtaBuo || 0) + qb;
     prod.qtaComando = (prod.qtaComando || 0) + qc;
+    const dopoTot = (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
+    const deltaEffettivo = dopoTot - primaTot;
 
-    aggiornaContaRealeDaVendita(prod.id, totRiga);
-    righeApplicate++;
+    if (deltaEffettivo !== 0) {
+      aggiornaContaRealeDaVendita(prod.id, deltaEffettivo);
+    }
+
+    righeImportate++;
+    pezziImportati += totRiga;
   });
 
-  if (righeApplicate === 0) {
-    mostraAvviso("Nessuna quantità da trasportare in Cassa.");
+  if (!righeImportate) {
+    mostraAvviso("Nessuna quantità o X da trasportare in Cassa.");
     return;
   }
 
@@ -3106,9 +3120,161 @@ function applicaPromemoriaSuPass() {
   aggiornaCardScorteLampeggiante();
   salvaBozzaCassaInTempoReale();
   chiudiModalPromemoriaSera();
-  mostraAvviso(`✅ Trasportati ${righeApplicate} prodotti in Cassa.`);
+  mostraAvviso(`✅ Importati ${pezziImportati} pz (${righeImportate} prodotti) in Cassa.`);
 }
 
+function ricalcolaPromemoriaDaTestoManuale() {
+  const testo = document.getElementById("txtTestoOcrPromemoria")?.value || "";
+  const stato = document.getElementById("statoFotoPromemoriaPass");
+  const estr = estraiQuantitaPromemoriaDaTestoOcr(testo);
+  const count = applicaQuantitaPromemoriaRilevate(estr);
+  if (stato) {
+    stato.textContent = `✅ Ricalcolati ${count} prodotti con quantità/X dal testo.`;
+  }
+}
+
+function contaSegniXEPalliniInRiga(riga) {
+  const s = String(riga || "");
+  let xCount = 0;
+
+  // Conta X o x isolate o in sequenze tipo "x x x" / "X/X" / "[x]" / "x|" / "|x"
+  const matchesX = s.match(/(?:^|[^a-zA-Zàèéìòù0-9])[xX×](?=$|[^a-zA-Zàèéìòù0-9])/g);
+  if (matchesX) xCount += matchesX.length;
+
+  // Conta pallini pieni / vuoti / spunte usati come segni sulla riga
+  const matchesPallini = s.match(/[●•◦○✓✔]/g);
+  if (matchesPallini) xCount += matchesPallini.length;
+
+  return xCount;
+}
+
+function estraiQuantitaPromemoriaDaTestoOcr(testoOcr) {
+  const righe = String(testoOcr || "").split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+  const mappaQta = new Map();
+
+  righe.forEach(riga => {
+    const prod = abbinaVoceBollaAProdotto(riga, "");
+    if (!prod) return;
+
+    const segniX = contaSegniXEPalliniInRiga(riga);
+
+    // Rimuove il nome prodotto ed eventuali prezzi decimali tipo "2,50" o "€ 1.50"
+    let senzaNome = riga.replace(new RegExp(prod.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+    senzaNome = senzaNome.replace(/€?\s*\d+[.,]\d{2}\b/g, " ");
+    // Rimuove numeri che fanno parte di una tariffa/prezzo tipo "pass 2" o "pend 1" se non sono quantità esplicite
+    senzaNome = senzaNome.replace(/\b(?:pass|pend|pen|equip|buo|cmd|comando)\s*[:=]?\s*\d+\b/gi, " ");
+
+    // Somma eventuali numeri interi scritti a mano nella riga (es. "21" o "24")
+    let sommaNumeri = 0;
+    const nums = senzaNome.match(/\b\d{1,3}\b/g);
+    if (nums) {
+      nums.forEach(nStr => {
+        const val = parseInt(nStr, 10);
+        if (!isNaN(val) && val > 0 && val <= 500) {
+          sommaNumeri += val;
+        }
+      });
+    }
+
+    const totaleRiga = sommaNumeri + segniX;
+    if (totaleRiga > 0) {
+      mappaQta.set(prod.id, (mappaQta.get(prod.id) || 0) + totaleRiga);
+    }
+  });
+
+  return [...mappaQta.entries()].map(([id, quantita]) => ({ id, quantita }));
+}
+
+function applicaQuantitaPromemoriaRilevate(listaRilevata) {
+  if (!Array.isArray(listaRilevata) || !listaRilevata.length) {
+    renderizzaPromemoriaSera();
+    return 0;
+  }
+
+  const perId = new Map();
+  listaRilevata.forEach(item => {
+    const q = Math.max(0, parseInt(item.quantita, 10) || 0);
+    if (!q) return;
+    const prod = abbinaVoceBollaAProdotto(item.nome || "", item.id || "");
+    if (!prod) return;
+    perId.set(prod.id, (perId.get(prod.id) || 0) + q);
+  });
+
+  if (!perId.size) {
+    renderizzaPromemoriaSera();
+    return 0;
+  }
+
+  righePromemoriaSera.forEach(r => {
+    if (perId.has(r.id)) {
+      const qtaTot = perId.get(r.id);
+      r.totaleRilevato = qtaTot;
+      r.pass = qtaTot;
+      r.pen = 0;
+      r.buo = 0;
+      r.comando = 0;
+    }
+  });
+
+  filtroPromemoriaSoloAttivi = true;
+  aggiornaBottoniFiltroPromemoria();
+  renderizzaPromemoriaSera();
+  return perId.size;
+}
+
+async function gestisciFotoPromemoriaPass(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const stato = document.getElementById("statoFotoPromemoriaPass");
+  const anteprima = document.getElementById("anteprimaFotoPromemoriaPass");
+  const boxOcr = document.getElementById("boxTestoOcrPromemoria");
+  const txtOcr = document.getElementById("txtTestoOcrPromemoria");
+
+  if (anteprima && String(file.type || "").startsWith("image/")) {
+    anteprima.src = URL.createObjectURL(file);
+    anteprima.style.display = "block";
+  }
+
+  if (stato) stato.textContent = "⏳ Lettura X e quantità dal foglio...";
+
+  try {
+    let rilevati = [];
+    const compresso = await comprimeImmaginePerVision(file);
+    const b64Payload = compresso ? compresso.base64 : await fileToBase64Data(file);
+    const mimePayload = compresso ? compresso.mimeType : (file.type || "image/jpeg");
+
+    try {
+      rilevati = await chiamaGeminiVisionPromemoria(b64Payload, mimePayload);
+    } catch (errVision) {
+      rilevati = [];
+    }
+
+    if ((!Array.isArray(rilevati) || rilevati.length === 0) && typeof Tesseract !== "undefined" && String(file.type || "").startsWith("image/")) {
+      const imgPrep = await preelaboraImmaginePerOcr(file);
+      const ocrRes = await Tesseract.recognize(imgPrep, "ita+eng");
+      const testoLetto = ocrRes?.data?.text || "";
+      if (boxOcr && txtOcr) {
+        txtOcr.value = testoLetto;
+        boxOcr.style.display = "block";
+      }
+      rilevati = estraiQuantitaPromemoriaDaTestoOcr(testoLetto);
+    }
+
+    const applicati = applicaQuantitaPromemoriaRilevate(rilevati);
+    if (stato) {
+      stato.textContent = applicati > 0
+        ? `✅ Rilevati ${applicati} prodotti dal foglio (assegnati a Pass: puoi spostarli su Pend / Equip / Cmd).`
+        : "⚠️ Nessuna X o quantità rilevata: puoi inserire i valori manualmente o ricalcolare dal testo.";
+    }
+  } catch (err) {
+    if (stato) stato.textContent = "⚠️ Errore durante la lettura del foglio: usa i pulsanti +/- o il ricalcolo testo.";
+  } finally {
+    event.target.value = "";
+  }
+}
+
+/* FUNZIONI VISIONE & OCR PER PROMEMORIA E BOLLE */
 function fileToBase64Data(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -3119,6 +3285,93 @@ function fileToBase64Data(file) {
     };
     reader.onerror = reject;
     reader.readAsDataURL(file);
+  });
+}
+
+function comprimeImmaginePerVision(file, maxSide = 1600, quality = 0.85) {
+  return new Promise((resolve) => {
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth || img.width || 1200;
+        let h = img.naturalHeight || img.height || 1600;
+        if (Math.max(w, h) > maxSide) {
+          const scale = maxSide / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        URL.revokeObjectURL(url);
+        const idx = dataUrl.indexOf(",");
+        resolve({ base64: idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl, mimeType: "image/jpeg" });
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
+function preelaboraImmaginePerOcr(file) {
+  return new Promise((resolve) => {
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      resolve(file);
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const maxSide = 1800;
+        let w = img.naturalWidth || img.width || 1200;
+        let h = img.naturalHeight || img.height || 1600;
+        if (Math.max(w, h) > maxSide) {
+          const scale = maxSide / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const contrast = gray < 145 ? Math.max(0, gray * 0.65) : Math.min(255, gray * 1.18 + 20);
+          d[i] = contrast;
+          d[i + 1] = contrast;
+          d[i + 2] = contrast;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/png"));
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
   });
 }
 
@@ -3190,208 +3443,392 @@ async function chiamaGeminiVisionPromemoria(base64Data, mimeType) {
   return [];
 }
 
-function preelaboraImmaginePerOcr(file) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      try {
-        const maxSide = 1800;
-        let w = img.naturalWidth || img.width || 1200;
-        let h = img.naturalHeight || img.height || 1600;
-        if (Math.max(w, h) > maxSide) {
-          const scale = maxSide / Math.max(w, h);
-          w = Math.round(w * scale);
-          h = Math.round(h * scale);
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const contrast = gray < 145 ? Math.max(0, gray * 0.65) : Math.min(255, gray * 1.18 + 20);
-          d[i] = contrast;
-          d[i + 1] = contrast;
-          d[i + 2] = contrast;
-        }
-        ctx.putImageData(imgData, 0, 0);
-        URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL("image/png"));
-      } catch (e) {
-        URL.revokeObjectURL(url);
-        resolve(file);
+async function chiamaGeminiVisionBolla(base64Data, mimeType) {
+  const apiKey = "";
+  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const elencoProdotti = prodotti.map(p => `${p.id}: ${p.n}`).join(", ");
+  const elencoSinonimi = accoppiamentiPersonalizzati.map(a => `"${a.voce}" -> ${a.targetId}`).join(", ");
+
+  const prompt = [
+    "Sei un lettore specializzato di DDT, bolle di carico e documenti di trasporto per barche/bar.",
+    "Estrai dal documento: 1) numero di bolla/DDT se presente, 2) tutte le righe merce con quantità in pezzi (pz).",
+    "Regole di calcolo quantità: se la bolla indica cartoni/casse/confezioni con moltiplicazione (es. '4 x 24' o '6 cartoni da 12' o '2 conf x 20'), calcola il totale dei pezzi (es. 96). Ignora codici articolo, prezzi unitari, totali euro, IVA, pesi e date.",
+    "Associa ogni riga al prodotto più idoneo tra questi ID: " + elencoProdotti + ".",
+    "Sinonimi noti: " + elencoSinonimi + ".",
+    "Se una voce non corrisponde con certezza a nessun prodotto del catalogo, imposta id su '' e indica il nome originale in voceOriginale."
+  ].join("\n");
+
+  const payload = {
+    contents: [{
+      role: "user",
+      parts: [
+        { text: prompt },
+        { inlineData: { mimeType: mimeType || "image/jpeg", data: base64Data } }
+      ]
+    }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          numeroBolla: { type: "STRING" },
+          voci: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                id: { type: "STRING" },
+                voceOriginale: { type: "STRING" },
+                quantita: { type: "INTEGER" }
+              },
+              required: ["voceOriginale", "quantita"],
+              propertyOrdering: ["id", "voceOriginale", "quantita"]
+            }
+          }
+        },
+        required: ["voci"],
+        propertyOrdering: ["numeroBolla", "voci"]
       }
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(file);
-    };
-    img.src = url;
-  });
+    }
+  };
+
+  let delay = 1000;
+  for (let tentativo = 0; tentativo < 3; tentativo++) {
+    try {
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        if (resp.status === 429 || resp.status >= 500) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        numeroBolla: String(parsed?.numeroBolla || "").trim(),
+        voci: Array.isArray(parsed?.voci) ? parsed.voci : []
+      };
+    } catch (e) {
+      if (tentativo === 2) throw e;
+      await new Promise(r => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+  return { numeroBolla: "", voci: [] };
 }
 
-function trovaProdottoDaRigaFoglio(rigaTesto) {
-  const norm = normalizzaTestoMatch(rigaTesto);
-  if (!norm || norm.length < 2) return null;
+function abbinaVoceBollaAProdotto(voceTesto, idSuggerito = "") {
+  if (idSuggerito) {
+    const diretto = prodotti.find(p => String(p.id).toLowerCase() === String(idSuggerito).trim().toLowerCase());
+    if (diretto) return diretto;
+  }
+  const norm = normalizzaTestoMatch(voceTesto);
+  if (!norm) return null;
 
-  // 1. Controlla prima la tabella degli accoppiamenti/sinonimi
-  for (const acc of accoppiamentiPersonalizzati) {
+  // Prima controlla gli accoppiamenti personalizzati ordinati per lunghezza decrescente
+  const accOrdinati = [...accoppiamentiPersonalizzati].sort((a, b) => (b.voce || "").length - (a.voce || "").length);
+  for (const acc of accOrdinati) {
     const vNorm = normalizzaTestoMatch(acc.voce);
-    if (vNorm && vNorm.length >= 3 && norm.includes(vNorm)) {
+    if (!vNorm) continue;
+    const regexParola = new RegExp(`(^|\\s)${vNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`);
+    if (regexParola.test(norm) || (vNorm.length >= 4 && norm.includes(vNorm))) {
       const p = prodotti.find(x => x.id === acc.targetId);
       if (p) return p;
     }
   }
 
-  // 2. Controlla nomi dei prodotti (dal più lungo al più corto per evitare collisioni es. Peroni vs Peroni Capri)
-  const ordinati = [...prodotti].sort((a, b) => (b.n || "").length - (a.n || "").length);
-  for (const p of ordinati) {
+  // Poi controlla il nome prodotto del catalogo
+  const prodOrdinati = [...prodotti].sort((a, b) => (b.n || "").length - (a.n || "").length);
+  for (const p of prodOrdinati) {
     const pNorm = normalizzaTestoMatch(p.n);
-    if (!pNorm) continue;
-    if (norm.includes(pNorm)) return p;
+    if (pNorm && norm.includes(pNorm)) return p;
     const parole = pNorm.split(/[\s/]+/).filter(w => w.length >= 4);
     if (parole.some(w => norm.includes(w))) return p;
   }
+
   return null;
 }
 
-function contaSegniXONumeriSuRiga(rigaTesto, prodObj) {
+function estraiQuantitaRigaBolla(rigaTesto, nomeProdotto = "") {
   let pulita = String(rigaTesto || "");
-  if (prodObj && prodObj.n) {
-    const esc = prodObj.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (nomeProdotto) {
+    const esc = nomeProdotto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     pulita = pulita.replace(new RegExp(esc, "gi"), " ");
-    normalizzaTestoMatch(prodObj.n).split(/[\s/]+/).filter(w => w.length >= 4).forEach(w => {
-      pulita = pulita.replace(new RegExp(w, "gi"), " ");
-    });
+  }
+  // Rimuove eventuali prezzi o importi decimali tipo "12,50" o "€ 4,50"
+  pulita = pulita.replace(/€?\s*\d+[.,]\d{2}\b/g, " ");
+
+  // Cerca moltiplicazioni del tipo "6x24", "4 * 12", "2 x 10 pz"
+  const mMult = pulita.match(/\b(\d{1,3})\s*[xX×*]\s*(\d{1,3})\b/);
+  if (mMult) {
+    const a = parseInt(mMult[1], 10) || 0;
+    const b = parseInt(mMult[2], 10) || 0;
+    if (a > 0 && b > 0) return a * b;
   }
 
-  // Rimuove eventuali prezzi decimali stampati tipo "1,00" o "2.50"
-  pulita = pulita.replace(/\b\d+[.,]\d{1,2}\b/g, " ");
+  // Cerca quantità seguita o preceduta da "pz", "ct", "crt", "conf", "x"
+  const mPz = pulita.match(/\b(\d{1,4})\s*(?:pz|pezzi|ct|crt|conf|colli|bott|lattine)?\b/i);
+  if (mPz) {
+    const q = parseInt(mPz[1], 10) || 0;
+    if (q > 0 && q <= 9999) return q;
+  }
 
-  const segniX = pulita.match(/(?:^|[\s:=\-|+])([xX×*•●○+✓✔])(?=$|[\s:=\-|+xX×*•●○+✓✔])/g) || [];
-  const gruppoXCompatto = pulita.match(/[xX×*•●○+✓✔]{2,}/g) || [];
-
-  let totaleSegniX = segniX.length;
-  gruppoXCompatto.forEach(gr => {
-    const soloX = gr.replace(/[^xX×*•●○✓✔]/g, "");
-    totaleSegniX += soloX.length;
-  });
-
-  // Somma eventuali numeri interi scritti a mano (es. "21" o "24" accanto a Cialde/Caffè)
-  const numeriScritti = pulita.match(/(?:^|[^\d.])(\d{1,3})(?=$|[^\d.])/g) || [];
-  let sommaNumeri = 0;
-  numeriScritti.forEach(m => {
-    const num = parseInt(m.replace(/\D/g, ""), 10);
-    if (!isNaN(num) && num > 0 && num <= 999) {
-      sommaNumeri += num;
-    }
-  });
-
-  return sommaNumeri + totaleSegniX;
+  return 0;
 }
 
-function estraiVociDaTestoFoglioLocale(testoOcr) {
-  const mappa = new Map();
+function estraiVociBollaDaTestoOcr(testoOcr) {
   const righe = String(testoOcr || "").split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+  let numeroBolla = "";
+  const abbinate = [];
+  const ambigue = [];
 
   righe.forEach(riga => {
-    const prod = trovaProdottoDaRigaFoglio(riga);
-    if (!prod) return;
-    const q = contaSegniXONumeriSuRiga(riga, prod);
-    if (q <= 0) return;
-    mappa.set(prod.id, (mappa.get(prod.id) || 0) + q);
-  });
+    if (!numeroBolla) {
+      const mBolla = riga.match(/\b(?:bolla|ddt|n\.?\s*doc|fattura|num\.?)\s*[:#\-]?\s*([A-Za-z0-9\-\/]{2,18})\b/i);
+      if (mBolla && mBolla[1]) numeroBolla = mBolla[1].trim();
+    }
 
-  return [...mappa.entries()].map(([id, quantita]) => ({ id, quantita }));
-}
+    const prod = abbinaVoceBollaAProdotto(riga, "");
+    const qta = estraiQuantitaRigaBolla(riga, prod ? prod.n : "");
 
-function applicaVociLetteSuPromemoria(voci) {
-  let trovate = 0;
-  voci.forEach(item => {
-    const q = Math.max(0, parseInt(item.quantita, 10) || 0);
-    if (q <= 0) return;
-    const prod = prodotti.find(p =>
-      String(p.id).toLowerCase() === String(item.id || "").toLowerCase() ||
-      voceCorrispondeAProdotto(item.id, item.nome, p)
-    );
-    if (!prod) return;
-    const riga = righePromemoriaSera.find(x => x.id === prod.id);
-    if (riga) {
-      riga.totaleRilevato = q;
-      riga.pass = q;
-      riga.pen = 0;
-      riga.buo = 0;
-      riga.comando = 0;
-      trovate++;
+    if (prod && qta > 0) {
+      abbinate.push({ id: prod.id, nome: prod.n, qta });
+    } else if (qta > 0 && /[a-zA-Zàèéìòù]{3,}/.test(riga) && !/totale|iva|imponibile|data|pag\.|indirizzo|p\.iva|cf/i.test(riga)) {
+      ambigue.push({ voceOriginale: riga, qta, targetId: prodotti[0]?.id || "acq" });
     }
   });
-  return trovate;
+
+  return { numeroBolla, abbinate, ambigue };
 }
 
-function ricalcolaPromemoriaDaTestoManuale() {
-  const testo = document.getElementById("txtTestoOcrPromemoria")?.value || "";
-  const stato = document.getElementById("statoFotoPromemoriaPass");
-  azzeraRighePromemoriaSera();
-  const voci = estraiVociDaTestoFoglioLocale(testo);
-  const trovate = applicaVociLetteSuPromemoria(voci);
-  filtroPromemoriaSoloAttivi = trovate > 0;
-  aggiornaBottoniFiltroPromemoria();
-  renderizzaPromemoriaSera();
-  if (stato) stato.textContent = `✅ Ricalcolati ${trovate} prodotti dalle righe del foglio.`;
+function renderizzaVociAmbigueBolla() {
+  const box = document.getElementById("boxVociAmbigueBolla");
+  const lista = document.getElementById("listaVociAmbigueBolla");
+  if (!box || !lista) return;
+
+  if (!vociAmbigueBolla.length) {
+    box.style.display = "none";
+    lista.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  const optsProd = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
+
+  lista.innerHTML = vociAmbigueBolla.map((v, idx) => `
+    <div class="riga-voce-ambigua">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div><b>${v.voceOriginale}</b> • <span style="color:#f8e7a1; font-weight:800;">${v.qta} pz</span></div>
+        <button type="button" class="del-btn" onclick="ignoraVoceAmbiguaBolla(${idx})">Ignora</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="selTargetAmbigua_${idx}" style="flex:1; font-size:0.78rem; padding:6px;">
+          ${prodotti.map(p => `<option value="${p.id}" ${p.id === v.targetId ? "selected" : ""}>${p.i} ${p.n}</option>`).join("")}
+        </select>
+        <button type="button" class="btn btn-success" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.72rem;" onclick="assegnaVoceAmbiguaBolla(${idx}, false)">Colloca</button>
+        <button type="button" class="btn btn-primary" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.72rem;" onclick="assegnaVoceAmbiguaBolla(${idx}, true)">Salva & Colloca</button>
+      </div>
+    </div>
+  `).join("");
 }
 
-async function gestisciFotoPromemoriaPass(event) {
+function ignoraVoceAmbiguaBolla(idx) {
+  vociAmbigueBolla.splice(idx, 1);
+  renderizzaVociAmbigueBolla();
+}
+
+function assegnaVoceAmbiguaBolla(idx, salvaAccoppiamento) {
+  const item = vociAmbigueBolla[idx];
+  if (!item) return;
+  const sel = document.getElementById(`selTargetAmbigua_${idx}`);
+  const targetId = sel ? sel.value : item.targetId;
+  const prod = prodotti.find(p => p.id === targetId);
+  if (!prod) return;
+
+  if (salvaAccoppiamento) {
+    const vocePulita = normalizzaTestoMatch(item.voceOriginale).replace(/\b\d+\b/g, "").trim();
+    if (vocePulita && !accoppiamentiPersonalizzati.some(a => normalizzaTestoMatch(a.voce) === vocePulita)) {
+      accoppiamentiPersonalizzati.push({ voce: vocePulita, targetId: prod.id });
+      salvaDatiLocali();
+      renderizzaListaAccoppiamenti();
+    }
+  }
+
+  inserisciOUnificaVoceBolla(prod.id, prod.n, item.qta);
+  aggiornaTabellaCaricoItems();
+  vociAmbigueBolla.splice(idx, 1);
+  renderizzaVociAmbigueBolla();
+  mostraAvviso(`✅ Collocati ${item.qta} pz su ${prod.n}`);
+}
+
+function applicaRisultatoLetturaBolla(risultato) {
+  const numBollaInput = document.getElementById("txtNumBolla");
+  if (numBollaInput && risultato.numeroBolla && !numBollaInput.value.trim()) {
+    numBollaInput.value = risultato.numeroBolla;
+  }
+
+  let abbinateCount = 0;
+  (risultato.abbinate || []).forEach(v => {
+    const q = Math.max(0, parseInt(v.qta, 10) || 0);
+    if (q <= 0 || !v.id) return;
+    const prod = prodotti.find(p => p.id === v.id);
+    if (!prod) return;
+    inserisciOUnificaVoceBolla(prod.id, prod.n, q);
+    abbinateCount++;
+  });
+
+  vociAmbigueBolla = Array.isArray(risultato.ambigue) ? risultato.ambigue : [];
+  aggiornaTabellaCaricoItems();
+  renderizzaVociAmbigueBolla();
+  return abbinateCount;
+}
+
+function ricalcolaBollaDaTestoManuale() {
+  const testo = document.getElementById("txtTestoOcrBolla")?.value || "";
+  const stato = document.getElementById("statoLetturaBolla");
+  const estr = estraiVociBollaDaTestoOcr(testo);
+  const count = applicaRisultatoLetturaBolla(estr);
+  if (stato) {
+    stato.textContent = `✅ Ricalcolate ${count} voci dalla bolla${estr.ambigue.length ? ` (${estr.ambigue.length} da collocare)` : ""}.`;
+  }
+}
+
+async function gestisciFotoBolla(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
 
-  const stato = document.getElementById("statoFotoPromemoriaPass");
-  const img = document.getElementById("anteprimaFotoPromemoriaPass");
-  const boxOcr = document.getElementById("boxTestoOcrPromemoria");
-  const txtOcr = document.getElementById("txtTestoOcrPromemoria");
+  const stato = document.getElementById("statoLetturaBolla");
+  const anteprima = document.getElementById("anteprimaFotoBolla");
+  const boxOcr = document.getElementById("boxTestoOcrBolla");
+  const txtOcr = document.getElementById("txtTestoOcrBolla");
 
-  if (img) {
-    img.src = URL.createObjectURL(file);
-    img.style.display = "block";
+  if (anteprima) {
+    if (String(file.type || "").startsWith("image/")) {
+      anteprima.src = URL.createObjectURL(file);
+      anteprima.style.display = "block";
+    } else {
+      anteprima.style.display = "none";
+      anteprima.src = "";
+    }
   }
 
-  if (stato) stato.textContent = "⏳ Lettura foto del foglio in corso...";
-  azzeraRighePromemoriaSera();
+  if (stato) stato.textContent = "⏳ Lettura bolla in corso...";
+  vociAmbigueBolla = [];
+  renderizzaVociAmbigueBolla();
 
   try {
-    const base64 = await fileToBase64Data(file);
-    let voci = await chiamaGeminiVisionPromemoria(base64, file.type);
+    let numeroBolla = "";
+    const abbinateMap = new Map();
+    const ambigueList = [];
+    let letturaRiuscita = false;
 
-    if ((!voci || voci.length === 0) && typeof Tesseract !== "undefined") {
-      const res = await Tesseract.recognize(file, "ita+eng");
-      const testoLetto = res?.data?.text || "";
+    const compresso = await comprimeImmaginePerVision(file);
+    const b64Payload = compresso ? compresso.base64 : await fileToBase64Data(file);
+    const mimePayload = compresso ? compresso.mimeType : (file.type || "image/jpeg");
+
+    try {
+      const visionRes = await chiamaGeminiVisionBolla(b64Payload, mimePayload);
+      if (visionRes.numeroBolla) numeroBolla = visionRes.numeroBolla;
+      (visionRes.voci || []).forEach(v => {
+        const q = Math.max(0, parseInt(v.quantita, 10) || 0);
+        if (q <= 0) return;
+        const prod = abbinaVoceBollaAProdotto(v.voceOriginale || "", v.id || "");
+        if (prod) {
+          abbinateMap.set(prod.id, (abbinateMap.get(prod.id) || 0) + q);
+          letturaRiuscita = true;
+        } else {
+          ambigueList.push({
+            voceOriginale: String(v.voceOriginale || "Voce bolla").trim(),
+            qta: q,
+            targetId: prodotti[0]?.id || "acq"
+          });
+        }
+      });
+    } catch (visionErr) {
+      // Fallback automatico su OCR locale Tesseract se disponibile
+    }
+
+    if (!letturaRiuscita && ambigueList.length === 0 && typeof Tesseract !== "undefined" && String(file.type || "").startsWith("image/")) {
+      const imgPrep = await preelaboraImmaginePerOcr(file);
+      const ocrRes = await Tesseract.recognize(imgPrep, "ita+eng");
+      const testoLetto = ocrRes?.data?.text || "";
       if (boxOcr && txtOcr) {
         txtOcr.value = testoLetto;
         boxOcr.style.display = "block";
       }
-      voci = estraiVociDaTestoFoglioLocale(testoLetto);
+      const estrLocale = estraiVociBollaDaTestoOcr(testoLetto);
+      if (!numeroBolla && estrLocale.numeroBolla) numeroBolla = estrLocale.numeroBolla;
+      estrLocale.abbinate.forEach(item => {
+        abbinateMap.set(item.id, (abbinateMap.get(item.id) || 0) + item.qta);
+        letturaRiuscita = true;
+      });
+      estrLocale.ambigue.forEach(a => ambigueList.push(a));
     }
 
-    const trovate = applicaVociLetteSuPromemoria(voci);
-    filtroPromemoriaSoloAttivi = trovate > 0;
-    aggiornaBottoniFiltroPromemoria();
-    renderizzaPromemoriaSera();
+    const abbinateArr = [...abbinateMap.entries()].map(([id, qta]) => {
+      const p = prodotti.find(x => x.id === id);
+      return { id, nome: p ? p.n : id, qta };
+    });
+
+    const aggiunte = applicaRisultatoLetturaBolla({ numeroBolla, abbinate: abbinateArr, ambigue: ambigueList });
+
     if (stato) {
-      stato.textContent = trovate > 0
-        ? `✅ Lettura completata: rilevati ${trovate} prodotti su Pass, regolabili in Pend / Equip / Cmd.`
-        : "⚠️ Nessuna X riconosciuta: puoi regolare o inserire le quantità manualmente qui sotto.";
+      if (aggiunte > 0 || ambigueList.length > 0) {
+        stato.textContent = `✅ Bolla letta: ${aggiunte} prodotti aggiunti${ambigueList.length ? `, ${ambigueList.length} voci da collocare` : ""}.`;
+      } else {
+        stato.textContent = "⚠️ Nessuna voce riconosciuta: puoi inserire o modificare le voci qui sotto.";
+      }
     }
   } catch (err) {
-    filtroPromemoriaSoloAttivi = false;
-    aggiornaBottoniFiltroPromemoria();
-    renderizzaPromemoriaSera();
-    if (stato) stato.textContent = "⚠️ Lettura non riuscita: inserisci o regola le quantità manualmente qui sotto.";
+    if (stato) stato.textContent = "⚠️ Impossibile leggere la bolla automaticamente: inserisci o aggiungi le voci manualmente.";
   } finally {
     event.target.value = "";
   }
+}
+
+function togglePannelloAccoppiamenti() {
+  const pan = document.getElementById("pannelloAccoppiamentiCustom");
+  if (!pan) return;
+  const open = pan.style.display === "block";
+  pan.style.display = open ? "none" : "block";
+  if (!open) {
+    const sel = document.getElementById("nuovoTargetProdottoAcc");
+    if (sel) sel.innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
+    renderizzaListaAccoppiamenti();
+  }
+}
+
+function renderizzaListaAccoppiamenti() {
+  const cont = document.getElementById("listaAccoppiamentiAttivi");
+  if (!cont) return;
+  cont.innerHTML = accoppiamentiPersonalizzati.map((acc, idx) => {
+    const p = prodotti.find(x => x.id === acc.targetId);
+    return `<div style="display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px solid var(--border);"><span><b>"${acc.voce}"</b> ➔ ${p ? p.n : acc.targetId}</span><button type="button" class="del-btn" onclick="eliminaAccoppiamento(${idx})">X</button></div>`;
+  }).join("");
+}
+
+function salvaNuovoAccoppiamento() {
+  const voce = (document.getElementById("nuovaVoceBollaAcc")?.value || "").trim().toLowerCase();
+  const targetId = document.getElementById("nuovoTargetProdottoAcc")?.value;
+  if (!voce || !targetId) return;
+  accoppiamentiPersonalizzati.push({ voce, targetId });
+  document.getElementById("nuovaVoceBollaAcc").value = "";
+  salvaDatiLocali();
+  renderizzaListaAccoppiamenti();
+}
+
+function eliminaAccoppiamento(idx) {
+  accoppiamentiPersonalizzati.splice(idx, 1);
+  salvaDatiLocali();
+  renderizzaListaAccoppiamenti();
 }
 
 function ricavaMeseDaData(dataStr) {
@@ -3547,6 +3984,7 @@ function cambiaTipoMovimentoModal() {
 
 function apriModalCaricoMerce(tipoIniziale = "BOLLA") {
   carichiTemporanei = [];
+  vociAmbigueBolla = [];
   const selTipo = document.getElementById("selectTipoMovimentoModal");
   const selBarca = document.getElementById("selectBarcaCarico");
   const selOrig = document.getElementById("selectBarcaOrigine");
@@ -3575,6 +4013,11 @@ function apriModalCaricoMerce(tipoIniziale = "BOLLA") {
   if (document.getElementById("txtQtaCarico")) document.getElementById("txtQtaCarico").value = "";
   if (document.getElementById("anteprimaCalcoloCarico")) document.getElementById("anteprimaCalcoloCarico").textContent = "";
   if (document.getElementById("statoLetturaBolla")) document.getElementById("statoLetturaBolla").textContent = "";
+  if (document.getElementById("anteprimaFotoBolla")) {
+    document.getElementById("anteprimaFotoBolla").style.display = "none";
+    document.getElementById("anteprimaFotoBolla").src = "";
+  }
+  if (document.getElementById("boxTestoOcrBolla")) document.getElementById("boxTestoOcrBolla").style.display = "none";
   if (document.getElementById("boxVociAmbigueBolla")) {
     document.getElementById("boxVociAmbigueBolla").style.display = "none";
     document.getElementById("listaVociAmbigueBolla").innerHTML = "";
@@ -3625,6 +4068,8 @@ function confermaSpostamentoDaFinestraUnica() {
   voci.forEach((item, idx) => {
     const prod = item.id ? prodotti.find(p => p.id === item.id) : prodotti.find(p => p.n.trim().toLowerCase() === String(item.nome || "").trim().toLowerCase());
     if (!prod) return;
+    const primaDa = calcolaResiduoBarcaProdotto(da, prod, true).residuoTeorico;
+    const primaA = calcolaResiduoBarcaProdotto(a, prod, true).residuoTeorico;
     storicoTrasferimenti.unshift({
       id: baseTs + idx,
       data: dataTrasf,
@@ -3634,6 +4079,8 @@ function confermaSpostamentoDaFinestraUnica() {
       prodotto: prod.n,
       qta: item.qta
     });
+    aggiornaContaRealeDaMovimento(da, prod.id, -item.qta, primaDa);
+    aggiornaContaRealeDaMovimento(a, prod.id, item.qta, primaA);
     [da, a].forEach(b => {
       const residuo = calcolaResiduoBarcaProdotto(b, prod, true).residuoTeorico;
       impostaStockBarcaProdotto(b, prod.id, residuo, false);
@@ -3723,6 +4170,14 @@ function confermaCaricoBolla() {
     return;
   }
 
+  const residuiPrimaBolla = {};
+  vociDettaglio.forEach(item => {
+    const prod = prodotti.find(p => p.id === item.id);
+    if (prod) {
+      residuiPrimaBolla[item.id] = calcolaResiduoBarcaProdotto(barcaDest, prod, true).residuoTeorico;
+    }
+  });
+
   storicoCarichi.unshift({
     id: Date.now(), data: dataBolla, barca: barcaDest, bolla: numBolla,
     voci: vociDettaglio.map(x => `${x.qta}x ${x.nome}`).join(", "), vociDettaglio
@@ -3731,6 +4186,7 @@ function confermaCaricoBolla() {
   vociDettaglio.forEach(item => {
     const prod = prodotti.find(p => p.id === item.id);
     if (!prod) return;
+    aggiornaContaRealeDaMovimento(barcaDest, item.id, item.qta, residuiPrimaBolla[item.id]);
     const residuo = calcolaResiduoBarcaProdotto(barcaDest, prod, true).residuoTeorico;
     impostaStockBarcaProdotto(barcaDest, item.id, residuo, false);
   });
@@ -3741,7 +4197,7 @@ function confermaCaricoBolla() {
   aggiornaReportProdotti();
   aggiornaCardScorteLampeggiante();
   chiudiModalCaricoMerce();
-  mostraAvviso(`📦 Carico ${numBolla} registrato su ${barcaDest}.`);
+  mostraAvviso(`📦 Carico ${numBolla} registrato su ${barcaDest} (Presunto e Reale aggiornati).`);
 }
 
 function eliminaCaricoBolla(caricoId) {
@@ -3750,12 +4206,20 @@ function eliminaCaricoBolla(caricoId) {
   const carico = storicoCarichi[idx];
   const barca = String(carico.barca || "").trim();
   const voci = estraiVociDaCarico(carico);
+  const residuiPrima = {};
+  if (barca && voci.length > 0) {
+    voci.forEach(v => {
+      const prod = v.id ? prodotti.find(p => p.id === v.id) : prodotti.find(p => p.n.trim().toLowerCase() === String(v.nome || "").trim().toLowerCase());
+      if (prod) residuiPrima[prod.id] = calcolaResiduoBarcaProdotto(barca, prod, true).residuoTeorico;
+    });
+  }
   storicoCarichi.splice(idx, 1);
 
   if (barca && voci.length > 0) {
     voci.forEach(v => {
       const prod = v.id ? prodotti.find(p => p.id === v.id) : prodotti.find(p => p.n.trim().toLowerCase() === String(v.nome || "").trim().toLowerCase());
       if (!prod) return;
+      aggiornaContaRealeDaMovimento(barca, prod.id, -(parseInt(v.qta, 10) || 0), residuiPrima[prod.id]);
       const residuo = calcolaResiduoBarcaProdotto(barca, prod, true).residuoTeorico;
       impostaStockBarcaProdotto(barca, prod.id, residuo, false);
     });
@@ -3789,8 +4253,13 @@ function eliminaTrasferimento(trasfId) {
   if (idx === -1) return;
   const t = storicoTrasferimenti[idx];
   const prod = t.prodottoId ? prodotti.find(p => p.id === t.prodottoId) : prodotti.find(p => p.n.trim().toLowerCase() === String(t.prodotto || "").trim().toLowerCase());
+  const primaDa = prod && t.da ? calcolaResiduoBarcaProdotto(t.da, prod, true).residuoTeorico : 0;
+  const primaA = prod && t.a ? calcolaResiduoBarcaProdotto(t.a, prod, true).residuoTeorico : 0;
   storicoTrasferimenti.splice(idx, 1);
   if (prod) {
+    const q = Math.abs(parseInt(t.qta, 10) || 0);
+    if (t.da) aggiornaContaRealeDaMovimento(t.da, prod.id, q, primaDa);
+    if (t.a) aggiornaContaRealeDaMovimento(t.a, prod.id, -q, primaA);
     [t.da, t.a].forEach(b => {
       if (!b) return;
       const residuo = calcolaResiduoBarcaProdotto(b, prod, true).residuoTeorico;
@@ -3859,193 +4328,227 @@ function aggiornaTabellaIncassi() {
   const mese = document.getElementById("selectMeseIncassi").value || meseAttivoSelezionato;
   document.getElementById("lblMeseMediaBarche").textContent = mese;
   const barcaFiltro = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE";
-  const filtro = (document.getElementById("txtFiltro")?.value || "").toLowerCase().trim();
+  const filtroTxt = (document.getElementById("txtFiltro").value || "").toLowerCase().trim();
 
-  const archBox = document.getElementById("boxRiepilogoMeseArchiviato");
   const arch = mesiArchivati.find(m => normalizzaNomeMese(m.mese) === normalizzaNomeMese(mese));
-  if (arch) {
-    archBox.style.display = "block";
-    archBox.innerHTML = `🗄️ <b>Mese Archiviato (${arch.dataArchiviazione}):</b> Incasso €${arch.incassoTotale.toFixed(2)} • Fissa (26€/gg) €${arch.quotaFissa.toFixed(2)} + 5% €${arch.quota5p.toFixed(2)} • <b>Netto €${arch.nettoSpettante.toFixed(2)}</b>`;
-  } else { archBox.style.display = "none"; }
+  const boxArch = document.getElementById("boxRiepilogoMeseArchiviato");
+  if (boxArch) {
+    if (arch) {
+      boxArch.style.display = "block";
+      boxArch.innerHTML = `🗄️ <b>Mese Archiviato (${arch.mese})</b> il ${arch.dataArchiviazione} • Giornate: <b>${arch.giornate}</b> • Incasso: <b>€${arch.incassoTotale.toFixed(2)}</b> • Netto: <b>€${arch.nettoSpettante.toFixed(2)}</b>`;
+    } else boxArch.style.display = "none";
+  }
 
-  const righeMeseBase = datiIncassi.filter(d => normalizzaNomeMese(d.mese) === normalizzaNomeMese(mese));
-  const righeFiltrate = righeMeseBase.filter(d => {
+  const righeMese = datiIncassi.filter(d => {
+    const matchMese = normalizzaNomeMese(d.mese) === normalizzaNomeMese(mese);
     const matchBarca = barcaFiltro === "TUTTE" || String(d.postazione || "").trim().toUpperCase() === barcaFiltro;
-    const matchTxt = !filtro || String(d.data || "").toLowerCase().includes(filtro) || String(d.postazione || "").toLowerCase().includes(filtro);
-    return matchBarca && matchTxt;
+    const matchTxt = !filtroTxt || String(d.data || "").toLowerCase().includes(filtroTxt) || String(d.postazione || "").toLowerCase().includes(filtroTxt);
+    return matchMese && matchBarca && matchTxt;
   });
 
   const tbody = document.querySelector("#tabellaIncassi tbody");
   tbody.innerHTML = "";
-  let totIncasso = 0, tot5p = 0, totFissa = 0, totDiff = 0, totNetto = 0;
+  let totIncasso = 0, tot5p = 0, totFissa = 0, totDiff = 0;
 
-  righeFiltrate.forEach(d => {
-    const idxReale = datiIncassi.indexOf(d);
-    const cash = parseFloat(d.cash) || 0, pos = parseFloat(d.pos) || 0, tot = cash + pos;
-    const p5 = tot * 0.05, fissa = d.festa ? 0 : 26, diff = parseFloat(d.diff) || 0, netto = fissa + p5;
-    totIncasso += tot; tot5p += p5; totFissa += fissa; totDiff += diff; totNetto += netto;
+  righeMese.forEach(r => {
+    const idxReale = datiIncassi.indexOf(r);
+    const cash = parseFloat(r.cash) || 0, pos = parseFloat(r.pos) || 0;
+    const tot = cash + pos;
+    const p5 = tot * 0.05;
+    const fissa = r.festa ? 0 : 26;
+    const netto = fissa + p5;
+    const diff = parseFloat(r.diff) || 0;
 
-    const diffBadge = Math.abs(diff) < 0.01 ? `<span class="badge-diff badge-ok">0.00</span>`
-      : diff > 0 ? `<span class="badge-diff badge-plus">+${diff.toFixed(2)}</span>`
-      : `<span class="badge-diff badge-ammanco">${diff.toFixed(2)}</span>`;
-    const haVenduti = d.giornataId && storicoGiornate.some(g => g.id === d.giornataId);
+    totIncasso += tot; tot5p += p5; totFissa += fissa; totDiff += diff;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${d.data}${d.festa ? " 🎉" : ""}</td>
-      <td><b>${d.postazione}</b></td>
-      <td>€${cash.toFixed(2)}</td><td>€${pos.toFixed(2)}</td><td><b>€${tot.toFixed(2)}</b></td>
-      <td>${diffBadge}</td>
-      <td>${haVenduti ? `<button type="button" class="btn-venduti-chip" onclick="apriSchedaGiornata(${d.giornataId})">🧾 Scheda</button>` : `—`}</td>
-      <td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsAppDaTabella('${String(d.postazione).replace(/'/g, "")}', '${String(d.data).replace(/'/g, "")}', ${cash}, ${pos})">📲 WA</button></td>
-      <td>€${p5.toFixed(2)}</td><td>€${fissa.toFixed(2)}</td>
+      <td><b>${r.data}</b></td>
+      <td><b>${r.postazione || "-"}</b></td>
+      <td>€${cash.toFixed(2)}</td>
+      <td>€${pos.toFixed(2)}</td>
+      <td><b>€${tot.toFixed(2)}</b></td>
+      <td>${diff >= 0 ? `<span class="badge-diff badge-plus">+€${diff.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">-€${Math.abs(diff).toFixed(2)}</span>`}</td>
+      <td><button type="button" class="btn-venduti-chip" onclick="apriSchedaGiornata(${idxReale})">🧾 Venduti</button></td>
+      <td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsAppDaTabella('${(r.postazione || "").replace(/'/g, "\\'")}', '${(r.data || "").replace(/'/g, "\\'")}', ${cash}, ${pos})">📲 WA</button></td>
+      <td>€${p5.toFixed(2)}</td>
+      <td>€${fissa.toFixed(2)}</td>
       <td><b style="color:#34d399;">€${netto.toFixed(2)}</b></td>
       <td><button type="button" class="del-btn" onclick="eliminaRecordIncasso(${idxReale})">X</button></td>
     `;
     tbody.appendChild(tr);
   });
 
-  document.getElementById("lblContatore").textContent = `${righeFiltrate.length} record`;
+  const nettoTotale = totFissa + tot5p;
+  const mediaTurno = righeMese.length > 0 ? totIncasso / righeMese.length : 0;
+  document.getElementById("lblContatore").textContent = `${righeMese.length} record`;
   document.getElementById("lblIncasso").textContent = `€ ${totIncasso.toFixed(2)}`;
-  document.getElementById("lblMediaIncasso").textContent = `€ ${(righeFiltrate.length > 0 ? totIncasso / righeFiltrate.length : 0).toFixed(2)}`;
+  document.getElementById("lblMediaIncasso").textContent = `€ ${mediaTurno.toFixed(2)}`;
   document.getElementById("lbl5p").textContent = `€ ${tot5p.toFixed(2)}`;
   document.getElementById("lblFissa").textContent = `€ ${totFissa.toFixed(2)}`;
-  const elDiff = document.getElementById("lblTotDiff");
-  elDiff.textContent = `${totDiff >= 0 ? "+" : ""}€ ${totDiff.toFixed(2)}`;
-  elDiff.style.color = Math.abs(totDiff) < 0.01 ? "#e2e8f0" : (totDiff > 0 ? "#34d399" : "#f87171");
-  document.getElementById("lblTotale").textContent = `€ ${totNetto.toFixed(2)}`;
+  document.getElementById("lblTotDiff").textContent = `${totDiff >= 0 ? "+" : "-"}€ ${Math.abs(totDiff).toFixed(2)}`;
+  document.getElementById("lblTotale").textContent = `€ ${nettoTotale.toFixed(2)}`;
 
-  const gruppiGiorno = {};
-  righeMeseBase.forEach(d => {
-    const key = String(d.data || "").trim();
-    if (!gruppiGiorno[key]) gruppiGiorno[key] = { data: key, barcheSet: new Set(), incasso: 0, diff: 0 };
-    gruppiGiorno[key].barcheSet.add(d.postazione);
-    gruppiGiorno[key].incasso += (parseFloat(d.cash) || 0) + (parseFloat(d.pos) || 0);
-    gruppiGiorno[key].diff += (parseFloat(d.diff) || 0);
+  renderizzaTabellaMediaGiornalieraBarche(righeMese);
+}
+
+function renderizzaTabellaMediaGiornalieraBarche(righeMese) {
+  const tbody = document.querySelector("#tabellaMediaBarche tbody");
+  if (!tbody) return;
+  const gruppi = new Map();
+  righeMese.forEach(r => {
+    const key = String(r.data || "").trim();
+    if (!gruppi.has(key)) gruppi.set(key, { data: key, barche: new Set(), incasso: 0, diff: 0 });
+    const g = gruppi.get(key);
+    if (r.postazione) g.barche.add(r.postazione);
+    g.incasso += (parseFloat(r.cash) || 0) + (parseFloat(r.pos) || 0);
+    g.diff += parseFloat(r.diff) || 0;
   });
 
-  const tbodyMedia = document.querySelector("#tabellaMediaBarche tbody");
-  if (tbodyMedia) {
-    tbodyMedia.innerHTML = Object.values(gruppiGiorno).map(g => {
-      const numBarche = Math.max(1, g.barcheSet.size);
-      const diffTxt = Math.abs(g.diff) < 0.01 ? "€0.00" : (g.diff > 0 ? `+€${g.diff.toFixed(2)}` : `-€${Math.abs(g.diff).toFixed(2)}`);
-      return `<tr><td><b>${g.data}</b></td><td>${numBarche} (${[...g.barcheSet].join(", ")})</td><td><b>€${g.incasso.toFixed(2)}</b></td><td style="color:#f8e7a1;"><b>€${(g.incasso / numBarche).toFixed(2)}</b></td><td>${diffTxt}</td></tr>`;
-    }).join("");
-  }
+  tbody.innerHTML = [...gruppi.values()].map(g => {
+    const nBarche = Math.max(1, g.barche.size);
+    const mediaBarca = g.incasso / nBarche;
+    return `
+      <tr>
+        <td><b>${g.data}</b></td>
+        <td>${nBarche} (${[...g.barche].join(", ")})</td>
+        <td><b>€${g.incasso.toFixed(2)}</b></td>
+        <td style="color:#f8e7a1; font-weight:800;">€${mediaBarca.toFixed(2)}</td>
+        <td>${g.diff >= 0 ? `+€${g.diff.toFixed(2)}` : `-€${Math.abs(g.diff).toFixed(2)}`}</td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nessun dato per il mese selezionato</td></tr>`;
 }
 
 function eliminaRecordIncasso(idx) {
-  if (idx < 0 || idx >= datiIncassi.length) return;
   const rec = datiIncassi[idx];
+  if (!rec) return;
+  if (rec.giornataId) {
+    const gIdx = storicoGiornate.findIndex(g => g.id === rec.giornataId);
+    if (gIdx !== -1) storicoGiornate.splice(gIdx, 1);
+  }
   datiIncassi.splice(idx, 1);
-  if (rec.giornataId) storicoGiornate = storicoGiornate.filter(g => g.id !== rec.giornataId);
   salvaDatiLocali();
   aggiornaTabellaIncassi();
-  renderizzaSezioneMovimenti();
+  aggiornaReportProdotti();
+  aggiornaCardScorteLampeggiante();
 }
 
-function apriSchedaGiornata(giornataId) {
-  const g = storicoGiornate.find(x => x.id === giornataId);
-  if (!g) return;
-  schedaGiornataCorrenteId = giornataId;
-  document.getElementById("titoloSchedaGiornata").textContent = `🧾 Venduti • ${g.barca} (${g.data})`;
-  document.getElementById("editGiornataData").value = g.data || "";
-  document.getElementById("editGiornataCash").value = g.cash ?? 0;
-  document.getElementById("editGiornataPos").value = g.pos ?? 0;
-  document.getElementById("filtroProdottiScheda").value = "";
+function apriSchedaGiornata(idxIncasso) {
+  const rec = datiIncassi[idxIncasso];
+  if (!rec) return;
+  let giornata = rec.giornataId ? storicoGiornate.find(g => g.id === rec.giornataId) : null;
+  if (!giornata) {
+    giornata = {
+      id: rec.giornataId || Date.now(), data: rec.data, barca: rec.postazione || getBarcaSalvata(),
+      operatore: "Operatore", meteo: "☀️ Sole / Mare Calmo", festa: !!rec.festa,
+      cash: parseFloat(rec.cash) || 0, pos: parseFloat(rec.pos) || 0,
+      totaleTeorico: parseFloat(rec.totaleTeorico) || 0, diff: parseFloat(rec.diff) || 0, dettaglioPezzi: []
+    };
+    storicoGiornate.unshift(giornata);
+    rec.giornataId = giornata.id;
+  }
+  schedaGiornataCorrenteId = giornata.id;
+  document.getElementById("editGiornataData").value = giornata.data || "";
+  document.getElementById("editGiornataCash").value = giornata.cash || 0;
+  document.getElementById("editGiornataPos").value = giornata.pos || 0;
+  aggiornaTitoloSchedaGiornata();
 
   const tbody = document.querySelector("#tabellaSchedaGiornata tbody");
   tbody.innerHTML = "";
-  const mappaDettaglio = new Map((g.dettaglioPezzi || []).map(x => [x.id, x]));
-
   prodotti.forEach(p => {
-    const det = mappaDettaglio.get(p.id) || {};
-    const qp = parseInt(det.pass, 10) || 0, qpe = parseInt(det.pen, 10) || 0, qb = parseInt(det.buo, 10) || 0, qc = parseInt(det.comando, 10) || 0;
-    const przBuo = det.prezzoBuo !== undefined ? (parseFloat(det.prezzoBuo) || 0) : (parseFloat(p.prezzoBuo) || 0);
-    const rigaEur = (qp * p.p) + (qpe * p.pen) + (qb * przBuo);
-
+    const existing = (giornata.dettaglioPezzi || []).find(x => x.id === p.id || x.nome === p.n) || {};
     const tr = document.createElement("tr");
-    tr.dataset.id = p.id; tr.dataset.nome = p.n.toLowerCase();
-    tr.dataset.prezzoPass = p.p; tr.dataset.prezzoPen = p.pen; tr.dataset.prezzoBuo = przBuo;
+    tr.dataset.nome = p.n.toLowerCase();
+    tr.dataset.prodId = p.id;
+    tr.dataset.prezzoPass = p.p;
+    tr.dataset.prezzoPen = p.pen;
+    tr.dataset.prezzoBuo = existing.prezzoBuo !== undefined ? existing.prezzoBuo : (p.prezzoBuo || 0);
     tr.innerHTML = `
       <td><b>${p.i} ${p.n}</b></td>
-      <td><input type="number" min="0" class="input-inventario-reale inp-pass" style="width:62px;" value="${qp}" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" min="0" class="input-inventario-reale inp-pen" style="width:62px;" value="${qpe}" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" min="0" class="input-inventario-reale inp-buo" style="width:62px;" value="${qb}" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
-      <td><input type="number" min="0" class="input-inventario-reale inp-cmd" style="width:62px;" value="${qc}" oninput="aggiornaAnteprimaSchedaGiornata()"></td>
-      <td class="cell-riga-eur"><b>€${rigaEur.toFixed(2)}</b></td>
+      <td><input type="number" min="0" class="input-inventario-reale cell-pass" value="${existing.pass || 0}" oninput="ricalcolaTotaliSchedaGiornata()"></td>
+      <td><input type="number" min="0" class="input-inventario-reale cell-pen" value="${existing.pen || 0}" oninput="ricalcolaTotaliSchedaGiornata()"></td>
+      <td><input type="number" min="0" class="input-inventario-reale cell-buo" value="${existing.buo || 0}" oninput="ricalcolaTotaliSchedaGiornata()"></td>
+      <td><input type="number" min="0" class="input-inventario-reale cell-cmd" value="${existing.comando || 0}" oninput="ricalcolaTotaliSchedaGiornata()"></td>
+      <td class="cell-tot-euro"><b>€0.00</b></td>
     `;
     tbody.appendChild(tr);
   });
 
-  aggiornaAnteprimaSchedaGiornata();
+  ricalcolaTotaliSchedaGiornata();
   document.getElementById("modalSchedaGiornata").classList.add("open");
 }
 
 function aggiornaTitoloSchedaGiornata() {
   const g = storicoGiornate.find(x => x.id === schedaGiornataCorrenteId);
-  if (!g) return;
-  document.getElementById("titoloSchedaGiornata").textContent = `🧾 Venduti • ${g.barca} (${(document.getElementById("editGiornataData")?.value || g.data || "").trim()})`;
-}
-
-function aggiornaAnteprimaSchedaGiornata() {
-  let totaleTeorico = 0, pezziTotali = 0;
-  document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
-    const qp = Math.max(0, parseInt(tr.querySelector(".inp-pass").value, 10) || 0);
-    const qpe = Math.max(0, parseInt(tr.querySelector(".inp-pen").value, 10) || 0);
-    const qb = Math.max(0, parseInt(tr.querySelector(".inp-buo").value, 10) || 0);
-    const qc = Math.max(0, parseInt(tr.querySelector(".inp-cmd").value, 10) || 0);
-    const eur = (qp * (parseFloat(tr.dataset.prezzoPass) || 0)) + (qpe * (parseFloat(tr.dataset.prezzoPen) || 0)) + (qb * (parseFloat(tr.dataset.prezzoBuo) || 0));
-    tr.querySelector(".cell-riga-eur").innerHTML = `<b>€${eur.toFixed(2)}</b>`;
-    totaleTeorico += eur;
-    pezziTotali += qp + qpe + qb + qc;
-  });
-  const incassoReale = (parseFloat(document.getElementById("editGiornataCash").value) || 0) + (parseFloat(document.getElementById("editGiornataPos").value) || 0);
-  const diff = incassoReale - totaleTeorico;
-  document.getElementById("riepilogoSchedaGiornata").innerHTML = `
-    Pezzi totali: <b>${pezziTotali} pz</b> • Teorico: <b>€${totaleTeorico.toFixed(2)}</b> • Reale: <b>€${incassoReale.toFixed(2)}</b><br>
-    Diff: <b style="color:${Math.abs(diff) < 0.01 ? "#e2e8f0" : (diff > 0 ? "#34d399" : "#f87171")};">${diff >= 0 ? "+" : ""}€${diff.toFixed(2)}</b>
-  `;
+  const d = document.getElementById("editGiornataData")?.value || g?.data || "";
+  document.getElementById("titoloSchedaGiornata").textContent = `🧾 Dettaglio Venduti — ${g?.barca || ""} (${d})`;
 }
 
 function filtraRigheSchedaGiornata() {
   const q = (document.getElementById("filtroProdottiScheda").value || "").toLowerCase().trim();
   document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
-    tr.style.display = (!q || tr.dataset.nome.includes(q)) ? "" : "none";
+    tr.style.display = (!q || (tr.dataset.nome || "").includes(q)) ? "" : "none";
   });
 }
 
-function salvaModificheSchedaGiornata() {
-  const g = storicoGiornate.find(x => x.id === schedaGiornataCorrenteId);
-  if (!g) return;
-  const nuovaData = (document.getElementById("editGiornataData")?.value || g.data || "").trim() || g.data;
-  const nuovoDettaglio = [];
-  let totaleTeorico = 0;
-
+function ricalcolaTotaliSchedaGiornata() {
+  let totaleTeorico = 0, totalePezzi = 0;
   document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
-    const prod = prodotti.find(p => p.id === tr.dataset.id);
-    if (!prod) return;
-    const qp = Math.max(0, parseInt(tr.querySelector(".inp-pass").value, 10) || 0);
-    const qpe = Math.max(0, parseInt(tr.querySelector(".inp-pen").value, 10) || 0);
-    const qb = Math.max(0, parseInt(tr.querySelector(".inp-buo").value, 10) || 0);
-    const qc = Math.max(0, parseInt(tr.querySelector(".inp-cmd").value, 10) || 0);
-    const przBuo = parseFloat(tr.dataset.prezzoBuo) || 0;
-    const incassoRiga = (qp * prod.p) + (qpe * prod.pen) + (qb * przBuo);
-    const totPz = qp + qpe + qb + qc;
-    totaleTeorico += incassoRiga;
-    if (totPz > 0) nuovoDettaglio.push({ id: prod.id, nome: prod.n, pass: qp, pen: qpe, buo: qb, comando: qc, prezzoBuo: przBuo, tot: totPz, incasso: incassoRiga });
+    const pass = Math.max(0, parseInt(tr.querySelector(".cell-pass").value, 10) || 0);
+    const pen = Math.max(0, parseInt(tr.querySelector(".cell-pen").value, 10) || 0);
+    const buo = Math.max(0, parseInt(tr.querySelector(".cell-buo").value, 10) || 0);
+    const cmd = Math.max(0, parseInt(tr.querySelector(".cell-cmd").value, 10) || 0);
+    const pPass = parseFloat(tr.dataset.prezzoPass) || 0;
+    const pPen = parseFloat(tr.dataset.prezzoPen) || 0;
+    const pBuo = parseFloat(tr.dataset.prezzoBuo) || 0;
+    const euro = (pass * pPass) + (pen * pPen) + (buo * pBuo);
+    tr.querySelector(".cell-tot-euro").innerHTML = `<b>€${euro.toFixed(2)}</b>`;
+    totaleTeorico += euro;
+    totalePezzi += pass + pen + buo + cmd;
   });
 
   const cash = parseFloat(document.getElementById("editGiornataCash").value) || 0;
   const pos = parseFloat(document.getElementById("editGiornataPos").value) || 0;
   const diff = (cash + pos) - totaleTeorico;
+  document.getElementById("riepilogoSchedaGiornata").innerHTML =
+    `Pezzi: <b>${totalePezzi} pz</b> | Teorico: <b>€${totaleTeorico.toFixed(2)}</b> | Reale: <b>€${(cash + pos).toFixed(2)}</b> | Diff: <b>${diff >= 0 ? "+" : "-"}€${Math.abs(diff).toFixed(2)}</b>`;
+  return { totaleTeorico, cash, pos, diff };
+}
 
-  g.data = nuovaData; g.dettaglioPezzi = nuovoDettaglio; g.cash = cash; g.pos = pos; g.totaleTeorico = totaleTeorico; g.diff = diff;
-  const incRec = datiIncassi.find(d => d.giornataId === g.id);
-  if (incRec) {
-    incRec.data = nuovaData; incRec.mese = ricavaMeseDaData(nuovaData) || incRec.mese;
-    incRec.cash = cash; incRec.pos = pos; incRec.totaleTeorico = totaleTeorico; incRec.diff = diff;
-    assicuratiMeseInSelect(incRec.mese);
+function aggiornaAnteprimaSchedaGiornata() { ricalcolaTotaliSchedaGiornata(); }
+
+function salvaModificheSchedaGiornata() {
+  const g = storicoGiornate.find(x => x.id === schedaGiornataCorrenteId);
+  if (!g) return;
+  const calc = ricalcolaTotaliSchedaGiornata();
+  const nuovaData = (document.getElementById("editGiornataData").value || g.data).trim();
+  const nuovoDettaglio = [];
+
+  document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
+    const prod = prodotti.find(p => p.id === tr.dataset.prodId);
+    if (!prod) return;
+    const pass = Math.max(0, parseInt(tr.querySelector(".cell-pass").value, 10) || 0);
+    const pen = Math.max(0, parseInt(tr.querySelector(".cell-pen").value, 10) || 0);
+    const buo = Math.max(0, parseInt(tr.querySelector(".cell-buo").value, 10) || 0);
+    const comando = Math.max(0, parseInt(tr.querySelector(".cell-cmd").value, 10) || 0);
+    const tot = pass + pen + buo + comando;
+    if (tot > 0) {
+      nuovoDettaglio.push({
+        id: prod.id, nome: prod.n, pass, pen, buo, comando,
+        prezzoBuo: parseFloat(tr.dataset.prezzoBuo) || 0, tot,
+        incasso: (pass * prod.p) + (pen * prod.pen) + (buo * (parseFloat(tr.dataset.prezzoBuo) || 0))
+      });
+    }
+  });
+
+  g.data = nuovaData; g.cash = calc.cash; g.pos = calc.pos;
+  g.totaleTeorico = calc.totaleTeorico; g.diff = calc.diff; g.dettaglioPezzi = nuovoDettaglio;
+
+  const rec = datiIncassi.find(d => d.giornataId === g.id);
+  if (rec) {
+    rec.data = nuovaData; rec.mese = ricavaMeseDaData(nuovaData) || rec.mese;
+    rec.cash = calc.cash; rec.pos = calc.pos; rec.totaleTeorico = calc.totaleTeorico; rec.diff = calc.diff;
   }
 
   prodotti.forEach(p => {
@@ -4057,200 +4560,129 @@ function salvaModificheSchedaGiornata() {
   chiudiSchedaGiornata();
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
-  renderizzaTabellaModificaStock();
   aggiornaCardScorteLampeggiante();
-  mostraAvviso("✅ Modifiche giornata salvate.");
+  mostraAvviso("✅ Modifiche giornata salvate e stock aggiornato.");
 }
 
-function chiudiSchedaGiornata() {
-  document.getElementById("modalSchedaGiornata").classList.remove("open");
-  schedaGiornataCorrenteId = null;
-}
-
-function getDatiInventarioBarca(barca) {
-  const bUpper = String(barca || "").trim().toUpperCase();
-  const bozza = bozzePerBarca[bUpper] || bozzePerBarca[barca] || {};
-  const contaMap = (bozza.contaReale && typeof bozza.contaReale === "object") ? bozza.contaReale : {};
-
-  let stockInizialeTot = 0, bolleTot = 0, spostTot = 0, vendutiTot = 0, residuoTeoricoTot = 0, contaRealeTot = 0;
-  let valorePresuntoTot = 0, valoreRealeTot = 0, vendutoEurTot = 0, valoreMerceUscitaTot = 0, merceUscitaPzTot = 0;
-
-  const righe = prodotti.map(p => {
-    const stato = calcolaResiduoBarcaProdotto(barca, p, true);
-    const vendInfo = calcolaVenditeBarcaProdotto(barca, p, true);
-    const vendutoEur = Number(((vendInfo.pass * p.p) + (vendInfo.pen * p.pen) + vendInfo.incassoBuo).toFixed(2));
-    const residuoTeorico = stato.residuoTeorico;
-    const valorePresuntoRiga = Number((residuoTeorico * p.p).toFixed(2));
-    const contaReale = contaMap[p.id] !== undefined ? (parseInt(contaMap[p.id], 10) || 0) : residuoTeorico;
-    const valoreRealeRiga = Number((contaReale * p.p).toFixed(2));
-    const diffVsPresuntoPz = contaReale - residuoTeorico;
-    const diffVsPresuntoEur = Number((diffVsPresuntoPz * p.p).toFixed(2));
-    const merceUscitaPz = stato.stockIniziale + stato.bolle + stato.spostNetto - contaReale;
-
-    const pzBattuti = vendInfo.tot;
-    const scartoPzNonBattuti = merceUscitaPz - pzBattuti;
-    const prezzoMedioBattuto = pzBattuti > 0 ? (vendutoEur / pzBattuti) : p.p;
-    const valoreMerceUscitaRiga = Number((vendutoEur + (scartoPzNonBattuti * prezzoMedioBattuto)).toFixed(2));
-
-    stockInizialeTot += stato.stockIniziale;
-    bolleTot += stato.bolle;
-    spostTot += stato.spostNetto;
-    vendutiTot += stato.vendutoPz;
-    residuoTeoricoTot += residuoTeorico;
-    contaRealeTot += contaReale;
-    valorePresuntoTot += valorePresuntoRiga;
-    valoreRealeTot += valoreRealeRiga;
-    vendutoEurTot += vendutoEur;
-    merceUscitaPzTot += merceUscitaPz;
-    valoreMerceUscitaTot += valoreMerceUscitaRiga;
-
-    return {
-      prod: p, stockIniziale: stato.stockIniziale, bolle: stato.bolle,
-      spostEntrata: stato.spostEntrata, spostUscita: stato.spostUscita, spostNetto: stato.spostNetto,
-      movEst: stato.movEstNetto, vendutiPz: stato.vendutoPz, vendutoEur, residuoTeorico,
-      valorePresuntoRiga, contaReale, valoreRealeRiga, diffVsPresuntoPz, diffVsPresuntoEur,
-      merceUscitaPz, valoreMerceUscitaRiga
-    };
-  });
-
-  valorePresuntoTot = Number(valorePresuntoTot.toFixed(2));
-  valoreRealeTot = Number(valoreRealeTot.toFixed(2));
-  vendutoEurTot = Number(vendutoEurTot.toFixed(2));
-  valoreMerceUscitaTot = Number(valoreMerceUscitaTot.toFixed(2));
-
-  const diffMercePz = contaRealeTot - residuoTeoricoTot;
-  const diffMerceEur = Number((valoreRealeTot - valorePresuntoTot).toFixed(2));
-  if (ammancoBaseStatisticoPerBarca[bUpper] === undefined) {
-    ammancoBaseStatisticoPerBarca[bUpper] = 0;
-  }
-  const baseEur = Number(ammancoBaseStatisticoPerBarca[bUpper]) || 0;
-  const diffQuadraturaEur = Number((baseEur + diffMerceEur).toFixed(2));
-
-  return {
-    barca, righe, stockInizialeTot, bolleTot, spostTot, vendutiTot, residuoTeoricoTot,
-    contaRealeTot, valorePresuntoTot, valoreRealeTot, vendutoEurTot,
-    merceUscitaPzTot, valoreMerceUscitaTot,
-    diffMercePz, diffMerceEur, diffQuadraturaEur
-  };
-}
-
-function aggiornaRiepilogoBoxInventario(dati, ancora) {
-  document.getElementById("kpiValorePresunto").textContent = `€ ${dati.valorePresuntoTot.toFixed(2)}`;
-  document.getElementById("kpiValoreMagazzino").textContent = `€ ${dati.valoreRealeTot.toFixed(2)}`;
-  const elDiffQ = document.getElementById("kpiDiffQuadratura");
-  elDiffQ.textContent = `${dati.diffQuadraturaEur >= 0 ? "+" : ""}€ ${dati.diffQuadraturaEur.toFixed(2)}`;
-  elDiffQ.style.color = Math.abs(dati.diffQuadraturaEur) < 0.01 ? "#e2e8f0" : (dati.diffQuadraturaEur > 0 ? "#34d399" : "#f87171");
-  document.getElementById("kpiPezziResidui").textContent = `${dati.contaRealeTot} pz`;
-
-  document.getElementById("cellStockIniziale").textContent = `${dati.stockInizialeTot} pz`;
-  document.getElementById("cellBolleTot").textContent = `+${dati.bolleTot} pz`;
-  document.getElementById("cellSpostTot").textContent = `${dati.spostTot >= 0 ? "+" : ""}${dati.spostTot} pz`;
-  document.getElementById("cellVendutiTot").textContent = `-${dati.vendutiTot} pz`;
-  document.getElementById("cellRimanenzaTeorica").textContent = `${dati.residuoTeoricoTot} pz (€${dati.valorePresuntoTot.toFixed(2)})`;
-  document.getElementById("cellRimanenzaReale").textContent = `${dati.contaRealeTot} pz (€${dati.valoreRealeTot.toFixed(2)})`;
-
-  const elDiffMerce = document.getElementById("cellDiffMerceVsPres");
-  if (elDiffMerce) {
-    elDiffMerce.textContent = `${dati.diffMercePz >= 0 ? "+" : ""}${dati.diffMercePz} pz (${dati.diffMerceEur >= 0 ? "+" : ""}€${dati.diffMerceEur.toFixed(2)})`;
-    elDiffMerce.style.color = Math.abs(dati.diffMerceEur) < 0.01 ? "#e2e8f0" : (dati.diffMerceEur > 0 ? "#34d399" : "#f87171");
-  }
-
-  const statoEl = document.getElementById("cellStatoQuadratura");
-  if (Math.abs(dati.diffQuadraturaEur) < 0.01) statoEl.innerHTML = `<span class="badge-diff badge-ok">QUADRATURA OK (€0.00)</span>`;
-  else if (dati.diffQuadraturaEur > 0) statoEl.innerHTML = `<span class="badge-diff badge-plus">PLUS +€${dati.diffQuadraturaEur.toFixed(2)}</span>`;
-  else statoEl.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO -€${Math.abs(dati.diffQuadraturaEur).toFixed(2)}</span>`;
-
-  const barcaAttiva = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
-  const barcaReport = String(dati.barca || "").trim().toUpperCase();
-  let scartoCassaLive = 0;
-  let vendutoLive = 0;
-
-  if (barcaReport === barcaAttiva) {
-    prodotti.forEach(p => {
-      vendutoLive += ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen) + ((p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0));
-    });
-    const incassoLive = (parseFloat(document.getElementById("incassoCash")?.value) || 0) + (parseFloat(document.getElementById("incassoPos")?.value) || 0);
-    scartoCassaLive = Number((incassoLive - vendutoLive).toFixed(2));
-  }
-
-  const compensazioneMerceEur = Number((dati.valoreRealeTot - dati.valorePresuntoTot).toFixed(2));
-  const compensazioneEur = Number((compensazioneMerceEur + scartoCassaLive).toFixed(2));
-  const badgeSoldi = document.getElementById("badgeEsitoSoldiPeriodo");
-  const detSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo");
-  const detDoppio = document.getElementById("dettaglioQuadraturaDoppio");
-
-  if (badgeSoldi) {
-    if (Math.abs(compensazioneEur) < 0.01) {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-ok">PAREGGIO (€0.00)</span>`;
-    } else if (compensazioneEur > 0) {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-plus">PLUS ECONOMICO +€${compensazioneEur.toFixed(2)}</span>`;
-    } else {
-      badgeSoldi.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO ECONOMICO -€${Math.abs(compensazioneEur).toFixed(2)}</span>`;
-    }
-  }
-
-  if (detSoldi) {
-    const coloreComp = Math.abs(compensazioneEur) < 0.01 ? "#e2e8f0" : (compensazioneEur > 0 ? "#34d399" : "#f87171");
-    const segnoComp = compensazioneEur > 0 ? "+" : "";
-    const segnoMerce = compensazioneMerceEur > 0 ? "+" : "";
-    const segnoCassa = scartoCassaLive > 0 ? "+" : "";
-    detSoldi.innerHTML = `
-      <span style="color:${coloreComp}; font-size:1.25rem; font-weight:900;">${segnoComp}€ ${compensazioneEur.toFixed(2)}</span>
-      <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">(Merce: ${segnoMerce}€${compensazioneMerceEur.toFixed(2)} • Cassa: ${segnoCassa}€${scartoCassaLive.toFixed(2)})</span>
-    `;
-  }
-
-  if (detDoppio) {
-    detDoppio.textContent = `Base: ${ancora.etichettaBase} • Valore Conta Reale: €${dati.valoreRealeTot.toFixed(2)} vs Presunto: €${dati.valorePresuntoTot.toFixed(2)}`;
-  }
-}
+function chiudiSchedaGiornata() { document.getElementById("modalSchedaGiornata").classList.remove("open"); schedaGiornataCorrenteId = null; }
 
 function aggiornaReportProdotti() {
   const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  const dati = getDatiInventarioBarca(barca);
-  const ancora = getAncoraContaReale(barca);
+  const bUpper = String(barca || "").trim().toUpperCase();
+  const bozza = bozzePerBarca[bUpper] || bozzePerBarca[barca] || {};
+  const contaMap = (bozza.contaReale && typeof bozza.contaReale === "object") ? bozza.contaReale : {};
 
   const tbody = document.querySelector("#tabellaReportProdotti tbody");
   if (!tbody) return;
   tbody.innerHTML = "";
 
-  dati.righe.forEach(r => {
-    const p = r.prod;
-    const catName = p.cat || p.n;
-    const mostraCat = catName.trim().toLowerCase() !== p.n.trim().toLowerCase();
-    const diffBadge = r.diffVsPresuntoPz === 0 ? `<span class="badge-diff badge-ok">0</span>`
-      : r.diffVsPresuntoPz > 0 ? `<span class="badge-diff badge-plus">+${r.diffVsPresuntoPz}</span>`
-      : `<span class="badge-diff badge-ammanco">${r.diffVsPresuntoPz}</span>`;
+  let totBase = 0, totBolle = 0, totSpost = 0, totVendutiPz = 0;
+  let totPresuntoPz = 0, totRealePz = 0, totDiffPz = 0;
+  let valPresunto = 0, valReale = 0, valDiff = 0, totVendutoEuro = 0;
+
+  let sommaAmmancoEuro = 0, sommaPlusEuro = 0;
+  const dettagliCompensazione = [];
+
+  prodotti.forEach(p => {
+    const r = calcolaResiduoBarcaProdotto(barca, p, true);
+    const vend = calcolaVenditeBarcaProdotto(barca, p, true);
+    const vendEuro = (vend.pass * p.p) + (vend.pen * p.pen) + vend.incassoBuo;
+    const presunto = r.residuoTeorico;
+    const reale = contaMap[p.id] !== undefined ? Math.max(0, parseInt(contaMap[p.id], 10) || 0) : presunto;
+    const diffPz = reale - presunto;
+    const prezzoRif = p.p > 0 ? p.p : (p.pen > 0 ? p.pen : (parseFloat(p.prezzoBuo) || 0));
+    const diffEuro = diffPz * prezzoRif;
+
+    if (diffEuro < -0.005) {
+      const ammancoAbs = Math.abs(diffEuro);
+      sommaAmmancoEuro += ammancoAbs;
+      dettagliCompensazione.push(`${p.n}: -€${ammancoAbs.toFixed(2)} (${diffPz} pz)`);
+    } else if (diffEuro > 0.005) {
+      sommaPlusEuro += diffEuro;
+      dettagliCompensazione.push(`${p.n}: +€${diffEuro.toFixed(2)} (+${diffPz} pz)`);
+    }
+
+    totBase += r.stockIniziale; totBolle += r.bolle; totSpost += r.spostNetto; totVendutiPz += vend.tot;
+    totPresuntoPz += presunto; totRealePz += reale; totDiffPz += diffPz;
+    valPresunto += presunto * prezzoRif; valReale += reale * prezzoRif; valDiff += diffEuro;
+    totVendutoEuro += vendEuro;
+
+    const spostLabel = `${r.spostEntrata > 0 ? `+${r.spostEntrata}` : "0"} / ${r.spostUscita > 0 ? `-${r.spostUscita}` : "0"}`;
+    const diffBadge = diffPz === 0
+      ? `<span class="badge-diff badge-ok">0 pz</span>`
+      : diffPz > 0
+        ? `<span class="badge-diff badge-plus">+${diffPz} pz (+€${diffEuro.toFixed(2)})</span>`
+        : `<span class="badge-diff badge-ammanco">${diffPz} pz (-€${Math.abs(diffEuro).toFixed(2)})</span>`;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td style="max-width:115px;"><span>${p.i}</span> <b>${p.n}</b>${mostraCat ? ` <span class="cat-badge">${catName}</span>` : ""}</td>
-      <td><b>${r.stockIniziale} pz</b></td>
-      <td>€${p.p.toFixed(2)}</td>
-      <td><span class="stock-badge stock-ok">+${r.bolle}</span></td>
-      <td><span class="stock-badge ${r.spostNetto < 0 ? "stock-low" : "stock-ok"}">${r.spostNetto >= 0 ? "+" : ""}${r.spostNetto}</span></td>
-      <td><b>${r.residuoTeorico} pz</b></td>
-      <td><input type="number" min="0" class="input-inventario-reale" data-prod-id="${p.id}" value="${r.contaReale}" oninput="ricalcolaDaInputContaReale()"></td>
+      <td><b>${p.i} ${p.n}</b></td>
+      <td>${r.stockIniziale}</td>
+      <td>€${prezzoRif.toFixed(2)}</td>
+      <td style="color:#34d399; font-weight:700;">+${r.bolle}</td>
+      <td style="font-weight:700;">${spostLabel}</td>
+      <td><b>${presunto}</b></td>
+      <td><input type="number" min="0" class="input-inventario-reale" value="${reale}" onchange="aggiornaContaRealeSingola('${barca}', '${p.id}', this.value)"></td>
       <td>${diffBadge}</td>
-      <td><b>€${r.valoreRealeRiga.toFixed(2)}</b></td>
-      <td><b>€${r.vendutoEur.toFixed(2)}</b></td>
+      <td>€${(reale * prezzoRif).toFixed(2)}</td>
+      <td><b>€${vendEuro.toFixed(2)}</b></td>
     `;
     tbody.appendChild(tr);
   });
 
-  aggiornaRiepilogoBoxInventario(dati, ancora);
+  const saldoCompensatoEuro = sommaPlusEuro - sommaAmmancoEuro;
+  const esitoEl = document.getElementById("badgeEsitoSoldiPeriodo");
+  const formulaEl = document.getElementById("dettaglioFormulaSoldiPeriodo");
+  const doppiaEl = document.getElementById("dettaglioQuadraturaDoppio");
+
+  if (esitoEl && formulaEl) {
+    if (Math.abs(saldoCompensatoEuro) < 0.01) {
+      esitoEl.innerHTML = `<span class="badge-diff badge-ok">PAREGGIO ECONOMICO (€0.00)</span>`;
+      formulaEl.innerHTML = `Ammanco -€${sommaAmmancoEuro.toFixed(2)} + Plus +€${sommaPlusEuro.toFixed(2)} = <span style="color:#e2e8f0;">€0.00</span>`;
+    } else if (saldoCompensatoEuro < 0) {
+      const ammancoNetto = Math.abs(saldoCompensatoEuro);
+      esitoEl.innerHTML = `<span class="badge-diff badge-ammanco">AMMANCO NETTO -€${ammancoNetto.toFixed(2)}</span>`;
+      formulaEl.innerHTML = `Ammanco -€${sommaAmmancoEuro.toFixed(2)} + Plus +€${sommaPlusEuro.toFixed(2)} = <span style="color:#f87171;">-€${ammancoNetto.toFixed(2)}</span>`;
+    } else {
+      esitoEl.innerHTML = `<span class="badge-diff badge-plus">PLUS NETTO +€${saldoCompensatoEuro.toFixed(2)}</span>`;
+      formulaEl.innerHTML = `Ammanco -€${sommaAmmancoEuro.toFixed(2)} + Plus +€${sommaPlusEuro.toFixed(2)} = <span style="color:#34d399;">+€${saldoCompensatoEuro.toFixed(2)}</span>`;
+    }
+  }
+
+  if (doppiaEl) {
+    const righeCassaBarca = datiIncassi.filter(d => String(d.postazione || "").trim().toUpperCase() === bUpper);
+    const diffCassaStorico = righeCassaBarca.reduce((s, d) => s + (parseFloat(d.diff) || 0), 0);
+    const statBase = ammancoBaseStatisticoPerBarca[bUpper] || 0;
+    const voceDett = dettagliCompensazione.length ? ` • Voci: ${dettagliCompensazione.slice(0, 5).join(", ")}${dettagliCompensazione.length > 5 ? ` (+${dettagliCompensazione.length - 5})` : ""}` : "";
+    const voceCassa = Math.abs(diffCassaStorico) > 0.005 ? ` • Scarto Cassa registrato: ${diffCassaStorico >= 0 ? "+" : "-"}€${Math.abs(diffCassaStorico).toFixed(2)}` : "";
+    const voceStat = statBase > 0 ? ` • Riferimento storico: -€${statBase.toFixed(2)}` : "";
+    doppiaEl.textContent = `Barca: ${barca}${voceDett}${voceCassa}${voceStat}`;
+  }
+
+  document.getElementById("kpiValorePresunto").textContent = `€ ${valPresunto.toFixed(2)}`;
+  document.getElementById("kpiValoreMagazzino").textContent = `€ ${valReale.toFixed(2)}`;
+  document.getElementById("kpiDiffQuadratura").textContent = `${valDiff >= 0 ? "+" : "-"}€ ${Math.abs(valDiff).toFixed(2)}`;
+  document.getElementById("kpiPezziResidui").textContent = `${totRealePz} pz`;
+
+  document.getElementById("cellStockIniziale").textContent = `${totBase} pz`;
+  document.getElementById("cellBolleTot").textContent = `+${totBolle} pz`;
+  document.getElementById("cellSpostTot").textContent = `${totSpost >= 0 ? "+" : ""}${totSpost} pz`;
+  document.getElementById("cellVendutiTot").textContent = `-${totVendutiPz} pz (€${totVendutoEuro.toFixed(2)})`;
+  document.getElementById("cellRimanenzaTeorica").textContent = `${totPresuntoPz} pz`;
+  document.getElementById("cellRimanenzaReale").textContent = `${totRealePz} pz`;
+  document.getElementById("cellDiffMerceVsPres").textContent = `${totDiffPz >= 0 ? "+" : ""}${totDiffPz} pz (${valDiff >= 0 ? "+" : "-"}€${Math.abs(valDiff).toFixed(2)})`;
+  document.getElementById("cellStatoQuadratura").innerHTML = totDiffPz === 0
+    ? `<span class="badge-diff badge-ok">QUADRATURA PERFETTA</span>`
+    : totDiffPz > 0
+      ? `<span class="badge-diff badge-plus">ECCEDENZA +${totDiffPz} pz</span>`
+      : `<span class="badge-diff badge-ammanco">AMMANCO ${totDiffPz} pz</span>`;
 }
 
-function ricalcolaDaInputContaReale() {
-  const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata();
+function aggiornaContaRealeSingola(barca, idProd, val) {
   const bUpper = String(barca || "").trim().toUpperCase();
-  if (!bozzePerBarca[bUpper]) {
-    bozzePerBarca[bUpper] = { operatore: "", data: dataGlobaleCassa, meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false, stock: {}, stockIniziale: {}, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {} };
-  }
+  if (!bozzePerBarca[bUpper]) bozzePerBarca[bUpper] = { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} };
   bozzePerBarca[bUpper].contaReale = bozzePerBarca[bUpper].contaReale || {};
-  document.querySelectorAll("#tabellaReportProdotti tbody input.input-inventario-reale").forEach(inp => {
-    bozzePerBarca[bUpper].contaReale[inp.dataset.prodId] = Math.max(0, parseInt(inp.value, 10) || 0);
-  });
+  bozzePerBarca[bUpper].contaReale[idProd] = Math.max(0, parseInt(val, 10) || 0);
   salvaDatiLocali();
   aggiornaReportProdotti();
 }
@@ -4258,183 +4690,106 @@ function ricalcolaDaInputContaReale() {
 function applicaContaFisicaInventario() {
   const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata();
   const bUpper = String(barca || "").trim().toUpperCase();
-  const dati = getDatiInventarioBarca(barca);
+  if (!bozzePerBarca[bUpper]) bozzePerBarca[bUpper] = { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} };
+  bozzePerBarca[bUpper].contaReale = bozzePerBarca[bUpper].contaReale || {};
+  bozzePerBarca[bUpper].contaRealeSalvata = bozzePerBarca[bUpper].contaRealeSalvata || {};
+  bozzePerBarca[bUpper].stockIniziale = bozzePerBarca[bUpper].stockIniziale || {};
 
-  const inputs = [...document.querySelectorAll("#tabellaReportProdotti tbody input.input-inventario-reale")];
-  const conteggioMappa = {};
-  const vociRiepilogo = [];
-
-  inputs.forEach(inp => {
-    const idProd = inp.dataset.prodId;
-    const prod = prodotti.find(x => x.id === idProd);
-    if (!prod) return;
-    const reale = Math.max(0, parseInt(inp.value, 10) || 0);
-    conteggioMappa[idProd] = reale;
-    const rigaDati = dati.righe.find(r => r.prod.id === idProd);
-    const diffPz = rigaDati ? (reale - rigaDati.residuoTeorico) : 0;
-    if (diffPz !== 0) vociRiepilogo.push(`${prod.n}: ${reale} pz (${diffPz > 0 ? "+" : ""}${diffPz})`);
-  });
-
-  if (!bozzePerBarca[bUpper]) {
-    bozzePerBarca[bUpper] = { operatore: "", data: dataGlobaleCassa, meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false, stock: {}, stockIniziale: {}, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {} };
-  }
-  bozzePerBarca[bUpper].contaReale = { ...conteggioMappa };
-  bozzePerBarca[bUpper].contaRealeSalvata = { ...conteggioMappa };
-  bozzePerBarca[bUpper].stockIniziale = {
-    ...(bozzePerBarca[bUpper].stockIniziale || {}),
-    ...conteggioMappa
-  };
-
-  const dataConta = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const contaId = Date.now();
-  storicoConteggi.unshift({
-    id: contaId,
-    data: dataConta,
-    barca: bUpper,
-    totaleRealePz: dati.contaRealeTot,
-    totaleTeoricoPz: dati.residuoTeoricoTot,
-    diffQuadraturaEur: dati.diffQuadraturaEur,
-    dettaglio: vociRiepilogo.join(" | ") || "Nessuno scarto rispetto al presunto"
-  });
+  let totRealePz = 0, totPresuntoPz = 0, valReale = 0, valDiff = 0;
+  const righeSalv = [];
 
   prodotti.forEach(p => {
-    p.qtaPass = 0; p.qtaPen = 0; p.qtaBuo = 0; p.qtaComando = 0;
-    if (bozzePerBarca[bUpper].vendite) {
-      bozzePerBarca[bUpper].vendite[p.id] = { qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0 };
-    }
-    const valReale = conteggioMappa[p.id] !== undefined ? conteggioMappa[p.id] : p.stock;
-    impostaStockBarcaProdotto(bUpper, p.id, valReale, true);
+    const r = calcolaResiduoBarcaProdotto(barca, p, true);
+    const presunto = r.residuoTeorico;
+    const reale = bozzePerBarca[bUpper].contaReale[p.id] !== undefined
+      ? Math.max(0, parseInt(bozzePerBarca[bUpper].contaReale[p.id], 10) || 0)
+      : presunto;
+    const diffPz = reale - presunto;
+    const prezzoRif = p.p > 0 ? p.p : (p.pen > 0 ? p.pen : (parseFloat(p.prezzoBuo) || 0));
+
+    bozzePerBarca[bUpper].contaReale[p.id] = reale;
+    bozzePerBarca[bUpper].contaRealeSalvata[p.id] = reale;
+    bozzePerBarca[bUpper].stockIniziale[p.id] = reale;
+    bozzePerBarca[bUpper].stock[p.id] = reale;
+
+    totRealePz += reale; totPresuntoPz += presunto;
+    valReale += reale * prezzoRif; valDiff += diffPz * prezzoRif;
+    if (diffPz !== 0) righeSalv.push(`${p.n}: ${reale} pz (${diffPz > 0 ? `+${diffPz}` : diffPz})`);
   });
 
-  cronologiaBattute = [];
-  salvaDatiLocali();
+  const dataConta = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
+  storicoConteggi.unshift({
+    id: Date.now(), data: dataConta, barca, totRealePz, totPresuntoPz,
+    diffPz: totRealePz - totPresuntoPz, valReale: Number(valReale.toFixed(2)),
+    valDiff: Number(valDiff.toFixed(2)), dettaglio: righeSalv.join(" • ") || "Nessuno scarto"
+  });
+
   caricaBozzaBarcaCorrente();
+  salvaDatiLocali();
   aggiornaReportProdotti();
   renderizzaTabellaModificaStock();
   renderizzaStoricoConteggi();
   aggiornaCardScorteLampeggiante();
-  mostraAvviso(`💾 Conta reale salvata per ${bUpper} (${dati.contaRealeTot} pz totali).`);
+  mostraAvviso(`💾 Conta reale applicata su ${barca} (${totRealePz} pz).`);
 }
 
 function renderizzaStoricoConteggi() {
   const cont = document.getElementById("listaStoricoConteggi");
   if (!cont) return;
-  if (!storicoConteggi.length) {
-    cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessun conteggio reale salvato.</div>`;
-    return;
-  }
+  if (!storicoConteggi.length) { cont.innerHTML = `<div style="color:var(--text-muted); font-size:0.74rem;">Nessun conteggio reale salvato.</div>`; return; }
   cont.innerHTML = storicoConteggi.map(c => `
     <div class="storico-item">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <div><b>${c.barca}</b> (${c.data}) • Reale: <b>${c.totaleRealePz} pz</b> (Presunto: ${c.totaleTeoricoPz} pz)</div>
-        <button type="button" class="del-btn" onclick="eliminaConteggioStorico(${c.id})">X</button>
-      </div>
+      <div><b>${c.barca}</b> (${c.data}) • Reale: <b>${c.totRealePz} pz</b> (€${Number(c.valReale || 0).toFixed(2)}) • Diff: <b>${c.diffPz >= 0 ? `+${c.diffPz}` : c.diffPz} pz</b></div>
       <div style="color:var(--text-muted); margin-top:2px;">${c.dettaglio}</div>
     </div>
   `).join("");
 }
 
-function eliminaConteggioStorico(id) {
-  storicoConteggi = storicoConteggi.filter(c => c.id !== id);
-  salvaDatiLocali();
-  renderizzaStoricoConteggi();
-}
-
-function svuotaStoricoConteggi() {
-  storicoConteggi = [];
-  salvaDatiLocali();
-  renderizzaStoricoConteggi();
-}
-
-function renderizzaSchedaProdotti() {
-  const tbody = document.querySelector("#tabellaListinoProdotti tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  prodotti.forEach(p => {
-    const optsCat = categorie.map(c => `<option value="${c}" ${c === (p.cat || p.n) ? "selected" : ""}>${c}</option>`).join("");
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><span>${p.i}</span> <b>${p.n}</b></td>
-      <td><select class="sel-cat-prod" data-id="${p.id}" style="font-size:0.72rem; padding:4px;">${optsCat}</select></td>
-      <td><input type="number" step="0.50" min="0" class="input-inventario-reale inp-p-pass" data-id="${p.id}" value="${p.p}"></td>
-      <td><input type="number" step="0.50" min="0" class="input-inventario-reale inp-p-pen" data-id="${p.id}" value="${p.pen}"></td>
-      <td><input type="number" step="0.50" min="0" class="input-inventario-reale inp-p-buo" data-id="${p.id}" value="${parseFloat(p.prezzoBuo) || 0}"></td>
-      <td><button type="button" class="btn btn-success" style="padding:4px 8px; min-height:30px; font-size:0.7rem;" onclick="salvaRigaListinoProdotto('${p.id}')">Salva</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function salvaRigaListinoProdotto(idProd) {
-  const prod = prodotti.find(x => x.id === idProd);
-  if (!prod) return;
-  const selCat = document.querySelector(`select.sel-cat-prod[data-id="${idProd}"]`);
-  const inpPass = document.querySelector(`input.inp-p-pass[data-id="${idProd}"]`);
-  const inpPen = document.querySelector(`input.inp-p-pen[data-id="${idProd}"]`);
-  const inpBuo = document.querySelector(`input.inp-p-buo[data-id="${idProd}"]`);
-  if (selCat) prod.cat = selCat.value;
-  if (inpPass) prod.p = Math.max(0, parseFloat(inpPass.value) || 0);
-  if (inpPen) prod.pen = Math.max(0, parseFloat(inpPen.value) || 0);
-  if (inpBuo) prod.prezzoBuo = Math.max(0, parseFloat(inpBuo.value) || 0);
-  salvaDatiLocali();
-  generaListaProdottiCassa();
-  filtraProdottiCassa();
-  calcolaTotaleCassa();
-  aggiornaReportProdotti();
-  mostraAvviso(`✅ Listino aggiornato per ${prod.n}`);
-}
+function svuotaStoricoConteggi() { storicoConteggi = []; salvaDatiLocali(); renderizzaStoricoConteggi(); }
 
 function aggiungiNuovoProdottoCatalogo() {
   const nome = (document.getElementById("txtNuovoProdNome")?.value || "").trim();
   const nuovaCat = (document.getElementById("txtNuovaCatNome")?.value || "").trim();
-  const catSel = document.getElementById("selectNuovoProdCat")?.value || "";
+  const catSel = document.getElementById("selectNuovoProdCat")?.value || categorie[0] || "Generale";
   const icona = (document.getElementById("txtNuovoProdIcona")?.value || "🆕").trim() || "🆕";
-  const prezzo = Math.max(0, parseFloat(document.getElementById("txtNuovoProdPrezzo")?.value) || 0);
-  const stockInit = Math.max(0, parseInt(document.getElementById("txtNuovoProdStock")?.value, 10) || 0);
+  const prezzo = parseFloat(document.getElementById("txtNuovoProdPrezzo")?.value) || 0;
+  const stock = Math.max(0, parseInt(document.getElementById("txtNuovoProdStock")?.value || "20", 10) || 0);
 
-  let catFinale = catSel;
+  let categoriaFinale = catSel;
   if (nuovaCat) {
-    if (!categorie.includes(nuovaCat)) categorie.push(nuovaCat);
-    catFinale = nuovaCat;
+    if (!categorie.some(c => c.toLowerCase() === nuovaCat.toLowerCase())) categorie.push(nuovaCat);
+    categoriaFinale = categorie.find(c => c.toLowerCase() === nuovaCat.toLowerCase()) || nuovaCat;
   }
 
-  if (!nome && nuovaCat) {
+  if (!nome) {
     popolaSelectCategorie();
     renderizzaSchedaProdotti();
     salvaDatiLocali();
-    document.getElementById("txtNuovaCatNome").value = "";
-    mostraAvviso(`📂 Categoria "${nuovaCat}" creata.`);
+    mostraAvviso(`📂 Categoria "${categoriaFinale}" salvata.`);
     return;
   }
 
-  if (!nome) { mostraAvviso("Inserisci il nome del prodotto."); return; }
-  const id = `custom_${Date.now()}`;
-  const catProdotto = catFinale || nome;
-  if (!categorie.includes(catProdotto)) categorie.push(catProdotto);
+  const baseId = nome.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "pr";
+  let uniqueId = baseId, counter = 1;
+  while (prodotti.some(p => p.id === uniqueId)) { uniqueId = `${baseId}${counter++}`; }
 
-  prodotti.push({
-    id, n: nome, i: icona, p: prezzo, pen: prezzo,
-    qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0,
-    prezzoBuo: prezzo, stock: stockInit, cat: catProdotto
-  });
-
+  prodotti.push({ id: uniqueId, n: nome, i: icona, p: prezzo, pen: prezzo, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: prezzo, stock, cat: categoriaFinale });
   const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  impostaStockInizialeBarcaProdotto(barca, id, stockInit);
+  impostaStockBarcaProdotto(barca, uniqueId, stock, true);
 
   document.getElementById("txtNuovoProdNome").value = "";
   document.getElementById("txtNuovaCatNome").value = "";
   document.getElementById("txtNuovoProdPrezzo").value = "";
   document.getElementById("txtNuovoProdStock").value = "";
 
+  salvaDatiLocali();
   popolaSelectCategorie();
   generaListaProdottiCassa();
   filtraProdottiCassa();
   renderizzaSchedaProdotti();
-  renderizzaTabellaModificaStock();
   aggiornaReportProdotti();
-  aggiornaCardScorteLampeggiante();
-  salvaDatiLocali();
-  mostraAvviso(`➕ Prodotto "${nome}" aggiunto.`);
+  renderizzaTabellaModificaStock();
+  mostraAvviso(`✅ Prodotto "${nome}" aggiunto in "${categoriaFinale}".`);
 }
 
 function ripristinaListinoDefault() {
@@ -4444,134 +4799,225 @@ function ripristinaListinoDefault() {
   popolaSelectCategorie();
   caricaBozzaBarcaCorrente();
   renderizzaSchedaProdotti();
-  renderizzaTabellaModificaStock();
   aggiornaReportProdotti();
-  mostraAvviso("↩️ Listino ripristinato ai valori predefiniti.");
+  renderizzaTabellaModificaStock();
+  mostraAvviso("↩️ Listino e categorie ripristinati.");
 }
 
-function generaDocumentoPdfInventarioBlob(barca) {
-  const jsPDFClass = window.jspdf && window.jspdf.jsPDF;
-  if (!jsPDFClass) return null;
-  const dati = getDatiInventarioBarca(barca);
-  const dataDoc = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const doc = new jsPDFClass({ orientation: "portrait", unit: "mm", format: "a4" });
+function renderizzaSchedaProdotti() {
+  const tbody = document.querySelector("#tabellaListinoProdotti tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  prodotti.forEach(p => {
+    const tr = document.createElement("tr");
+    const optionsCat = categorie.map(c => `<option value="${c}" ${c === (p.cat || p.n) ? "selected" : ""}>${c}</option>`).join("");
+    tr.innerHTML = `
+      <td><b>${p.i} ${p.n}</b></td>
+      <td><select class="listino-cat" style="font-size:0.72rem; padding:4px;">${optionsCat}</select></td>
+      <td><input type="number" step="0.50" min="0" class="input-inventario-reale listino-pass" value="${p.p}"></td>
+      <td><input type="number" step="0.50" min="0" class="input-inventario-reale listino-pen" value="${p.pen}"></td>
+      <td><input type="number" step="0.50" min="0" class="input-inventario-reale listino-buo" value="${p.prezzoBuo || 0}"></td>
+      <td><button type="button" class="btn-venduti-chip" onclick="salvaRigaListino('${p.id}', this)">Salva</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
 
-  doc.setFontSize(14);
-  doc.text(`REPORT INVENTARIO & SCARTO - ${barca}`, 14, 16);
-  doc.setFontSize(9.5);
-  doc.text(`Data: ${dataDoc} | Base: ${dati.stockInizialeTot} pz | Bolle: +${dati.bolleTot} pz | Spost: ${dati.spostTot >= 0 ? "+" : ""}${dati.spostTot} pz | Venduti: -${dati.vendutiTot} pz`, 14, 23);
-  doc.text(`Presunto: ${dati.residuoTeoricoTot} pz (€${dati.valorePresuntoTot.toFixed(2)}) | Conta Reale: ${dati.contaRealeTot} pz (€${dati.valoreRealeTot.toFixed(2)}) | Diff: ${dati.diffQuadraturaEur >= 0 ? "+" : ""}€${dati.diffQuadraturaEur.toFixed(2)}`, 14, 28);
+function salvaRigaListino(idProd, btn) {
+  const tr = btn.closest("tr");
+  const prod = prodotti.find(p => p.id === idProd);
+  if (!prod || !tr) return;
+  prod.cat = tr.querySelector(".listino-cat").value;
+  prod.p = Math.max(0, parseFloat(tr.querySelector(".listino-pass").value) || 0);
+  prod.pen = Math.max(0, parseFloat(tr.querySelector(".listino-pen").value) || 0);
+  prod.prezzoBuo = Math.max(0, parseFloat(tr.querySelector(".listino-buo").value) || 0);
+  salvaDatiLocali();
+  generaListaProdottiCassa();
+  filtraProdottiCassa();
+  calcolaTotaleCassa();
+  aggiornaReportProdotti();
+  mostraAvviso(`💾 Listino aggiornato per ${prod.n}`);
+}
 
-  const righeTab = dati.righe.map(r => [
-    r.prod.n, String(r.stockIniziale), `€${r.prod.p.toFixed(2)}`, `+${r.bolle}`,
-    `${r.spostNetto >= 0 ? "+" : ""}${r.spostNetto}`, `${r.residuoTeorico} pz`, `${r.contaReale} pz`,
-    `${r.diffVsPresuntoPz >= 0 ? "+" : ""}${r.diffVsPresuntoPz}`, `€${r.valoreRealeRiga.toFixed(2)}`, `€${r.vendutoEur.toFixed(2)}`
-  ]);
-
-  if (typeof doc.autoTable === "function") {
-    doc.autoTable({
-      startY: 33,
-      head: [["Prodotto", "Base", "Prz", "Bolle", "Spost.", "Presunto", "Reale", "Diff", "Val.Reale", "Vend.€"]],
-      body: righeTab,
-      styles: { fontSize: 7.5, cellPadding: 1.8 },
-      headStyles: { fillColor: [30, 41, 59] }
-    });
-  }
-
-  const fileName = `Inventario_${barca.replace(/\s+/g, "_")}_${dataDoc.replace(/\s+/g, "_")}.pdf`;
-  return { blob: doc.output("blob"), fileName, dati, dataDoc };
+function costruisciTestoRiepilogoInventario(barca, data, totRealePz, totPresuntoPz, diffPz, valReale, valDiff) {
+  return [
+    `📋 *INVENTARIO & CONTA REALE - ${barca}* (${data})`,
+    `• Rimanenza Reale: *${totRealePz} pz* (€${valReale.toFixed(2)})`,
+    `• Presunto Sistema: *${totPresuntoPz} pz*`,
+    `• Differenza: *${diffPz >= 0 ? `+${diffPz}` : diffPz} pz* (${valDiff >= 0 ? "+" : "-"}€${Math.abs(valDiff).toFixed(2)})`
+  ].join("\n");
 }
 
 function generaPDFEInviaWhatsAppConta() {
   const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  const pack = generaDocumentoPdfInventarioBlob(barca);
-  if (!pack) { mostraAvviso("Libreria PDF non disponibile in questo momento."); return; }
-  ultimoPdfInventarioGenerato = { ...pack, barca };
-  document.getElementById("infoModalPdfInventario").innerHTML = `Barca: <b>${barca}</b> (${pack.dataDoc})<br>Conta Reale: <b>${pack.dati.contaRealeTot} pz</b> • Diff: <b>${pack.dati.diffQuadraturaEur >= 0 ? "+" : ""}€${pack.dati.diffQuadraturaEur.toFixed(2)}</b>`;
+  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
+  const bUpper = String(barca || "").trim().toUpperCase();
+  const bozza = bozzePerBarca[bUpper] || bozzePerBarca[barca] || {};
+  const contaMap = (bozza.contaReale && typeof bozza.contaReale === "object") ? bozza.contaReale : {};
+
+  let totRealePz = 0, totPresuntoPz = 0, valReale = 0, valDiff = 0;
+  const righePdf = [];
+
+  prodotti.forEach(p => {
+    const r = calcolaResiduoBarcaProdotto(barca, p, true);
+    const presunto = r.residuoTeorico;
+    const reale = contaMap[p.id] !== undefined ? Math.max(0, parseInt(contaMap[p.id], 10) || 0) : presunto;
+    const diffPz = reale - presunto;
+    const prezzoRif = p.p > 0 ? p.p : (p.pen > 0 ? p.pen : (parseFloat(p.prezzoBuo) || 0));
+    const rigaValReale = reale * prezzoRif;
+    const rigaValDiff = diffPz * prezzoRif;
+
+    totRealePz += reale; totPresuntoPz += presunto;
+    valReale += rigaValReale; valDiff += rigaValDiff;
+
+    righePdf.push([p.n, String(r.stockIniziale), `+${r.bolle}`, String(r.spostNetto), String(presunto), String(reale), `${diffPz >= 0 ? `+${diffPz}` : diffPz}`, `€${rigaValReale.toFixed(2)}`]);
+  });
+
+  const diffTotPz = totRealePz - totPresuntoPz;
+  const testoRiepilogo = costruisciTestoRiepilogoInventario(barca, data, totRealePz, totPresuntoPz, diffTotPz, valReale, valDiff);
+  const nomeFile = `Inventario_${barca.replace(/\s+/g, "_")}_${data.replace(/\s+/g, "_")}.pdf`;
+
+  let pdfBlob = null, pdfFile = null;
+  try {
+    const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+    if (jsPDFCtor) {
+      const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+      doc.setFontSize(14);
+      doc.text(`Report Inventario & Conta Reale - ${barca}`, 14, 16);
+      doc.setFontSize(10);
+      doc.text(`Data: ${data} | Reale: ${totRealePz} pz (€${valReale.toFixed(2)}) | Presunto: ${totPresuntoPz} pz | Diff: ${diffTotPz >= 0 ? `+${diffTotPz}` : diffTotPz} pz`, 14, 23);
+
+      if (typeof doc.autoTable === "function") {
+        doc.autoTable({
+          startY: 28,
+          head: [["Prodotto", "Base", "Bolle", "Spost.", "Presunto", "Reale", "Diff", "Valore"]],
+          body: righePdf,
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [212, 175, 55], textColor: [15, 15, 20] }
+        });
+      }
+      pdfBlob = doc.output("blob");
+      if (typeof File !== "undefined") pdfFile = new File([pdfBlob], nomeFile, { type: "application/pdf" });
+    }
+  } catch (e) { pdfBlob = null; pdfFile = null; }
+
+  ultimoPdfInventarioGenerato = { pdfBlob, pdfFile, nomeFile, testoRiepilogo };
+  document.getElementById("infoModalPdfInventario").innerHTML = `<b>Barca:</b> ${barca} (${data})<br><b>Rimanenza Reale:</b> ${totRealePz} pz (€${valReale.toFixed(2)}) • <b>Diff:</b> ${diffTotPz >= 0 ? `+${diffTotPz}` : diffTotPz} pz`;
   document.getElementById("modalPdfInventario").classList.add("open");
 }
 
 function chiudiModalPdfInventario() { document.getElementById("modalPdfInventario").classList.remove("open"); }
-function scaricaPdfInventarioLocale() {
-  if (!ultimoPdfInventarioGenerato) return;
-  const url = URL.createObjectURL(ultimoPdfInventarioGenerato.blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = ultimoPdfInventarioGenerato.fileName;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  mostraAvviso("📥 PDF scaricato.");
-}
+
 async function condividiPdfInventarioNativo() {
   if (!ultimoPdfInventarioGenerato) return;
-  const file = new File([ultimoPdfInventarioGenerato.blob], ultimoPdfInventarioGenerato.fileName, { type: "application/pdf" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ title: ultimoPdfInventarioGenerato.fileName, files: [file] }); return; } catch (e) {}
+  const { pdfFile, testoRiepilogo } = ultimoPdfInventarioGenerato;
+  if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    try {
+      await navigator.share({ title: ultimoPdfInventarioGenerato.nomeFile, text: testoRiepilogo, files: [pdfFile] });
+      chiudiModalPdfInventario();
+      return;
+    } catch (e) {}
   }
   scaricaPdfInventarioLocale();
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(testoRiepilogo)}`, "_blank");
+  chiudiModalPdfInventario();
 }
+
+function scaricaPdfInventarioLocale() {
+  if (!ultimoPdfInventarioGenerato || !ultimoPdfInventarioGenerato.pdfBlob) { mostraAvviso("PDF non disponibile."); return; }
+  const url = URL.createObjectURL(ultimoPdfInventarioGenerato.pdfBlob);
+  const a = document.createElement("a");
+  a.href = url; a.download = ultimoPdfInventarioGenerato.nomeFile;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  mostraAvviso("📥 PDF scaricato sul dispositivo.");
+}
+
 function inviaSoloTestoInventarioWA() {
   if (!ultimoPdfInventarioGenerato) return;
-  const { barca, dati, dataDoc } = ultimoPdfInventarioGenerato;
-  const msg = `📋 *INVENTARIO ${barca}* (${dataDoc})\nBase: ${dati.stockInizialeTot} pz | Bolle: +${dati.bolleTot} pz | Spost: ${dati.spostTot >= 0 ? "+" : ""}${dati.spostTot} pz | Venduti: -${dati.vendutiTot} pz\nPresunto: ${dati.residuoTeoricoTot} pz (€${dati.valorePresuntoTot.toFixed(2)}) | Reale: ${dati.contaRealeTot} pz (€${dati.valoreRealeTot.toFixed(2)})\nScarto: ${dati.diffQuadraturaEur >= 0 ? "+" : ""}€${dati.diffQuadraturaEur.toFixed(2)}`;
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(ultimoPdfInventarioGenerato.testoRiepilogo)}`, "_blank");
+  chiudiModalPdfInventario();
 }
 
 function renderizzaGrafici() {
   if (typeof Chart === "undefined") return;
   const barcaFiltro = document.getElementById("filtroBarcaGrafici")?.value || "TUTTE";
-  const righe = datiIncassi.filter(d => barcaFiltro === "TUTTE" || String(d.postazione || "").trim().toUpperCase() === barcaFiltro);
-
-  const labels = righe.map(r => `${r.data} (${r.postazione})`);
-  const incassiSerie = righe.map(r => Number(((parseFloat(r.cash) || 0) + (parseFloat(r.pos) || 0)).toFixed(2)));
+  const baseFiltrata = datiIncassi.filter(d => barcaFiltro === "TUTTE" || String(d.postazione || "").trim().toUpperCase() === barcaFiltro);
+  const serie = baseFiltrata.length > 0 ? baseFiltrata : datiIncassi;
 
   const ctx1 = document.getElementById("chartAndamentoIncassi")?.getContext("2d");
   if (ctx1) {
     if (chartAndamentoInstance) chartAndamentoInstance.destroy();
     chartAndamentoInstance = new Chart(ctx1, {
       type: "line",
-      data: { labels, datasets: [{ label: "Incasso Reale (€)", data: incassiSerie, borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.2)", fill: true, tension: 0.25 }] },
+      data: {
+        labels: serie.map(d => `${d.data} (${d.postazione || ""})`),
+        datasets: [{ label: "Incasso Giornaliero (€)", data: serie.map(d => (parseFloat(d.cash) || 0) + (parseFloat(d.pos) || 0)), borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.18)", tension: 0.3, fill: true }]
+      },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#faf8f2" } } }, scales: { x: { ticks: { color: "#a39b86" } }, y: { ticks: { color: "#a39b86" } } } }
     });
   }
 
-  const conteggioProd = {};
+  const vendutiMap = new Map();
   storicoGiornate.forEach(g => {
     if (barcaFiltro !== "TUTTE" && String(g.barca || "").trim().toUpperCase() !== barcaFiltro) return;
-    (g.dettaglioPezzi || []).forEach(p => {
-      conteggioProd[p.nome] = (conteggioProd[p.nome] || 0) + (parseInt(p.tot, 10) || 0);
+    (g.dettaglioPezzi || []).forEach(item => {
+      const k = item.nome || item.id;
+      vendutiMap.set(k, (vendutiMap.get(k) || 0) + (parseInt(item.tot, 10) || 0));
     });
   });
-  const topEntries = Object.entries(conteggioProd).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const top8 = [...vendutiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
   const ctx2 = document.getElementById("chartTopProdotti")?.getContext("2d");
   if (ctx2) {
     if (chartTopProdottiInstance) chartTopProdottiInstance.destroy();
     chartTopProdottiInstance = new Chart(ctx2, {
       type: "bar",
-      data: { labels: topEntries.map(e => e[0]), datasets: [{ label: "Pezzi Venduti", data: topEntries.map(e => e[1]), backgroundColor: "#10b981" }] },
+      data: { labels: top8.map(x => x[0]), datasets: [{ label: "Pezzi Venduti", data: top8.map(x => x[1]), backgroundColor: "#d4af37" }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#faf8f2" } } }, scales: { x: { ticks: { color: "#a39b86" } }, y: { ticks: { color: "#a39b86" } } } }
     });
   }
 
-  const mediaPerBarca = {};
+  const mediaMap = new Map();
   datiIncassi.forEach(d => {
-    const b = d.postazione || "Barca";
-    if (!mediaPerBarca[b]) mediaPerBarca[b] = { tot: 0, n: 0 };
-    mediaPerBarca[b].tot += (parseFloat(d.cash) || 0) + (parseFloat(d.pos) || 0);
-    mediaPerBarca[b].n += 1;
+    const b = d.postazione || "N/D";
+    if (!mediaMap.has(b)) mediaMap.set(b, { somma: 0, count: 0 });
+    const m = mediaMap.get(b);
+    m.somma += (parseFloat(d.cash) || 0) + (parseFloat(d.pos) || 0);
+    m.count += 1;
   });
-  const barcaEntries = Object.entries(mediaPerBarca).map(([b, v]) => [b, Number((v.tot / Math.max(1, v.n)).toFixed(2))]).slice(0, 10);
+  const barcheMedia = [...mediaMap.entries()].map(([b, v]) => ({ barca: b, media: v.count > 0 ? Number((v.somma / v.count).toFixed(2)) : 0 }));
+
   const ctx3 = document.getElementById("chartMediaBarche")?.getContext("2d");
   if (ctx3) {
     if (chartMediaBarcheInstance) chartMediaBarcheInstance.destroy();
     chartMediaBarcheInstance = new Chart(ctx3, {
       type: "bar",
-      data: { labels: barcaEntries.map(e => e[0]), datasets: [{ label: "Media Incasso / Turno (€)", data: barcaEntries.map(e => e[1]), backgroundColor: "#c084fc" }] },
+      data: { labels: barcheMedia.map(x => x.barca), datasets: [{ label: "Media Incasso per Barca (€)", data: barcheMedia.map(x => x.media), backgroundColor: "#38bdf8" }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#faf8f2" } } }, scales: { x: { ticks: { color: "#a39b86" } }, y: { ticks: { color: "#a39b86" } } } }
     });
   }
 }
 
-function inizializzaApp() {
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+
+  if (action === "nav") { cambiaTab(target.dataset.tab); return; }
+  if (action === "tariffa") { selezionaTariffaTouch(target.dataset.tariffa); return; }
+  if (action === "toggleVista") { toggleVistaCassa(); return; }
+  if (action === "openScorte") { apriOrdineScorteDaCard(); return; }
+  if (action === "qta") {
+    e.stopPropagation();
+    const id = target.dataset.id;
+    const tariffa = target.dataset.tariffa || tariffaAttivaTouch;
+    const delta = parseInt(target.dataset.delta || "1", 10);
+    modificaQta(id, tariffa, delta);
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
   caricaDatiLocali();
   popolaSelectBarche();
   popolaSelectCategorie();
@@ -4583,64 +5029,8 @@ function inizializzaApp() {
   renderizzaSchedaProdotti();
   renderizzaStoricoConteggi();
   renderizzaSezioneMovimenti();
-
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchMoved = false;
-  let ultimoTapTempo = 0;
-  let ultimoTapChiave = "";
-
-  document.addEventListener("touchstart", (event) => {
-    const t = event.touches && event.touches[0];
-    if (!t) return;
-    touchStartX = t.clientX;
-    touchStartY = t.clientY;
-    touchMoved = false;
-  }, { passive: true });
-
-  document.addEventListener("touchmove", (event) => {
-    const t = event.touches && event.touches[0];
-    if (!t) return;
-    if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) {
-      touchMoved = true;
-    }
-  }, { passive: true });
-
-  document.addEventListener("click", (event) => {
-    const target = event.target?.closest("button, .btn-tariffa, .btn-qta, .btn-pos-minus, .pos-tile-touch, .nav-btn, .card-scorte-lampeggiante");
-    if (!target) return;
-
-    if (event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents) {
-      if (touchMoved) {
-        event.preventDefault();
-        event.stopPropagation();
-        touchMoved = false;
-        return;
-      }
-      const ora = Date.now();
-      const chiave = `${target.tagName}_${target.className}_${target.textContent?.slice(0, 12) || ""}`;
-      if (ora - ultimoTapTempo < 240 && ultimoTapChiave === chiave) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      ultimoTapTempo = ora;
-      ultimoTapChiave = chiave;
-    }
-
-    if (target.dataset && target.dataset.action) {
-      event.preventDefault();
-      const act = target.dataset.action;
-      if (act === "toggleVista") toggleVistaCassa();
-      else if (act === "tariffa") selezionaTariffaTouch(target.dataset.tariffa);
-      else if (act === "qta") modificaQta(target.dataset.id, target.dataset.tariffa, parseInt(target.dataset.delta, 10) || 0);
-      else if (act === "nav") cambiaTab(target.dataset.tab);
-      else if (act === "openScorte") apriOrdineScorteDaCard();
-    }
-  }, true);
-}
-
-window.addEventListener("DOMContentLoaded", inizializzaApp);
+  aggiornaCardScorteLampeggiante();
+});
 </script>
 </body>
 </html>
