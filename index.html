@@ -2217,8 +2217,67 @@ function renderizzaBoxMeseArchiviato(mese) {
   box.style.display = "block"; box.innerHTML = `🗄️ <b>Mese Archiviato (${a.mese})</b> il ${a.archiviatoIl} • Turni: <b>${a.turni}</b> • Cash+POS: <b>€${a.incasso.toFixed(2)}</b> • Netto: <b>€${a.netto.toFixed(2)}</b>`;
 }
 function eliminaRecordIncasso(idx) {
-  const r = datiIncassi[idx]; if (r?.giornataId) { const gi = storicoGiornate.findIndex(g => g.id === r.giornataId); if (gi >= 0) storicoGiornate.splice(gi, 1); }
-  datiIncassi.splice(idx, 1); salvaDatiLocali(); aggiornaTabellaIncassi(); aggiornaReportProdotti();
+  const r = datiIncassi[idx];
+  if (!r) return;
+  let barcaCoinvolta = r.postazione || "";
+  let pezziRipristinati = 0;
+  const prodottiRipristinati = [];
+
+  if (r.giornataId) {
+    const gi = storicoGiornate.findIndex(g => g.id === r.giornataId);
+    if (gi >= 0) {
+      const g = storicoGiornate[gi];
+      barcaCoinvolta = g.barca || barcaCoinvolta;
+      const bUpper = String(barcaCoinvolta || "").trim().toUpperCase();
+      const ancora = getAncoraContaReale(bUpper);
+      const incideSuPeriodoAttuale = movimentoSuccessivoAConta(g.data, g.id, ancora);
+
+      if (incideSuPeriodoAttuale && Array.isArray(g.dettaglioPezzi)) {
+        g.dettaglioPezzi.forEach(it => {
+          const prod = prodotti.find(p => voceCorrispondeAProdotto(it.id, it.nome, p));
+          if (!prod) return;
+          const sommaDet = (parseInt(it.pass, 10) || 0) + (parseInt(it.pen, 10) || 0) + (parseInt(it.buo, 10) || 0) + (parseInt(it.comando, 10) || 0);
+          const totPz = Math.max(0, sommaDet > 0 ? sommaDet : (parseInt(it.tot, 10) || 0));
+          if (totPz <= 0) return;
+
+          const residuoPrima = calcolaResiduoBarcaProdotto(bUpper, prod, true).residuoTeorico;
+          aggiornaContaRealeDaMovimento(bUpper, prod.id, totPz, residuoPrima);
+          pezziRipristinati += totPz;
+          prodottiRipristinati.push(prod);
+        });
+      }
+
+      storicoGiornate.splice(gi, 1);
+
+      if (bUpper && prodottiRipristinati.length > 0) {
+        if (!bozzePerBarca[bUpper]) bozzePerBarca[bUpper] = { operatore:"", data:dataGlobaleCassa, meteo:"☀️ Sole / Mare Calmo", cash:"", pos:"", festa:false, stock:{}, stockIniziale:{}, vendite:{}, prezziBuo:{}, contaReale:{}, contaRealeSalvata:{} };
+        bozzePerBarca[bUpper].stock = bozzePerBarca[bUpper].stock || {};
+        const barcaAttivaUpper = String(document.getElementById("selectBarca")?.value || getBarcaSalvata()).trim().toUpperCase();
+        const unici = [...new Map(prodottiRipristinati.map(p => [p.id, p])).values()];
+        unici.forEach(prod => {
+          const nuovoResiduo = calcolaResiduoBarcaProdotto(bUpper, prod, false).residuoTeorico;
+          bozzePerBarca[bUpper].stock[prod.id] = nuovoResiduo;
+          if (barcaAttivaUpper === bUpper) prod.stock = nuovoResiduo;
+        });
+      }
+    }
+  }
+
+  datiIncassi.splice(idx, 1);
+  salvaDatiLocali();
+  aggiornaTabellaIncassi();
+  aggiornaReportProdotti();
+  renderizzaTabellaModificaStock();
+  renderizzaSezioneMovimenti();
+  generaListaProdottiCassa();
+  filtraProdottiCassa();
+  aggiornaCardScorteLampeggiante();
+
+  if (pezziRipristinati > 0) {
+    mostraAvviso(`🗑️ Giornata eliminata (${barcaCoinvolta}): ${pezziRipristinati} pz ripristinati in Presunto e Conta Reale.`);
+  } else {
+    mostraAvviso("🗑️ Giornata eliminata.");
+  }
 }
 function aggiornaTabellaIncassi() {
   const tbody = document.querySelector("#tabellaIncassi tbody"); if (!tbody) return;
