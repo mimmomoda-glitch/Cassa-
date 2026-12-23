@@ -49,70 +49,6 @@ body.light-theme {
   --comando-color: #be123c;
   background-image: none;
 }
-body.light-theme .container {
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-  border-color: #cbd5e1;
-}
-body.light-theme h2, body.light-theme h3 { color: #0f172a; }
-body.light-theme .sticky-cassa-header {
-  background: rgba(255, 255, 255, 0.97);
-  border-color: #111827;
-}
-body.light-theme .card-totale {
-  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-  border-color: #111827;
-}
-body.light-theme .card-totale .label { color: #111827; }
-body.light-theme .card-totale .amount { color: #09090b; }
-body.light-theme .card-totale .details { color: #1f2937; }
-body.light-theme .pos-tile-touch {
-  background: #ffffff;
-  border-color: #cbd5e1;
-}
-body.light-theme .pos-tile-touch.has-qty {
-  background: #e2e8f0;
-  border-color: #111827;
-}
-body.light-theme .pos-tile-price {
-  background: #111827;
-  color: #ffffff;
-  border-color: #111827;
-}
-body.light-theme .pos-pill-pass { background: #1f2937; color: #ffffff; border: 1px solid #111827; }
-body.light-theme .pos-pill-pen { background: #ffedd5; color: #9a3412; border: 1px solid #ea580c; }
-body.light-theme .pos-pill-buo { background: #ede9fe; color: #5b21b6; border: 1px solid #7c3aed; }
-body.light-theme .pos-pill-cmd { background: #ffe4e6; color: #9f1239; border: 1px solid #e11d48; }
-body.light-theme .btn-pos-minus { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
-body.light-theme .btn-tariffa.active-Pass { background: #111827; border-color: #09090b; color: #ffffff; }
-body.light-theme .btn-tariffa.active-Pen { background: #ffedd5; border-color: #c2410c; color: #9a3412; }
-body.light-theme .btn-tariffa.active-Buo { background: #ede9fe; border-color: #6d28d9; color: #5b21b6; }
-body.light-theme .btn-tariffa.active-Comando { background: #ffe4e6; border-color: #be123c; color: #9f1239; }
-body.light-theme .cat-badge { background: #e2e8f0; color: #111827; border-color: #334155; }
-body.light-theme .stock-ok, body.light-theme .badge-plus { background: #d1fae5; color: #065f46; border: 1px solid #059669; }
-body.light-theme .stock-low, body.light-theme .badge-ammanco { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
-body.light-theme .badge-ok { background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; }
-body.light-theme .btn-venduti-chip { background: #e2e8f0; color: #111827; border-color: #111827; }
-body.light-theme .btn-primary { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
-body.light-theme .btn-warning { background: linear-gradient(135deg, #334155, #111827); color: #ffffff; }
-body.light-theme .sub-tab-btn.active { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
-body.light-theme .sezione-operativa-title { color: #111827; }
-body.light-theme .info-box-inventario { background: #f1f5f9; border-color: #334155; color: #0f172a; }
-body.light-theme .card-scorte-lampeggiante { color: #ffffff; }
-body.light-theme #cardBattutoVsIncasso,
-body.light-theme #cardCompensazioneInventariale {
-  background: #ffffff !important;
-  border-color: #111827 !important;
-}
-body.light-theme #cardBattutoVsIncasso span[style*="color:#f8e7a1"],
-body.light-theme #cardCompensazioneInventariale span[style*="color:#f8e7a1"] {
-  color: #111827 !important;
-}
-body.light-theme .btn-qta { background: #ffffff; color: #111827; border-color: #111827; }
-body.light-theme .btn-qta.plus { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
-body.light-theme th { background: #e2e8f0; color: #0f172a; }
-body.light-theme .btn-secondary { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
-body.light-theme .nav-btn.active { background: #111827; color: #ffffff; border-color: #09090b; }
-body.light-theme input, body.light-theme select, body.light-theme textarea { border-color: #94a3b8; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(17, 24, 39, 0.2); }
 html, body { overflow-x: hidden; max-width: 100vw; }
 body {
@@ -133,8 +69,9 @@ button, input, select, textarea { touch-action: manipulation; }
   border: 1px solid rgba(212, 175, 55, 0.32); border-radius: 14px; padding: 12px 10px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(243, 229, 171, 0.08);
 }
-@media (min-width: 420px) { .container { padding: 12px; } }
+body.light-theme .container { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border-color: #cbd5e1; }
 h2, h3 { margin-top: 0; color: var(--gold-light); }
+body.light-theme h2, body.light-theme h3 { color: #0f172a; }
 .title-centered { font-size: 1.02rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; width: 100%; }
 @media (min-width: 680px) { .settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -144,41 +81,48 @@ input, select, textarea {
   background: var(--input-bg); color: var(--text); border: 1px solid #3a3220;
   border-radius: 8px; padding: 8px 9px; font-size: 0.86rem; outline: none; width: 100%; min-width: 0;
 }
+body.light-theme input, body.light-theme select, body.light-theme textarea { border-color: #94a3b8; }
 input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2); }
 .sticky-cassa-header {
   position: sticky; top: calc(4px + var(--safe-top)); z-index: 40; background: rgba(10, 10, 14, 0.97);
   border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 8px; margin-bottom: 10px; backdrop-filter: blur(8px);
 }
+body.light-theme .sticky-cassa-header { background: rgba(255, 255, 255, 0.97); border-color: #111827; }
 .card-totale { background: linear-gradient(135deg, #17140d 0%, #2b2312 55%, #16130c 100%); border: 1px solid #d4af37; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+body.light-theme .card-totale { background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%); border-color: #111827; }
 .card-totale .label { font-size: 0.68rem; color: #e6c86e; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+body.light-theme .card-totale .label { color: #111827; }
 .card-totale .amount { font-size: 1.45rem; font-weight: 900; color: #f8e7a1; }
+body.light-theme .card-totale .amount { color: #09090b; }
 .card-totale .details { font-size: 0.72rem; color: #e5dcc5; margin-top: 2px; }
+body.light-theme .card-totale .details { color: #1f2937; }
 .tariffa-selector-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
 .btn-tariffa { background: var(--subcard-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 4px; min-height: 40px; font-size: 0.75rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .btn-tariffa.active-Pass { background: rgba(212, 175, 55, 0.25); border-color: #d4af37; color: #f8e7a1; }
 .btn-tariffa.active-Pen { background: rgba(251, 146, 60, 0.25); border-color: var(--pen-color); color: #fdba74; }
 .btn-tariffa.active-Buo { background: rgba(192, 132, 252, 0.25); border-color: var(--buono-color); color: #d8b4fe; }
 .btn-tariffa.active-Comando { background: rgba(244, 63, 94, 0.25); border-color: var(--comando-color); color: #fda4af; }
-@keyframes pulseScorte {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 0 14px rgba(239, 68, 68, 0.25); border-color: #ef4444; background: linear-gradient(135deg, rgba(127, 29, 29, 0.52) 0%, rgba(24, 24, 32, 0.96) 100%); }
-  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.08), 0 0 24px rgba(245, 158, 11, 0.45); border-color: #fbbf24; background: linear-gradient(135deg, rgba(153, 27, 27, 0.72) 0%, rgba(30, 24, 18, 0.98) 100%); }
-}
-.card-scorte-lampeggiante { display: none; width: 100%; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; border: 1px solid #ef4444; animation: pulseScorte 1.3s infinite ease-in-out; text-align: left; color: #fff; }
+body.light-theme .btn-tariffa.active-Pass { background: #111827; border-color: #09090b; color: #ffffff; }
+body.light-theme .btn-tariffa.active-Pen { background: #ffedd5; border-color: #c2410c; color: #9a3412; }
+body.light-theme .btn-tariffa.active-Buo { background: #ede9fe; border-color: #6d28d9; color: #5b21b6; }
+body.light-theme .btn-tariffa.active-Comando { background: #ffe4e6; border-color: #be123c; color: #9f1239; }
 .sezione-operativa-top { background: var(--subcard-bg); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 12px; padding: 9px; margin-bottom: 10px; }
 .sezione-operativa-title { font-size: 0.72rem; font-weight: 800; color: #e6c86e; text-transform: uppercase; margin-bottom: 6px; }
-.cat-badge { display: inline-block; font-size: 0.64rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: rgba(212, 175, 55, 0.16); color: #f3e5ab; border: 1px solid rgba(212, 175, 55, 0.4); margin-left: 4px; }
+body.light-theme .sezione-operativa-title { color: #111827; }
 .prodotti-lista-touch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; width: 100%; }
 @media (min-width: 640px) { .prodotti-lista-touch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .prodotti-lista-touch.pos-grid-mode { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pos-tile-touch {
   background: linear-gradient(160deg, #181820 0%, #111116 100%); border: 1px solid #38311f; border-radius: 12px; padding: 8px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 6px; cursor: pointer;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-height: 108px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px; cursor: pointer; user-select: none; min-height: 108px;
 }
+body.light-theme .pos-tile-touch { background: #ffffff; border-color: #cbd5e1; }
 .pos-tile-touch.has-qty { border-color: #d4af37; background: linear-gradient(160deg, rgba(212, 175, 55, 0.16) 0%, #141318 100%); }
+body.light-theme .pos-tile-touch.has-qty { background: #e2e8f0; border-color: #111827; }
 .pos-tile-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
 .pos-tile-icon { font-size: 1.35rem; line-height: 1; }
 .pos-tile-price { font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 7px; background: rgba(212, 175, 55, 0.16); color: #f8e7a1; border: 1px solid rgba(212, 175, 55, 0.35); white-space: nowrap; }
+body.light-theme .pos-tile-price { background: #111827; color: #ffffff; border-color: #111827; }
 .pos-tile-name { font-size: 0.78rem; font-weight: 800; line-height: 1.2; color: var(--text); word-break: break-word; }
 .pos-tile-footer { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: auto; }
 .pos-tile-badges { display: flex; flex-wrap: wrap; gap: 3px; font-size: 0.62rem; font-weight: 800; }
@@ -193,25 +137,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .prod-title { font-weight: 800; font-size: 0.86rem; }
 .prod-meta { font-size: 0.7rem; color: var(--text-muted); }
 .prod-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; width: 100%; }
-.qta-col-dettaglio { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); min-width: 0; }
+.qta-col-dettaglio { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); }
 .qta-col-label { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; }
 .qta-col-btns { display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; }
-.btn-qta { width: 28px; height: 32px; border-radius: 7px; border: 1px solid #4a3f28; background: var(--input-bg); color: var(--gold-light); font-weight: 900; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.btn-qta { width: 28px; height: 32px; border-radius: 7px; border: 1px solid #4a3f28; background: var(--input-bg); color: var(--gold-light); font-weight: 900; font-size: 0.95rem; cursor: pointer; }
 .btn-qta.plus { background: linear-gradient(135deg, #d4af37, #b38b22); border-color: #f3e5ab; color: #0b0b0e; }
 .qta-val { min-width: 18px; text-align: center; font-weight: 900; font-size: 0.82rem; }
-.riepilogo-prechiusura { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; margin-bottom: 10px; font-size: 0.76rem; }
 .actions-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
 .btn-full { grid-column: span 2; }
-.btn { border: none; border-radius: 9px; padding: 9px 10px; min-height: 42px; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+.btn { border: none; border-radius: 9px; padding: 9px 10px; min-height: 42px; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .btn-primary { background: linear-gradient(135deg, #d4af37, #aa821c); color: #09090b; border: 1px solid rgba(243, 229, 171, 0.45); }
 .btn-success { background: var(--success); }
 .btn-warning { background: linear-gradient(135deg, #f3e5ab, #d4af37); color: #09090b; }
 .btn-danger { background: var(--danger); }
 .btn-secondary { background: #26262f; color: #f3e5ab; border: 1px solid #3f3826; }
-.storico-section { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-top: 10px; }
-.storico-item { border-bottom: 1px solid var(--border); padding: 6px 0; font-size: 0.74rem; word-break: break-word; }
+body.light-theme .btn-primary { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; }
+body.light-theme .btn-warning { background: linear-gradient(135deg, #334155, #111827); color: #ffffff; }
+body.light-theme .btn-secondary { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+.riepilogo-prechiusura, .storico-section, .backup-section { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 10px; }
+.storico-item { border-bottom: 1px solid var(--border); padding: 6px 0; font-size: 0.74rem; }
 .storico-item:last-child { border-bottom: none; }
-.backup-section { margin-bottom: 10px; padding: 8px 9px; background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; }
 .backup-title { font-size: 0.74rem; font-weight: 800; margin-bottom: 6px; }
 .backup-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 .month-selector-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -220,35 +165,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
   .cards-incassi { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .kpi-container { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.card-stat, .kpi-box { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-width: 0; }
+.card-stat, .kpi-box { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
 .card-stat span, .kpi-box span { display: block; font-size: 0.68rem; color: var(--text-muted); }
 .card-stat strong, .kpi-box strong { font-size: 0.95rem; font-weight: 900; }
 .sub-tabs-report { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 .sub-tab-btn { background: var(--subcard-bg); color: var(--text-muted); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; min-height: 38px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
 .sub-tab-btn.active { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; border-color: #f3e5ab; }
-.info-box-inventario { background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 8px 10px; font-size: 0.74rem; margin-bottom: 10px; line-height: 1.45; }
-.table-responsive { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--border); }
-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.74rem; }
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--border); }
+table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.74rem; }
 th, td { padding: 6px 7px; border-bottom: 1px solid var(--border); text-align: left; }
 th { background: #17161c; color: #e6c86e; font-weight: 800; }
-.input-inventario-reale { width: 80px; padding: 5px 6px; font-size: 0.76rem; }
+body.light-theme th { background: #e2e8f0; color: #0f172a; }
+.input-inventario-reale { width: 72px; padding: 5px 6px; font-size: 0.76rem; }
 .stock-badge, .badge-diff { padding: 2px 6px; border-radius: 6px; font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
 .stock-ok, .badge-plus { background: rgba(16, 185, 129, 0.2); color: #34d399; }
 .stock-low, .badge-ammanco { background: rgba(239, 68, 68, 0.22); color: #f87171; }
 .badge-ok { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; }
 .btn-venduti-chip { background: rgba(212, 175, 55, 0.16); color: #f3e5ab; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 7px; padding: 5px 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-.del-btn { background: var(--danger); color: white; border: none; border-radius: 6px; padding: 5px 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-.chart-container { position: relative; height: 230px; background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 10px; width: 100%; }
-.box-voci-ambigue { background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; border-radius: 10px; padding: 8px; margin-bottom: 10px; display: none; }
-.riga-voce-ambigua { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
-.promemoria-row-card { background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 7px; display: flex; flex-direction: column; gap: 6px; }
-.promemoria-row-card.attivo { border-color: rgba(212, 175, 55, 0.65); background: linear-gradient(160deg, rgba(212, 175, 55, 0.09) 0%, var(--subcard-bg) 100%); }
-.promemoria-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-@media (min-width: 640px) { .promemoria-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.promemoria-box-qta { border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: rgba(0, 0, 0, 0.25); }
-.promemoria-stepper { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
-.promemoria-stepper .btn-qta { width: 30px; height: 32px; flex-shrink: 0; }
-.promemoria-stepper input { text-align: center; padding: 5px 4px; font-size: 0.84rem; font-weight: 800; }
+body.light-theme .btn-venduti-chip { background: #e2e8f0; color: #111827; border-color: #111827; }
+.del-btn { background: var(--danger); color: white; border: none; border-radius: 6px; padding: 5px 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+.chart-container { position: relative; height: 230px; background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 10px; }
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); border-top: 1px solid rgba(212, 175, 55, 0.35);
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 100;
@@ -256,73 +192,50 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
 }
 .nav-btn { background: transparent; color: var(--text-muted); border: none; border-radius: 8px; padding: 6px 2px; min-height: 48px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .nav-btn.active { color: #f8e7a1; background: rgba(212, 175, 55, 0.2); border: 1px solid rgba(212, 175, 55, 0.35); }
+body.light-theme .nav-btn.active { background: #111827; color: #ffffff; border-color: #09090b; }
 .save-indicator { position: fixed; top: calc(8px + var(--safe-top)); right: calc(8px + var(--safe-right)); z-index: 3000; background: rgba(16, 185, 129, 0.92); color: white; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
 .save-indicator.show { opacity: 1; }
 .toast-message { position: fixed; bottom: calc(68px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 3000; background: #121217; color: #f8e7a1; border: 1px solid #d4af37; font-size: 0.75rem; font-weight: 700; padding: 8px 14px; border-radius: 10px; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; max-width: min(92vw, 480px); text-align: center; }
 .toast-message.show { opacity: 1; }
-.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 2000; align-items: center; justify-content: center; padding: calc(10px + var(--safe-top)) calc(8px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 2000; align-items: center; justify-content: center; padding: 10px; }
 .modal-backdrop.open { display: flex; }
-@media print {
-  .bottom-nav, .backup-section, .sezione-operativa-top, #btnToggleVistaCassa, .card-scorte-lampeggiante, .save-indicator, .toast-message { display: none !important; }
-  body { padding: 0; background: #fff; color: #000; }
-  .container { box-shadow: none; border-color: #ccc; background: #fff; color: #000; }
-}
+@media print { .bottom-nav, .backup-section, .sezione-operativa-top, #btnToggleVistaCassa, .save-indicator, .toast-message { display: none !important; } body { padding: 0; background: #fff; color: #000; } }
 </style>
 </head>
 <body>
-
 <div id="saveIndicator" class="save-indicator">✓ Salvato</div>
 <div id="toastMsg" class="toast-message"></div>
 
-<!-- SETTORE 1: CASSA -->
+<!-- 1. CASSA -->
 <div id="app-cassa" class="app-view active">
   <div class="container">
     <h2 class="title-centered">
       <span>Controllo Cassa Touch</span>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary" id="btnToggleTheme" onclick="toggleTemaApp()" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">☀️ Tema Chiaro</button>
-        <button type="button" class="btn btn-primary" id="btnToggleVistaCassa" data-action="toggleVista" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">⚡ Vista Touch Rapida</button>
+        <button type="button" class="btn btn-secondary" id="btnToggleTheme" onclick="toggleTemaApp()" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">☀️ Tema Chiaro</button>
+        <button type="button" class="btn btn-primary" id="btnToggleVistaCassa" data-action="toggleVista" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">⚡ Vista Touch Rapida</button>
       </div>
     </h2>
 
     <div class="backup-section">
       <div class="backup-title">📁 Gestione Dati e Backup JSON <span id="lblUltimoBackup" style="font-weight:500; color:#94a3b8; font-size:0.7rem;"></span></div>
       <div class="backup-buttons">
-        <button type="button" class="btn btn-secondary" style="font-size:0.72rem; padding:4px 8px; min-height:36px; flex:1;" onclick="esportaDatiJSON()">📥 Export JSON</button>
-        <button type="button" class="btn btn-primary" style="font-size:0.72rem; padding:4px 8px; min-height:36px; flex:1;" onclick="document.getElementById('inputImportJSON').click()">📤 Import JSON</button>
+        <button type="button" class="btn btn-secondary" style="font-size:0.72rem; min-height:36px; flex:1;" onclick="esportaDatiJSON()">📥 Export JSON</button>
+        <button type="button" class="btn btn-primary" style="font-size:0.72rem; min-height:36px; flex:1;" onclick="document.getElementById('inputImportJSON').click()">📤 Import JSON</button>
         <input type="file" id="inputImportJSON" accept=".json,application/json" style="display:none;" onchange="importaDatiJSON(event)">
       </div>
     </div>
 
     <div class="settings-grid">
-      <div class="settings-field">
-        <label for="selectBarca">Barca Attiva:</label>
-        <select id="selectBarca" onchange="cambiaBarcaCorrente()"></select>
-      </div>
-      <div class="settings-field">
-        <label for="txtOperatore">Addetto:</label>
-        <input type="text" id="txtOperatore" placeholder="es. Marco" oninput="salvaBozzaCassaInTempoReale()">
-      </div>
-      <div class="settings-field">
-        <label for="txtDataCassa">Data:</label>
-        <input type="text" id="txtDataCassa" placeholder="es. 13 dicembre 2026" oninput="aggiornaDataGlobale(this.value)">
-      </div>
-      <div class="settings-field">
-        <label for="selectMeteo">Meteo & Mare:</label>
-        <select id="selectMeteo" onchange="salvaBozzaCassaInTempoReale()">
-          <option value="☀️ Sole / Mare Calmo">☀️ Sole</option>
-          <option value="⛅ Nuvoloso">⛅ Nuvoloso</option>
-          <option value="🌊 Mare Mosso">🌊 Mosso</option>
-          <option value="🌧️ Pioggia / Vento">🌧️ Pioggia</option>
-        </select>
-      </div>
-      <div class="settings-field">
-        <label for="incassoCash">Cash (€):</label>
-        <input type="number" inputmode="decimal" id="incassoCash" placeholder="120.00" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaReportProdotti(); salvaBozzaCassaInTempoReale()">
-      </div>
-      <div class="settings-field">
-        <label for="incassoPos">POS (€):</label>
-        <input type="number" inputmode="decimal" id="incassoPos" placeholder="85.50" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaReportProdotti(); salvaBozzaCassaInTempoReale()">
+      <div class="settings-field"><label for="selectBarca">Barca Attiva:</label><select id="selectBarca" onchange="cambiaBarcaCorrente()"></select></div>
+      <div class="settings-field"><label for="txtOperatore">Addetto:</label><input type="text" id="txtOperatore" placeholder="es. Marco" oninput="salvaBozzaCassaInTempoReale()"></div>
+      <div class="settings-field"><label for="txtDataCassa">Data:</label><input type="text" id="txtDataCassa" placeholder="es. 13 dicembre 2026" oninput="aggiornaDataGlobale(this.value)"></div>
+      <div class="settings-field"><label for="selectMeteo">Meteo & Mare:</label><select id="selectMeteo" onchange="salvaBozzaCassaInTempoReale()"><option value="☀️ Sole / Mare Calmo">☀️ Sole</option><option value="⛅ Nuvoloso">⛅ Nuvoloso</option><option value="🌊 Mare Mosso">🌊 Mosso</option><option value="🌧️ Pioggia / Vento">🌧️ Pioggia</option></select></div>
+      <div class="settings-field"><label for="incassoCash">Cash (€):</label><input type="number" inputmode="decimal" id="incassoCash" placeholder="0.00" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale()"></div>
+      <div class="settings-field"><label for="incassoPos">POS (€):</label><input type="number" inputmode="decimal" id="incassoPos" placeholder="0.00" step="0.50" min="0" oninput="calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale()"></div>
+      <div class="settings-field" style="grid-column:span 2; flex-direction:row; align-items:center; gap:8px; background:rgba(192,132,252,0.1); padding:7px 10px; border-radius:8px; border:1px solid #c084fc;">
+        <input type="checkbox" id="chkGiornoFesta" style="width:20px; height:20px; accent-color:#c084fc;" onchange="salvaBozzaCassaInTempoReale()">
+        <label for="chkGiornoFesta" style="font-weight:bold; color:#c084fc; cursor:pointer; margin:0;">🎉 Giorno di Festa (Quota fissa €26 azzerata)</label>
       </div>
     </div>
 
@@ -333,53 +246,28 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
         <div class="details" id="dettaglioIncasso">Venduto: 0.00 € | B.Equip: 0.00 € | Comando: 0 pz</div>
         <div style="margin-top:2px;" id="boxPlusAmmanco"></div>
       </div>
-
-      <div>
-        <div style="font-size:0.65rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:3px;">Seleziona Tariffa per il click:</div>
-        <div class="tariffa-selector-grid">
-          <button type="button" class="btn-tariffa active-Pass" id="btnTariffa_Pass" data-action="tariffa" data-tariffa="Pass">🟡 Pass</button>
-          <button type="button" class="btn-tariffa" id="btnTariffa_Pen" data-action="tariffa" data-tariffa="Pen">🟠 Pend</button>
-          <button type="button" class="btn-tariffa" id="btnTariffa_Buo" data-action="tariffa" data-tariffa="Buo">🟣 Equip</button>
-          <button type="button" class="btn-tariffa" id="btnTariffa_Comando" data-action="tariffa" data-tariffa="Comando">🔴 Cmd</button>
-        </div>
+      <div class="tariffa-selector-grid">
+        <button type="button" class="btn-tariffa active-Pass" id="btnTariffa_Pass" data-action="tariffa" data-tariffa="Pass">🟡 Pass</button>
+        <button type="button" class="btn-tariffa" id="btnTariffa_Pen" data-action="tariffa" data-tariffa="Pen">🟠 Pend</button>
+        <button type="button" class="btn-tariffa" id="btnTariffa_Buo" data-action="tariffa" data-tariffa="Buo">🟣 Equip</button>
+        <button type="button" class="btn-tariffa" id="btnTariffa_Comando" data-action="tariffa" data-tariffa="Comando">🔴 Cmd</button>
       </div>
     </div>
-
-    <button type="button" id="cardScorteLampeggiante" class="card-scorte-lampeggiante" data-action="openScorte">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <div style="font-size:0.84rem; font-weight:900; color:#fef08a;">🚨 SCORTE MINIME IN ESAURIMENTO</div>
-          <div id="testoCardScorteLampeggiante" style="font-size:0.73rem; color:#fecaca; margin-top:2px;">Clicca per aprire l'ordinazione</div>
-        </div>
-        <span style="background:rgba(254,240,138,0.18); border:1px solid #fef08a; color:#fef08a; border-radius:8px; padding:5px 8px; font-size:0.7rem; font-weight:900; white-space:nowrap;">Ordina →</span>
-      </div>
-    </button>
 
     <div class="sezione-operativa-top">
       <div class="sezione-operativa-title">Azioni Operative</div>
       <div class="actions-box">
         <button type="button" class="btn btn-success" onclick="salvaGiornataInStorico()">🔒 Chiudi & Salva Giornata</button>
         <button type="button" class="btn btn-primary" onclick="inviaWhatsApp()">📲 Invia WhatsApp</button>
+        <button type="button" class="btn btn-warning" onclick="apriModalCaricoMerce('SPOSTAMENTO')">🔄 Sposta Barca</button>
         <button type="button" class="btn btn-secondary" onclick="annullaUltimaBattuta()">↩️ Annulla Ultima</button>
-        <button type="button" class="btn btn-danger" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
+        <button type="button" class="btn btn-danger btn-full" onclick="azzeraQuantitaCassa()">Azzera Vendite</button>
       </div>
     </div>
 
     <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field">
-        <label for="filtroCategoriaCassa">📂 Categoria:</label>
-        <select id="filtroCategoriaCassa" onchange="filtraProdottiCassa()">
-          <option value="TUTTE">Tutte le Categorie</option>
-        </select>
-      </div>
-      <div class="settings-field">
-        <label for="cercaProdottoCassa">🔍 Cerca Prodotto:</label>
-        <input type="text" id="cercaProdottoCassa" placeholder="Cerca prodotto..." oninput="filtraProdottiCassa()">
-      </div>
-      <div class="settings-field" style="justify-content:flex-end;">
-        <label>&nbsp;</label>
-        <button type="button" class="btn btn-secondary" style="min-height:38px;" onclick="apriModalMovimento('SPOSTAMENTO')">🔄 Sposta Barca</button>
-      </div>
+      <div class="settings-field"><label for="filtroCategoriaCassa">📂 Categoria:</label><select id="filtroCategoriaCassa" onchange="filtraProdottiCassa()"><option value="TUTTE">Tutte le Categorie</option></select></div>
+      <div class="settings-field"><label for="cercaProdottoCassa">🔍 Cerca Prodotto:</label><input type="text" id="cercaProdottoCassa" placeholder="Cerca prodotto..." oninput="filtraProdottiCassa()"></div>
     </div>
 
     <div class="prodotti-lista-touch" id="listaProdotti"></div>
@@ -387,229 +275,158 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
     <div class="riepilogo-prechiusura">
       <div style="font-weight:800; color:#e6c86e; margin-bottom:4px;">🧾 Riepilogo Battuto Prima della Chiusura</div>
       <div id="contenutoRiepilogoPreChiusura" style="color:var(--text-muted); margin-bottom:8px;">Nessun prodotto battuto al momento.</div>
-      <div class="actions-box">
-        <button type="button" class="btn btn-success btn-full" onclick="salvaGiornataInStorico()">🔒 Conferma e Salva Vendita Giornaliera</button>
-      </div>
+      <button type="button" class="btn btn-success btn-full" style="width:100%;" onclick="salvaGiornataInStorico()">🔒 Conferma e Salva Vendita Giornaliera</button>
     </div>
   </div>
 </div>
 
-<!-- SETTORE 2: INCASSI -->
+<!-- 2. INCASSI -->
 <div id="app-incassi" class="app-view">
   <div class="container">
-    <h2 class="title-centered">
-      <span>💰 Registro Incassi Mensili</span>
-      <span id="lblContatore" style="font-size:0.72rem; color:var(--text-muted);">0 record</span>
-    </h2>
-
+    <h2 class="title-centered"><span>💰 Registro Incassi Mensili</span><span id="lblContatore" style="font-size:0.72rem; color:var(--text-muted);">0 record</span></h2>
     <div class="month-selector-bar">
       <select id="selectMeseIncassi" onchange="cambiaMeseCorrente()" style="flex:1;"></select>
-      <button type="button" class="btn btn-primary" onclick="apriModalNuovoMese()" style="width:auto; min-height:38px; padding:6px 10px;">➕ Mese</button>
-      <button type="button" class="btn btn-warning" onclick="archiviaMeseCorrente()" style="width:auto; min-height:38px; padding:6px 10px;">🗄️ Archivia</button>
+      <button type="button" class="btn btn-primary" onclick="apriModalNuovoMese()" style="min-height:38px; padding:6px 10px;">➕ Mese</button>
     </div>
-
-    <div class="storico-section" id="cardBattutoVsIncasso" style="margin-top:0; margin-bottom:10px; border-color:rgba(212,175,55,0.6); background:linear-gradient(135deg, #17140d 0%, #14141a 100%);">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-        <span style="font-size:0.84rem; font-weight:900; color:#f8e7a1;">⚖️ Battuto vs Incasso Reale (Plus / Ammanco)</span>
-        <span id="badgeDiffIncassiMese"></span>
-      </div>
-      <div id="dettaglioBattutoVsIncasso" style="font-size:0.82rem; color:var(--text); line-height:1.45;"></div>
-    </div>
-
     <div class="cards-incassi">
-      <div class="card-stat"><span>Cash + POS Mese</span><strong id="lblIncasso" style="color:#f8e7a1;">€ 0.00</strong></div>
-      <div class="card-stat"><span>Media / Turno</span><strong id="lblMediaIncasso" style="color:#e6c86e;">€ 0.00</strong></div>
-      <div class="card-stat"><span>5% (Cash + POS)</span><strong id="lbl5p" style="color:#38bdf8;">€ 0.00</strong></div>
-      <div class="card-stat"><span>Fissa €26/g</span><strong id="lblFissa" style="color:#c084fc;">€ 0.00</strong></div>
+      <div class="card-stat"><span>Cash + POS Mese</span><strong id="lblIncasso">€ 0.00</strong></div>
+      <div class="card-stat"><span>Media / Turno</span><strong id="lblMediaIncasso">€ 0.00</strong></div>
+      <div class="card-stat"><span>5% (Cash + POS)</span><strong id="lbl5p">€ 0.00</strong></div>
+      <div class="card-stat"><span>Fissa €26/g</span><strong id="lblFissa">€ 0.00</strong></div>
       <div class="card-stat"><span>Netto Spettante</span><strong id="lblTotale" style="color:#34d399;">€ 0.00</strong></div>
     </div>
-
     <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field">
-        <label for="filtroBarcaIncassi">⚓ Filtra Barca:</label>
-        <select id="filtroBarcaIncassi" onchange="aggiornaTabellaIncassi()">
-          <option value="TUTTE">Tutte le Barche</option>
-        </select>
-      </div>
-      <div class="settings-field">
-        <label for="txtFiltro">🔍 Cerca Data / Barca:</label>
-        <input type="text" id="txtFiltro" placeholder="Cerca..." oninput="aggiornaTabellaIncassi()">
-      </div>
+      <div class="settings-field"><label for="filtroBarcaIncassi">⚓ Filtra Barca:</label><select id="filtroBarcaIncassi" onchange="aggiornaTabellaIncassi()"><option value="TUTTE">Tutte le Barche</option></select></div>
+      <div class="settings-field"><label for="txtFiltro">🔍 Cerca Data / Barca:</label><input type="text" id="txtFiltro" placeholder="Cerca..." oninput="aggiornaTabellaIncassi()"></div>
     </div>
-
-    <div class="table-responsive" style="margin-bottom:10px;">
+    <div class="table-responsive">
       <table id="tabellaIncassi">
-        <thead>
-          <tr><th>Data</th><th>Barca</th><th>Cash</th><th>POS</th><th>Cash+POS</th><th>Diff</th><th>WA</th><th>5%</th><th>€26/g</th><th>Netto</th><th>Del</th></tr>
-        </thead>
+        <thead><tr><th>Data</th><th>Barca</th><th>Cash</th><th>POS</th><th>Cash+POS</th><th>Diff</th><th>Mod</th><th>WA</th><th>5%</th><th>€26/g</th><th>Netto</th><th>Del</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- SETTORE 3: REPORT & MAGAZZINO -->
+<!-- 3. REPORT -->
 <div id="app-report-prodotti" class="app-view">
   <div class="container">
     <h2 class="title-centered">
       <span>📦 Report, Inventario & Magazzino</span>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-success" onclick="inviaSoloContaRealeWhatsApp()" style="width:auto; font-size:0.7rem; padding:4px 8px; min-height:34px;">📄 PDF Solo Conta</button>
-        <button type="button" class="btn btn-warning" onclick="generaPDFEInviaWhatsAppConta()" style="width:auto; font-size:0.7rem; padding:4px 8px; min-height:34px;">📄 PDF + WA Conta</button>
+        <button type="button" class="btn btn-success" onclick="inviaSoloContaRealeWhatsApp()" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">📄 PDF Solo Conta</button>
+        <button type="button" class="btn btn-warning" onclick="generaPDFEInviaWhatsAppConta()" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">📄 PDF + WA Conta</button>
       </div>
     </h2>
-
-    <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field">
-        <label for="filtroBarcaProdotti">⚓ Barca Selezionata:</label>
-        <select id="filtroBarcaProdotti" onchange="cambiaBarcaDaReport()"></select>
+    <div class="sub-tabs-report">
+      <button type="button" class="sub-tab-btn active" id="btnSubInventario" onclick="cambiaSubTabReport('inventario')">📋 Inventario</button>
+      <button type="button" class="sub-tab-btn" id="btnSubStockEdit" onclick="cambiaSubTabReport('stock')">📦 Stock Base</button>
+      <button type="button" class="sub-tab-btn" id="btnSubListino" onclick="cambiaSubTabReport('listino')">🏷️ Listino</button>
+    </div>
+    <div id="view-sub-inventario">
+      <div class="settings-grid" style="margin-bottom:8px;">
+        <div class="settings-field"><label for="filtroBarcaProdotti">⚓ Barca Selezionata:</label><select id="filtroBarcaProdotti" onchange="cambiaBarcaDaReport()"></select></div>
       </div>
-      <div class="settings-field" style="justify-content:flex-end;">
-        <label>&nbsp;</label>
-        <button type="button" class="btn btn-success" style="min-height:38px;" onclick="applicaContaFisicaInventario()">💾 Applica Conta Reale</button>
+      <div class="table-responsive" style="margin-bottom:10px;">
+        <table id="tabellaReportProdotti">
+          <thead><tr><th>Prodotto</th><th>Base</th><th>Bolle</th><th>Spost.</th><th>Presunto</th><th>Conta Reale</th><th>Diff</th><th>Valore</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn-success btn-full" style="width:100%;" onclick="applicaContaFisicaInventario()">💾 Applica Conta Reale & Aggiorna Magazzino</button>
+    </div>
+    <div id="view-sub-stock" style="display:none;">
+      <div class="settings-grid" style="margin-bottom:8px;">
+        <div class="settings-field"><label for="filtroBarcaStockEdit">⚓ Barca:</label><select id="filtroBarcaStockEdit" onchange="cambiaBarcaDaStockEdit()"></select></div>
+      </div>
+      <div class="table-responsive">
+        <table id="tabellaModificaStock">
+          <thead><tr><th>Prodotto</th><th>Base</th><th>Presunto</th><th>Modifica Base</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
-
-    <div class="storico-section" id="cardCompensazioneInventariale" style="margin-bottom:10px; border-color:rgba(212,175,55,0.65); background:linear-gradient(135deg, #17140d 0%, #14141a 100%);">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <span style="font-size:0.86rem; font-weight:900; color:#f8e7a1;">💶 Compensazione Inventariale (Saldo Netto)</span>
-        <span id="badgeEsitoSoldiPeriodo"></span>
+    <div id="view-sub-listino" style="display:none;">
+      <div class="table-responsive">
+        <table id="tabellaListinoProdotti">
+          <thead><tr><th>Prodotto</th><th>Pass (€)</th><th>Pend (€)</th><th>Equip (€)</th><th>Salva</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
-      <div id="dettaglioFormulaSoldiPeriodo" style="font-size:1.05rem; font-weight:800; line-height:1.45;"></div>
-      <div id="dettaglioQuadraturaDoppio" style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;"></div>
-    </div>
-
-    <div class="table-responsive" style="margin-bottom:10px;">
-      <table id="tabellaReportProdotti">
-        <thead><tr><th>Prodotto</th><th>Base</th><th>Prezzo</th><th>Bolle</th><th>Spost.</th><th>Presunto</th><th>Conta Reale</th><th>Diff</th><th>Valore Reale</th><th>Venduto €</th></tr></thead>
-        <tbody></tbody>
-      </table>
     </div>
   </div>
 </div>
 
-<!-- SETTORE 4: MOVIMENTI -->
+<!-- 4. MOVIMENTI -->
 <div id="app-movimenti" class="app-view">
   <div class="container">
     <h2 class="title-centered">
       <span>📜 Storico & Movimenti Merce</span>
-      <div style="display:flex; gap:4px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-success" onclick="apriModalMovimento('BOLLA')" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">📦 Bolla</button>
-        <button type="button" class="btn btn-primary" onclick="apriModalMovimento('SPOSTAMENTO')" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">🔄 Sposta</button>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" onclick="apriModalCaricoMerce('BOLLA')" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">📦 Carico Bolla</button>
+        <button type="button" class="btn btn-warning" onclick="apriModalCaricoMerce('SPOSTAMENTO')" style="font-size:0.7rem; padding:4px 8px; min-height:34px;">🔄 Sposta Barca</button>
       </div>
     </h2>
-
-    <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field">
-        <label for="filtroBarcaMovimenti">⚓ Barca:</label>
-        <select id="filtroBarcaMovimenti" onchange="renderizzaSezioneMovimenti()">
-          <option value="TUTTE">Tutte le Barche</option>
-        </select>
-      </div>
-      <div class="settings-field">
-        <label for="filtroTipoMovimento">📂 Tipo:</label>
-        <select id="filtroTipoMovimento" onchange="renderizzaSezioneMovimenti()">
-          <option value="TUTTI">Tutti</option>
-          <option value="CHIUSURE">Chiusure</option>
-          <option value="CARICHI">Carichi Bolla</option>
-          <option value="SPOSTAMENTI">Spostamenti</option>
-        </select>
-      </div>
-      <div class="settings-field">
-        <label for="cercaMovimenti">🔍 Cerca:</label>
-        <input type="text" id="cercaMovimenti" placeholder="Prodotto, bolla, barca..." oninput="renderizzaSezioneMovimenti()">
-      </div>
-    </div>
-
-    <div class="kpi-container">
-      <div class="kpi-box"><span>Giornate Chiuse</span><strong id="kpiMovChiusure">0</strong></div>
-      <div class="kpi-box"><span>Carichi Bolla</span><strong id="kpiMovCarichi" style="color:#34d399;">0</strong></div>
-      <div class="kpi-box"><span>Spostamenti Barca</span><strong id="kpiMovSpostamenti" style="color:#f3e5ab;">0</strong></div>
-      <div class="kpi-box"><span>Pezzi Movimentati</span><strong id="kpiMovPezzi" style="color:#e6c86e;">0 pz</strong></div>
-    </div>
-
-    <div id="boxChiusureMovCard" class="storico-section">
-      <h3>🔒 Registro Chiusure Giornata</h3>
-      <div id="listaChiusureMov"></div>
-    </div>
-
-    <div id="boxCarichiBollaCard" class="storico-section">
-      <h3>📦 Registro Carichi Bolla</h3>
-      <div id="listaCarichi"></div>
-    </div>
-    <div id="boxSpostamentiBarcheCard" class="storico-section">
-      <h3>🔄 Registro Spostamenti Merce Tra Barche</h3>
-      <div id="listaTrasferimenti"></div>
-    </div>
+    <div class="storico-section"><h3>📦 Registro Carichi Bolla</h3><div id="listaCarichi"></div></div>
+    <div class="storico-section"><h3>🔄 Registro Spostamenti Merce Tra Barche</h3><div id="listaTrasferimenti"></div></div>
   </div>
 </div>
 
-<!-- MODALE MOVIMENTO (BOLLA / SPOSTAMENTO) -->
-<div id="modalMovimento" class="modal-backdrop">
-  <div class="container" style="max-width:460px; margin:0;">
-    <h3 style="display:flex; justify-content:space-between; align-items:center;">
-      <span id="titoloModalMovimento">📦 Nuovo Movimento</span>
-      <button type="button" class="del-btn" onclick="chiudiModalMovimento()">Chiudi</button>
-    </h3>
+<!-- 5. GRAFICI -->
+<div id="app-grafici" class="app-view">
+  <div class="container">
+    <h2 class="title-centered">📊 Grafici Performance</h2>
     <div class="settings-grid" style="margin-bottom:8px;">
-      <div class="settings-field" style="grid-column:span 2;">
-        <label for="selectTipoMov">Tipo:</label>
-        <select id="selectTipoMov" onchange="aggiornaCampiModalMov()">
-          <option value="BOLLA">📦 Carico Bolla</option>
-          <option value="SPOSTAMENTO">🔄 Spostamento Barca</option>
-        </select>
-      </div>
-      <div id="campoBollaBarca" class="settings-field">
-        <label for="selectBarcaBolla">Barca:</label>
-        <select id="selectBarcaBolla"></select>
-      </div>
-      <div id="campoBollaNum" class="settings-field">
-        <label for="txtNumBolla">N. Bolla:</label>
-        <input type="text" id="txtNumBolla" placeholder="BOLLA-01">
-      </div>
-      <div id="campoSpostDa" class="settings-field" style="display:none;">
-        <label for="selectBarcaDa">Da Barca:</label>
-        <select id="selectBarcaDa"></select>
-      </div>
-      <div id="campoSpostA" class="settings-field" style="display:none;">
-        <label for="selectBarcaA">A Barca:</label>
-        <select id="selectBarcaA"></select>
-      </div>
-      <div class="settings-field">
-        <label for="selectProdMov">Prodotto:</label>
-        <select id="selectProdMov"></select>
-      </div>
-      <div class="settings-field">
-        <label for="txtQtaMov">Quantità (pz):</label>
-        <input type="number" min="1" id="txtQtaMov" placeholder="24">
-      </div>
+      <div class="settings-field" style="grid-column:span 2;"><label for="filtroBarcaGrafici">⚓ Filtra Grafici per Barca:</label><select id="filtroBarcaGrafici" onchange="renderizzaGrafici()"><option value="TUTTE">Tutte le Barche</option></select></div>
+    </div>
+    <div class="chart-container"><canvas id="chartAndamentoIncassi"></canvas></div>
+    <div class="chart-container"><canvas id="chartTopProdotti"></canvas></div>
+    <div class="chart-container"><canvas id="chartMediaBarche"></canvas></div>
+  </div>
+</div>
+
+<!-- MODALE CARICO BOLLA / SPOSTAMENTO -->
+<div id="modalCaricoMerce" class="modal-backdrop">
+  <div class="container" style="max-height:90dvh; overflow-y:auto; margin:0; width:100%;">
+    <h3 id="titoloModalMovimentoUnico">📦 Bolle & Spostamenti Merce</h3>
+    <div class="settings-grid">
+      <div class="settings-field" style="grid-column:span 2;"><label for="selectTipoMovimentoModal">Tipo Movimento:</label><select id="selectTipoMovimentoModal" onchange="cambiaTipoMovimentoModal()"><option value="BOLLA">📦 Carico Bolla</option><option value="SPOSTAMENTO">🔄 Sposta Barca</option></select></div>
+    </div>
+    <div id="campiModalBolla" class="settings-grid">
+      <div class="settings-field"><label>Barca Destinataria:</label><select id="selectBarcaCarico"></select></div>
+      <div class="settings-field"><label>N. Bolla:</label><input type="text" id="txtNumBolla" placeholder="BOLLA-104"></div>
+    </div>
+    <div id="campiModalSpostamento" class="settings-grid" style="display:none;">
+      <div class="settings-field"><label>Da Barca:</label><select id="selectBarcaOrigine"></select></div>
+      <div class="settings-field"><label>A Barca:</label><select id="selectBarcaDestinazione"></select></div>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-field"><label>Prodotto:</label><select id="selectProdottoCarico"></select></div>
+      <div class="settings-field"><label>Quantità:</label><input type="number" id="txtQtaCarico" min="1" placeholder="24"></div>
     </div>
     <div style="display:flex; gap:6px; margin-bottom:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="aggiungiVoceMovimentoTemp()">+ Aggiungi Voce</button>
-      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="svuotaVociMovimentoTemp()">🧹 Svuota</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="aggiungiVoceCarico()">+ Aggiungi Voce</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalCaricoMerce()">Chiudi</button>
     </div>
-    <div class="table-responsive" style="margin-bottom:8px;">
-      <table id="tabellaVociMovTemp" style="min-width:300px;">
-        <thead><tr><th>Prodotto</th><th>Pz</th><th>Del</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <button type="button" class="btn btn-success btn-full" onclick="salvaMovimentoMerce()">💾 Conferma Movimento</button>
+    <div class="table-responsive" style="margin-bottom:8px;"><table id="tabellaCaricoItems" style="min-width:300px;"><thead><tr><th>Prodotto</th><th>Qta</th><th>Del</th></tr></thead><tbody></tbody></table></div>
+    <button type="button" class="btn btn-success btn-full" style="width:100%;" id="btnConfermaMovimentoUnico" onclick="confermaMovimentoUnico()">Conferma Movimento</button>
   </div>
 </div>
 
-<!-- MODALE PDF INVENTARIO -->
-<div id="modalPdfInventario" class="modal-backdrop">
-  <div class="container" style="max-width:440px; margin:0;">
-    <h3 style="display:flex; justify-content:space-between; align-items:center;">
-      <span>📄 PDF Inventario Pronto</span>
-      <button type="button" class="del-btn" onclick="chiudiModalPdfInventario()">Chiudi</button>
-    </h3>
-    <div id="infoModalPdfInventario" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;"></div>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <button type="button" class="btn btn-success btn-full" onclick="condividiPdfInventarioNativo()">📲 Condividi File PDF su WhatsApp</button>
-      <button type="button" class="btn btn-primary btn-full" onclick="scaricaPdfInventarioLocale()">📥 Scarica PDF sul Telefono</button>
-      <button type="button" class="btn btn-secondary btn-full" onclick="inviaSoloTestoInventarioWA()">💬 Invia Riepilogo Testo su WhatsApp</button>
+<!-- MODALE MODIFICA GIORNO INCASSI -->
+<div id="modalModificaGiornata" class="modal-backdrop">
+  <div class="container" style="max-width:460px; margin:0;">
+    <h3 style="display:flex; justify-content:space-between; align-items:center;"><span>✏️ Modifica Giornata</span><button type="button" class="del-btn" onclick="chiudiModalModificaGiornata()">Chiudi</button></h3>
+    <div class="settings-grid" style="margin-bottom:10px;">
+      <div class="settings-field"><label for="editIncData">Data:</label><input type="text" id="editIncData"></div>
+      <div class="settings-field"><label for="editIncBarca">Barca:</label><select id="editIncBarca"></select></div>
+      <div class="settings-field"><label for="editIncCash">Cash (€):</label><input type="number" inputmode="decimal" step="0.50" min="0" id="editIncCash"></div>
+      <div class="settings-field"><label for="editIncPos">POS (€):</label><input type="number" inputmode="decimal" step="0.50" min="0" id="editIncPos"></div>
+      <div class="settings-field" style="grid-column:span 2; flex-direction:row; align-items:center; gap:8px;"><input type="checkbox" id="editIncFesta" style="width:20px; height:20px; accent-color:#c084fc;"><label for="editIncFesta" style="margin:0;">🎉 Giorno di Festa (Quota fissa €26 azzerata)</label></div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="salvaModificaGiornataIncassi()">💾 Salva Modifiche</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalModificaGiornata()">Annulla</button>
     </div>
   </div>
 </div>
@@ -618,10 +435,7 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
 <div id="modalNuovoMese" class="modal-backdrop">
   <div class="container" style="max-width:420px; margin:0;">
     <h3>➕ Aggiungi Mese</h3>
-    <div class="settings-field" style="margin-bottom:10px;">
-      <label for="txtNuovoMeseNome">Nome Mese:</label>
-      <input type="text" id="txtNuovoMeseNome" placeholder="Gennaio 2027">
-    </div>
+    <div class="settings-field" style="margin-bottom:10px;"><label for="txtNuovoMeseNome">Nome Mese:</label><input type="text" id="txtNuovoMeseNome" placeholder="Gennaio 2027"></div>
     <div style="display:flex; gap:6px;">
       <button type="button" class="btn btn-success" style="flex:1;" onclick="confermaNuovoMese()">Crea</button>
       <button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalNuovoMese()">Chiudi</button>
@@ -638,26 +452,8 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
 </nav>
 
 <script>
-const APP_CONFIG = {
-  defaultBoat: "TREMITI JET",
-  defaultDate: "19 dicembre 2026",
-  defaultMonth: "Dicembre 2026",
-  dailyFixedAllowance: 26,
-  commissionRate: 0.05
-};
-
-const STORAGE_KEYS = {
-  activeBoat: "cassa_barca_attiva",
-  categories: "cassa_categorie_v1",
-  products: "cassa_prodotti_v2",
-  drafts: "cassa_bozze_barca_v2",
-  days: "cassa_storico_giornate_v2",
-  transfers: "cassa_storico_trasferimenti_v2",
-  loads: "cassa_storico_carichi_v2",
-  cashRecords: "cassa_dati_incassi_v2",
-  globalDate: "cassa_data_globale",
-  theme: "cassa_tema_ui"
-};
+const APP_CONFIG = { defaultBoat: "TREMITI JET", defaultDate: "13 dicembre 2026", defaultMonth: "Dicembre 2026", dailyFixedAllowance: 26, commissionRate: 0.05 };
+const STORAGE_KEYS = { activeBoat: "cassa_barca_attiva", products: "cassa_prodotti_v2", drafts: "cassa_bozze_barca_v2", days: "cassa_storico_giornate_v2", transfers: "cassa_storico_trasferimenti_v2", loads: "cassa_storico_carichi_v2", counts: "cassa_storico_conteggi_v2", cashRecords: "cassa_dati_incassi_v2", globalDate: "cassa_data_globale", theme: "cassa_tema_ui" };
 
 const listaBarche = [
   "NAPOLI JET", "SALERNO JET", "AMALFI JET", "SUPER JET", "CAPRI JET",
@@ -667,36 +463,22 @@ const listaBarche = [
 ];
 
 const prodottiDefault = [
-  { id: "acq", n: "Acqua", i: "💧", p: 2, pen: 1, prezzoBuo: 0.5, stock: 180, cat: "Bevande" },
-  { id: "ara", n: "Arachidi / Frutta S.", i: "🥜", p: 2.5, pen: 1, prezzoBuo: 1, stock: 19, cat: "Snack" },
-  { id: "bp", n: "Borse Piccole", i: "👜", p: 6, pen: 6, prezzoBuo: 6, stock: 135, cat: "Merch" },
-  { id: "bg", n: "Borse Grandi", i: "👜", p: 10, pen: 10, prezzoBuo: 10, stock: 30, cat: "Merch" },
-  { id: "bue", n: "Bueno/B-Ready", i: "🍫", p: 3, pen: 1, prezzoBuo: 1, stock: 40, cat: "Snack" },
-  { id: "cap", n: "Cappelli", i: "🧢", p: 5, pen: 5, prezzoBuo: 5, stock: 125, cat: "Merch" },
-  { id: "car", n: "Caramelle / Gomme", i: "🍬", p: 2.5, pen: 1, prezzoBuo: 1, stock: 12, cat: "Snack" },
-  { id: "cia", n: "Cialde", i: "☕", p: 2, pen: 1, prezzoBuo: 0.5, stock: 108, cat: "Bar" },
-  { id: "fit", n: "Fitness / Cereal", i: "🌾", p: 2.5, pen: 1, prezzoBuo: 1, stock: 46, cat: "Snack" },
-  { id: "fon", n: "Fonzies / Patatine", i: "🍟", p: 2.5, pen: 1, prezzoBuo: 1, stock: 32, cat: "Snack" },
-  { id: "imp", n: "Impermeabili", i: "🧥", p: 3.5, pen: 3.5, prezzoBuo: 3.5, stock: 107, cat: "Merch" },
-  { id: "ltn", n: "Lattine", i: "🥤", p: 3.5, pen: 1.5, prezzoBuo: 1, stock: 143, cat: "Bevande" },
-  { id: "muf", n: "Muffin", i: "🧁", p: 3, pen: 1, prezzoBuo: 1, stock: 17, cat: "Snack" },
-  { id: "per", n: "Peroni", i: "🍺", p: 4.5, pen: 1.5, prezzoBuo: 1, stock: 144, cat: "Bevande" },
-  { id: "pec", n: "Peroni Capri", i: "🍋", p: 7.5, pen: 7.5, prezzoBuo: 7.5, stock: 29, cat: "Bevande" },
-  { id: "pri", n: "Pringles", i: "🥔", p: 3.5, pen: 2, prezzoBuo: 1.5, stock: 77, cat: "Snack" },
-  { id: "vin", n: "Prosecco / Vino", i: "🍷", p: 6, pen: 3, prezzoBuo: 2, stock: 51, cat: "Bevande" },
-  { id: "red", n: "Red Bull / Gatorade", i: "⚡", p: 4.5, pen: 2.5, prezzoBuo: 2, stock: 5, cat: "Bevande" },
-  { id: "rin", n: "Ringo / Oreo", i: "🍪", p: 2.5, pen: 1, prezzoBuo: 1, stock: 40, cat: "Snack" },
-  { id: "spr", n: "Spritz", i: "🍹", p: 8, pen: 8, prezzoBuo: 8, stock: 39, cat: "Bevande" },
-  { id: "clm", n: "Calamite", i: "🧲", p: 3, pen: 3, prezzoBuo: 0, stock: 138, cat: "Merch" },
-  { id: "cos", n: "Costumi", i: "🩳", p: 5, pen: 5, prezzoBuo: 0, stock: 11, cat: "Merch" },
-  { id: "orz", n: "Orzo", i: "☕", p: 2.5, pen: 2.5, prezzoBuo: 0, stock: 75, cat: "Bar" },
-  { id: "brc", n: "Braccialetti", i: "📿", p: 3, pen: 3, prezzoBuo: 1.5, stock: 7, cat: "Merch" }
+  { id: "acq", n: "Acqua", i: "💧", p: 2, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0.5, stock: 180, cat: "Acqua" },
+  { id: "ara", n: "Arachidi / Frutta S.", i: "🥜", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 19, cat: "Snack" },
+  { id: "bp", n: "Borse Piccole", i: "👜", p: 6, pen: 6, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 6, stock: 135, cat: "Borse" },
+  { id: "bg", n: "Borse Grandi", i: "👜", p: 10, pen: 10, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 10, stock: 30, cat: "Borse" },
+  { id: "bue", n: "Bueno/B-Ready", i: "🍫", p: 3, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 40, cat: "Snack" },
+  { id: "cap", n: "Cappelli", i: "🧢", p: 5, pen: 5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 5, stock: 125, cat: "Accessori" },
+  { id: "cia", n: "Cialde", i: "☕", p: 2, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0.5, stock: 108, cat: "Caffè" },
+  { id: "fon", n: "Fonzies / Patatine", i: "🍟", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 32, cat: "Snack" },
+  { id: "ltn", n: "Lattine", i: "🥤", p: 3.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 143, cat: "Bibite" },
+  { id: "per", n: "Peroni", i: "🍺", p: 4.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 144, cat: "Bibite" },
+  { id: "pri", n: "Pringles", i: "🥔", p: 3.5, pen: 2, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1.5, stock: 77, cat: "Snack" },
+  { id: "vin", n: "Prosecco / Vino", i: "🍷", p: 6, pen: 3, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 51, cat: "Bibite" },
+  { id: "spr", n: "Spritz", i: "🍹", p: 8, pen: 8, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 8, stock: 39, cat: "Bibite" }
 ];
 
-const categorieDefault = [...new Set(prodottiDefault.map(p => p.cat))];
-
-let categorie = [...categorieDefault];
-let prodotti = prodottiDefault.map(p => ({ ...p, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0 }));
+let prodotti = prodottiDefault.map(p => ({ ...p }));
 let tariffaAttivaTouch = "Pass";
 let vistaDettaglioCassa = false;
 let dataGlobaleCassa = APP_CONFIG.defaultDate;
@@ -705,592 +487,82 @@ let bozzePerBarca = {};
 let storicoGiornate = [];
 let storicoTrasferimenti = [];
 let storicoCarichi = [];
-let datiIncassi = [
-  { data: "18 dicembre 2026", mese: "Dicembre 2026", postazione: "TREMITI JET", cash: 620, pos: 410, totaleTeorico: 1030, diff: 0, festa: false },
-  { data: "19 dicembre 2026", mese: "Dicembre 2026", postazione: "TREMITI JET", cash: 740, pos: 520, totaleTeorico: 1260, diff: 0, festa: false },
-  { data: "19 dicembre 2026", mese: "Dicembre 2026", postazione: "TREMITI STAR", cash: 510, pos: 330, totaleTeorico: 840, diff: 0, festa: false }
-];
+let storicoConteggi = [];
+let datiIncassi = [];
+let carichiTemporanei = [];
 let cronologiaBattute = [];
-let ultimoPdfInventarioGenerato = null;
-let chartAndamentoInstance = null;
-let chartTopProdottiInstance = null;
-let chartMediaBarcheInstance = null;
+let _idxModificaIncasso = null;
+let chartAndamentoInstance = null, chartTopProdottiInstance = null, chartMediaBarcheInstance = null;
 
 function mostraAvviso(msg) {
-  const toast = document.getElementById("toastMsg");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+  const t = document.getElementById("toastMsg"); if (!t) return;
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2800);
 }
-
-function getBarcaSalvata() {
-  try {
-    const b = localStorage.getItem(STORAGE_KEYS.activeBoat);
-    return listaBarche.includes(b) ? b : APP_CONFIG.defaultBoat;
-  } catch (_) { return APP_CONFIG.defaultBoat; }
+function normalizzaNomeMese(m) { return String(m || "").trim().toLowerCase(); }
+function ricavaMeseDaData(dataStr) {
+  const s = String(dataStr || "").toLowerCase();
+  const annoMatch = s.match(/\b(202[0-9]|203[0-9])\b/);
+  const anno = annoMatch ? annoMatch[1] : new Date().getFullYear();
+  const mesi = [
+    ["gennaio", "Gennaio"], ["febbraio", "Febbraio"], ["marzo", "Marzo"],
+    ["aprile", "Aprile"], ["maggio", "Maggio"], ["giugno", "Giugno"],
+    ["luglio", "Luglio"], ["agosto", "Agosto"], ["settembre", "Settembre"],
+    ["ottobre", "Ottobre"], ["novembre", "Novembre"], ["dicembre", "Dicembre"]
+  ];
+  for (const [k, label] of mesi) {
+    if (s.includes(k)) return `${label} ${anno}`;
+  }
+  return meseAttivoSelezionato;
 }
-
-function salvaBarcaAttiva(barca) {
-  try { localStorage.setItem(STORAGE_KEYS.activeBoat, barca); } catch (_) {}
-}
-
-function normalizzaNomeMese(m) {
-  return String(m || "").trim().toLowerCase();
-}
-
-function calcolaCompensoRigaIncasso(record) {
-  const c = parseFloat(record?.cash) || 0;
-  const p = parseFloat(record?.pos) || 0;
-  const incasso = c + p;
-  const teorico = record?.totaleTeorico !== undefined ? parseFloat(record.totaleTeorico) : incasso;
-  const diff = record?.diff !== undefined ? parseFloat(record.diff) : (incasso - teorico);
-  const quota5p = incasso * APP_CONFIG.commissionRate;
-  const quotaFissa = record?.festa ? 0 : APP_CONFIG.dailyFixedAllowance;
-  return { cash: c, pos: p, incasso, teorico, diff, quota5p, quotaFissa, netto: quota5p + quotaFissa };
-}
-
-function applicaTemaApp(tema) {
-  const isLight = tema === "light";
-  document.body.classList.toggle("light-theme", isLight);
-  const btn = document.getElementById("btnToggleTheme");
-  if (btn) btn.textContent = isLight ? "🌙 Tema Scuro" : "☀️ Tema Chiaro";
-  if (document.getElementById("app-grafici")?.classList.contains("active")) renderizzaGrafici();
-}
-
-function toggleTemaApp() {
-  const nuovoTema = document.body.classList.contains("light-theme") ? "dark" : "light";
-  try { localStorage.setItem(STORAGE_KEYS.theme, nuovoTema); } catch (_) {}
-  applicaTemaApp(nuovoTema);
+function getBarcaSalvata() { try { const b = localStorage.getItem(STORAGE_KEYS.activeBoat); return listaBarche.includes(b) ? b : APP_CONFIG.defaultBoat; } catch (e) { return APP_CONFIG.defaultBoat; } }
+function salvaBarcaAttiva(b) { try { localStorage.setItem(STORAGE_KEYS.activeBoat, b); } catch (e) {} }
+function calcolaCompensoRigaIncasso(r) {
+  const c = parseFloat(r?.cash) || 0, p = parseFloat(r?.pos) || 0, inc = c + p;
+  const teorico = r?.totaleTeorico !== undefined ? parseFloat(r.totaleTeorico) : inc;
+  const diff = r?.diff !== undefined ? parseFloat(r.diff) : (inc - teorico);
+  const q5 = inc * APP_CONFIG.commissionRate, qf = r?.festa ? 0 : APP_CONFIG.dailyFixedAllowance;
+  return { cash: c, pos: p, incasso: inc, teorico, diff, quota5p: q5, quotaFissa: qf, netto: q5 + qf };
 }
 
 function salvaDatiLocali() {
   try {
-    localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categorie));
     localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(prodotti));
     localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify(bozzePerBarca));
     localStorage.setItem(STORAGE_KEYS.days, JSON.stringify(storicoGiornate));
     localStorage.setItem(STORAGE_KEYS.transfers, JSON.stringify(storicoTrasferimenti));
     localStorage.setItem(STORAGE_KEYS.loads, JSON.stringify(storicoCarichi));
+    localStorage.setItem(STORAGE_KEYS.counts, JSON.stringify(storicoConteggi));
     localStorage.setItem(STORAGE_KEYS.cashRecords, JSON.stringify(datiIncassi));
     localStorage.setItem(STORAGE_KEYS.globalDate, dataGlobaleCassa);
     const ind = document.getElementById("saveIndicator");
-    if (ind) { ind.classList.add("show"); clearTimeout(window._saveIndTimer); window._saveIndTimer = setTimeout(() => ind.classList.remove("show"), 900); }
-  } catch (_) {}
+    if (ind) { ind.classList.add("show"); clearTimeout(window._si); window._si = setTimeout(() => ind.classList.remove("show"), 800); }
+  } catch (e) {}
 }
 
 function caricaDatiLocali() {
   try {
-    const cSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.categories) || "null");
-    if (Array.isArray(cSaved) && cSaved.length) categorie = [...new Set([...categorieDefault, ...cSaved])];
-    const pSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "null");
-    if (Array.isArray(pSaved) && pSaved.length) {
-      prodotti = prodottiDefault.map(def => {
-        const f = pSaved.find(x => x.id === def.id);
-        return f ? { ...def, ...f } : { ...def, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0 };
-      });
-    }
-    const dSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.drafts) || "null");
-    if (dSaved && typeof dSaved === "object") bozzePerBarca = dSaved;
-    const gSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.days) || "null");
-    if (Array.isArray(gSaved)) storicoGiornate = gSaved;
-    const tSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.transfers) || "null");
-    if (Array.isArray(tSaved)) storicoTrasferimenti = tSaved;
-    const lSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.loads) || "null");
-    if (Array.isArray(lSaved)) storicoCarichi = lSaved;
-    const iSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.cashRecords) || "null");
-    if (Array.isArray(iSaved) && iSaved.length) datiIncassi = iSaved;
-    const dtSaved = localStorage.getItem(STORAGE_KEYS.globalDate);
-    if (dtSaved) dataGlobaleCassa = dtSaved;
-  } catch (_) {}
-}
-let vociMovimentoTemp = [];
-
-function assicuraBozzaBarca(barca) {
-  const b = String(barca || "").trim().toUpperCase();
-  if (!bozzePerBarca[b]) bozzePerBarca[b] = { vendite: {}, contaReale: {}, stockIniziale: {} };
-  bozzePerBarca[b].stockIniziale = bozzePerBarca[b].stockIniziale || {};
-  bozzePerBarca[b].contaReale = bozzePerBarca[b].contaReale || {};
-  bozzePerBarca[b].vendite = bozzePerBarca[b].vendite || {};
-  return b;
-}
-
-function aggiornaTabellaVociMovTemp() {
-  const tb = document.querySelector("#tabellaVociMovTemp tbody");
-  if (!tb) return;
-  tb.innerHTML = vociMovimentoTemp.map((v, i) => `<tr><td><b>${v.nome}</b></td><td>${v.qta} pz</td><td><button type="button" class="del-btn" onclick="rimuoviVoceMovTemp(${i})">X</button></td></tr>`).join("");
-}
-
-function aggiungiVoceMovimentoTemp() {
-  const prodId = document.getElementById("selectProdMov")?.value;
-  const prod = prodotti.find(p => p.id === prodId);
-  const qta = Math.max(0, parseInt(document.getElementById("txtQtaMov")?.value, 10) || 0);
-  if (!prod || qta <= 0) { mostraAvviso("Inserisci una quantità valida."); return; }
-  const ex = vociMovimentoTemp.find(x => x.id === prod.id);
-  if (ex) ex.qta += qta;
-  else vociMovimentoTemp.push({ id: prod.id, nome: prod.n, qta });
-  document.getElementById("txtQtaMov").value = "";
-  aggiornaTabellaVociMovTemp();
-}
-
-function rimuoviVoceMovTemp(i) {
-  vociMovimentoTemp.splice(i, 1);
-  aggiornaTabellaVociMovTemp();
-}
-
-function svuotaVociMovimentoTemp() {
-  vociMovimentoTemp = [];
-  aggiornaTabellaVociMovTemp();
-}
-
-function apriModalMovimento(tipo = "BOLLA") {
-  vociMovimentoTemp = [];
-  aggiornaTabellaVociMovTemp();
-  const ba = document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  [document.getElementById("selectBarcaBolla"), document.getElementById("selectBarcaDa"), document.getElementById("selectBarcaA")].forEach(sel => {
-    if (!sel) return;
-    sel.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-    sel.value = ba;
-  });
-  const altra = listaBarche.find(b => b !== ba) || ba;
-  if (document.getElementById("selectBarcaA")) document.getElementById("selectBarcaA").value = altra;
-  document.getElementById("selectProdMov").innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
-  document.getElementById("selectTipoMov").value = tipo;
-  document.getElementById("txtNumBolla").value = "";
-  document.getElementById("txtQtaMov").value = "";
-  aggiornaCampiModalMov();
-  document.getElementById("modalMovimento").classList.add("open");
-}
-
-function chiudiModalMovimento() { document.getElementById("modalMovimento").classList.remove("open"); }
-
-function aggiornaCampiModalMov() {
-  const isBolla = (document.getElementById("selectTipoMov")?.value || "BOLLA") === "BOLLA";
-  document.getElementById("titoloModalMovimento").textContent = isBolla ? "📦 Carico Bolla" : "🔄 Spostamento Barca";
-  document.getElementById("campoBollaBarca").style.display = isBolla ? "flex" : "none";
-  document.getElementById("campoBollaNum").style.display = isBolla ? "flex" : "none";
-  document.getElementById("campoSpostDa").style.display = isBolla ? "none" : "flex";
-  document.getElementById("campoSpostA").style.display = isBolla ? "none" : "flex";
-}
-
-function salvaMovimentoMerce() {
-  const tipo = document.getElementById("selectTipoMov").value;
-  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const voci = [...vociMovimentoTemp];
-  if (!voci.length) {
-    const prod = prodotti.find(p => p.id === document.getElementById("selectProdMov").value);
-    const qta = Math.max(0, parseInt(document.getElementById("txtQtaMov").value, 10) || 0);
-    if (!prod || qta <= 0) { mostraAvviso("Aggiungi almeno una voce con quantità > 0."); return; }
-    voci.push({ id: prod.id, nome: prod.n, qta });
-  }
-
-  if (tipo === "BOLLA") {
-    const barca = assicuraBozzaBarca(document.getElementById("selectBarcaBolla").value);
-    const bolla = (document.getElementById("txtNumBolla").value || "BOLLA").trim();
-    storicoCarichi.unshift({ id: Date.now(), data, barca, bolla, voci: voci.map(v => `${v.qta}x ${v.nome}`).join(", "), vociDettaglio: voci });
-    voci.forEach(v => {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) return;
-      const stPrima = calcolaStatoBarcaProdotto(barca, prod).presunto;
-      if (bozzePerBarca[barca].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[barca].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[barca].contaReale[prod.id], 10) || stPrima) + v.qta);
-      }
-    });
-  } else {
-    const da = assicuraBozzaBarca(document.getElementById("selectBarcaDa").value);
-    const a = assicuraBozzaBarca(document.getElementById("selectBarcaA").value);
-    if (da === a) { mostraAvviso("Seleziona due barche diverse."); return; }
-    for (const v of voci) {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) continue;
-      const disp = calcolaStatoBarcaProdotto(da, prod).presunto;
-      if (disp < v.qta) { mostraAvviso(`⚠️ Su ${da} disponibili ${disp} pz di ${prod.n} (richiesti ${v.qta}).`); return; }
-    }
-    const ts = Date.now();
-    voci.forEach((v, idx) => {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) return;
-      storicoTrasferimenti.unshift({ id: ts + idx, data, da, a, prodottoId: prod.id, prodotto: prod.n, qta: v.qta });
-      if (bozzePerBarca[da].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[da].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[da].contaReale[prod.id], 10) || 0) - v.qta);
-      }
-      if (bozzePerBarca[a].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[a].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[a].contaReale[prod.id], 10) || 0) + v.qta);
-      }
-    });
-  }
-  vociMovimentoTemp = [];
-  salvaDatiLocali();
-  chiudiModalMovimento();
-  renderizzaSezioneMovimenti();
-  aggiornaReportProdotti();
-  mostraAvviso("✅ Movimento registrato.");
-}
-
-function applicaContaFisicaInventario() {
-  const barca = assicuraBozzaBarca(document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata());
-  const nuovaBase = {};
-  let tot = 0;
-  prodotti.forEach(p => {
-    const st = calcolaStatoBarcaProdotto(barca, p);
-    const reale = bozzePerBarca[barca].contaReale[p.id] !== undefined ? Math.max(0, parseInt(bozzePerBarca[barca].contaReale[p.id], 10) || 0) : st.presunto;
-    nuovaBase[p.id] = reale;
-    bozzePerBarca[barca].contaReale[p.id] = reale;
-    tot += reale;
-  });
-  bozzePerBarca[barca].stockIniziale = nuovaBase;
-  salvaDatiLocali();
-  aggiornaReportProdotti();
-  mostraAvviso(`💾 Conta reale applicata come nuova base su ${barca} (${tot} pz).`);
-}
-
-function importaDatiJSON(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const d = JSON.parse(String(reader.result || "{}"));
-      if (Array.isArray(d.prodotti)) prodotti = d.prodotti;
-      if (Array.isArray(d.storicoGiornate)) storicoGiornate = d.storicoGiornate;
-      if (Array.isArray(d.datiIncassi)) datiIncassi = d.datiIncassi;
-      if (d.bozzePerBarca) bozzePerBarca = d.bozzePerBarca;
-      salvaDatiLocali();
-      caricaBozzaBarcaCorrente();
-      aggiornaTabellaIncassi();
-      aggiornaReportProdotti();
-      renderizzaGrafici();
-      mostraAvviso("📤 Backup JSON importato.");
-    } catch (_) { mostraAvviso("❌ File JSON non valido."); }
-    finally { event.target.value = ""; }
-  };
-  reader.readAsText(file);
-}
-
-function popolaSelectBarche() {
-  const bi = getBarcaSalvata();
-  [document.getElementById("selectBarca"), document.getElementById("filtroBarcaProdotti")].forEach(sel => {
-    if (!sel) return;
-    sel.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-    sel.value = bi;
-  });
-  [document.getElementById("filtroBarcaIncassi"), document.getElementById("filtroBarcaGrafici"), document.getElementById("filtroBarcaMovimenti")].forEach(sel => {
-    if (!sel) return;
-    const prev = sel.value || "TUTTE";
-    sel.innerHTML = `<option value="TUTTE">Tutte le Barche</option>` + listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-    sel.value = prev;
-  });
-}
-
-function popolaSelectCategorie() {
-  const sel = document.getElementById("filtroCategoriaCassa");
-  if (!sel) return;
-  const prev = sel.value || "TUTTE";
-  const cats = [...new Set([...categorieDefault, ...categorie, ...prodotti.map(p => p.cat || p.n).filter(Boolean)])];
-  sel.innerHTML = `<option value="TUTTE">Tutte le Categorie</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
-  sel.value = [...sel.options].some(o => o.value === prev) ? prev : "TUTTE";
-}
-
-function estraiVociCarico(c) {
-  if (Array.isArray(c?.vociDettaglio) && c.vociDettaglio.length) {
-    return c.vociDettaglio.map(v => ({ id: v.id, nome: v.nome, qta: Math.max(0, parseInt(v.qta, 10) || 0) })).filter(v => v.qta > 0);
-  }
-  const out = [];
-  String(c?.voci || "").split(",").forEach(part => {
-    const m = part.trim().match(/^(\d+)\s*[xX×]\s*(.+)$/);
-    if (!m) return;
-    const qta = parseInt(m[1], 10) || 0;
-    const nome = m[2].trim();
-    const p = prodotti.find(x => x.n.toLowerCase() === nome.toLowerCase());
-    if (qta > 0) out.push({ id: p?.id || null, nome, qta });
-  });
-  return out;
-}
-
-function getStockBaseBarcaProdotto(barca, p) {
-  const b = String(barca || "").trim().toUpperCase();
-  const s = bozzePerBarca[b]?.stockIniziale?.[p.id];
-  return s !== undefined ? Math.max(0, parseInt(s, 10) || 0) : (parseInt(p.stock, 10) || 0);
-}
-
-function calcolaStatoBarcaProdotto(barca, p) {
-  const b = String(barca || "").trim().toUpperCase();
-  const base = getStockBaseBarcaProdotto(b, p);
-  let bolle = 0, spostEntrata = 0, spostUscita = 0;
-
-  storicoCarichi.forEach(c => {
-    if (String(c.barca || "").trim().toUpperCase() !== b) return;
-    estraiVociCarico(c).forEach(v => {
-      if ((v.id && v.id === p.id) || String(v.nome || "").trim().toLowerCase() === p.n.toLowerCase()) {
-        bolle += v.qta;
-      }
-    });
-  });
-
-  storicoTrasferimenti.forEach(t => {
-    const prodMatch = (t.prodottoId && t.prodottoId === p.id) || String(t.prodotto || "").trim().toLowerCase() === p.n.toLowerCase();
-    if (!prodMatch) return;
-    const q = Math.abs(parseInt(t.qta, 10) || 0);
-    if (String(t.a || "").trim().toUpperCase() === b) spostEntrata += q;
-    if (String(t.da || "").trim().toUpperCase() === b) spostUscita += q;
-  });
-
-  let vendPass = p.qtaPass || 0, vendPen = p.qtaPen || 0, vendBuo = p.qtaBuo || 0, vendCmd = p.qtaComando || 0;
-  storicoGiornate.forEach(g => {
-    if (String(g.barca || "").trim().toUpperCase() !== b) return;
-    const it = (g.dettaglioPezzi || []).find(x => (x.id && x.id === p.id) || String(x.nome || "").trim().toLowerCase() === p.n.toLowerCase());
-    if (!it) return;
-    vendPass += parseInt(it.pass, 10) || 0;
-    vendPen += parseInt(it.pen, 10) || 0;
-    vendBuo += parseInt(it.buo, 10) || 0;
-    vendCmd += parseInt(it.comando, 10) || 0;
-    if (!(it.pass || it.pen || it.buo || it.comando) && it.tot) vendPass += parseInt(it.tot, 10) || 0;
-  });
-
-  const vendTot = vendPass + vendPen + vendBuo + vendCmd;
-  const spostNetto = spostEntrata - spostUscita;
-  const presunto = base + bolle + spostNetto - vendTot;
-  const vendEur = (vendPass * p.p) + (vendPen * p.pen) + (vendBuo * (p.prezzoBuo || 0));
-  return { base, bolle, spostEntrata, spostUscita, spostNetto, vendTot, presunto, vendEur };
-}
-
-function aggiornaReportProdotti() {
-  const tbody = document.querySelector("#tabellaReportProdotti tbody");
-  if (!tbody) return;
-  const barca = String(document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).trim().toUpperCase();
-  const bozza = bozzePerBarca[barca] || {};
-  bozza.contaReale = bozza.contaReale || {};
-  let tBaseEur = 0, tBolleEur = 0, tSpostEur = 0, tPresEur = 0, tRealeEur = 0, tValReale = 0, tVendEur = 0, tDiffEur = 0;
-  tbody.innerHTML = "";
-  prodotti.forEach(p => {
-    const st = calcolaStatoBarcaProdotto(barca, p);
-    const reale = bozza.contaReale[p.id] !== undefined ? Math.max(0, parseInt(bozza.contaReale[p.id], 10) || 0) : st.presunto;
-    const diff = reale - st.presunto;
-    const prezzoRef = parseFloat(p.p) || 0;
-
-    tBaseEur += st.base * prezzoRef;
-    tBolleEur += st.bolle * prezzoRef;
-    tSpostEur += st.spostNetto * prezzoRef;
-    tPresEur += st.presunto * prezzoRef;
-    tRealeEur += reale * prezzoRef;
-    tValReale += reale * prezzoRef;
-    tVendEur += st.vendEur;
-    tDiffEur += diff * prezzoRef;
-
-    const spostTxt = (st.spostEntrata || st.spostUscita)
-      ? `<span style="color:#38bdf8;">+${st.spostEntrata}</span>/<span style="color:#f87171;">-${st.spostUscita}</span>`
-      : "0";
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td><b>${p.i} ${p.n}</b></td><td>${st.base}</td><td>€${prezzoRef.toFixed(2)}</td><td>${st.bolle ? "+" + st.bolle : "0"}</td><td>${spostTxt}</td><td><b>${st.presunto}</b></td><td><input type="number" min="0" class="input-inventario-reale" value="${reale}" onchange="aggiornaContaRealeInput('${barca}','${p.id}',this.value)"></td><td>${diff >= 0 ? "+" + diff : diff}</td><td>€${(reale * prezzoRef).toFixed(2)}</td><td>€${st.vendEur.toFixed(2)}</td>`;
-    tbody.appendChild(tr);
-  });
-  const badge = document.getElementById("badgeEsitoSoldiPeriodo");
-  if (badge) {
-    badge.innerHTML = Math.abs(tDiffEur) < 0.01
-      ? `<span class="badge-diff badge-ok">Quadratura OK (€0.00)</span>`
-      : tDiffEur > 0
-        ? `<span class="badge-diff badge-plus">Plus +€${tDiffEur.toFixed(2)}</span>`
-        : `<span class="badge-diff badge-ammanco">Ammanco -€${Math.abs(tDiffEur).toFixed(2)}</span>`;
-  }
-  document.getElementById("dettaglioFormulaSoldiPeriodo").innerHTML = `Base: <b>€${tBaseEur.toFixed(2)}</b> • Bolle: <b>+€${tBolleEur.toFixed(2)}</b> • Spost.: <b>${tSpostEur >= 0 ? "+" : ""}€${tSpostEur.toFixed(2)}</b> • Presunto: <b>€${tPresEur.toFixed(2)}</b> • Reale: <b>€${tRealeEur.toFixed(2)}</b>`;
-  document.getElementById("dettaglioQuadraturaDoppio").innerHTML = `Valore Reale: <b>€${tValReale.toFixed(2)}</b> • Venduto: <b>€${tVendEur.toFixed(2)}</b> • Saldo: <b>${tDiffEur >= 0 ? "+" : ""}€${tDiffEur.toFixed(2)}</b>`;
-}
-
-function aggiornaContaRealeInput(barca, idProd, val) {
-  const b = String(barca || "").trim().toUpperCase();
-  if (!bozzePerBarca[b]) bozzePerBarca[b] = { vendite: {}, contaReale: {}, stockIniziale: {} };
-  bozzePerBarca[b].contaReale[idProd] = Math.max(0, parseInt(val, 10) || 0);
-  salvaDatiLocali();
-  aggiornaReportProdotti();
-}
-
-function apriModalMovimento(tipo = "BOLLA") {
-  const ba = document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  [document.getElementById("selectBarcaBolla"), document.getElementById("selectBarcaDa"), document.getElementById("selectBarcaA")].forEach(sel => {
-    if (!sel) return;
-    sel.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-    sel.value = ba;
-  });
-  const altra = listaBarche.find(b => b !== ba) || ba;
-  if (document.getElementById("selectBarcaA")) document.getElementById("selectBarcaA").value = altra;
-  document.getElementById("selectProdMov").innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
-  document.getElementById("selectTipoMov").value = tipo;
-  document.getElementById("txtNumBolla").value = "";
-  document.getElementById("txtQtaMov").value = "";
-  aggiornaCampiModalMov();
-  document.getElementById("modalMovimento").classList.add("open");
-}
-
-function chiudiModalMovimento() { document.getElementById("modalMovimento").classList.remove("open"); }
-
-function aggiornaCampiModalMov() {
-  const isBolla = (document.getElementById("selectTipoMov")?.value || "BOLLA") === "BOLLA";
-  document.getElementById("titoloModalMovimento").textContent = isBolla ? "📦 Carico Bolla" : "🔄 Spostamento Barca";
-  document.getElementById("campoBollaBarca").style.display = isBolla ? "flex" : "none";
-  document.getElementById("campoBollaNum").style.display = isBolla ? "flex" : "none";
-  document.getElementById("campoSpostDa").style.display = isBolla ? "none" : "flex";
-  document.getElementById("campoSpostA").style.display = isBolla ? "none" : "flex";
-}
-
-function salvaMovimentoMerce() {
-  const tipo = document.getElementById("selectTipoMov").value;
-  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const voci = [...vociMovimentoTemp];
-  if (!voci.length) {
-    const prod = prodotti.find(p => p.id === document.getElementById("selectProdMov").value);
-    const qta = Math.max(0, parseInt(document.getElementById("txtQtaMov").value, 10) || 0);
-    if (!prod || qta <= 0) { mostraAvviso("Aggiungi almeno una voce con quantità > 0."); return; }
-    voci.push({ id: prod.id, nome: prod.n, qta });
-  }
-
-  if (tipo === "BOLLA") {
-    const barca = assicuraBozzaBarca(document.getElementById("selectBarcaBolla").value);
-    const bolla = (document.getElementById("txtNumBolla").value || "BOLLA").trim();
-    storicoCarichi.unshift({ id: Date.now(), data, barca, bolla, voci: voci.map(v => `${v.qta}x ${v.nome}`).join(", "), vociDettaglio: voci });
-    voci.forEach(v => {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) return;
-      const stPrima = calcolaStatoBarcaProdotto(barca, prod).presunto;
-      if (bozzePerBarca[barca].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[barca].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[barca].contaReale[prod.id], 10) || stPrima) + v.qta);
-      }
-    });
-  } else {
-    const da = assicuraBozzaBarca(document.getElementById("selectBarcaDa").value);
-    const a = assicuraBozzaBarca(document.getElementById("selectBarcaA").value);
-    if (da === a) { mostraAvviso("Seleziona due barche diverse."); return; }
-    for (const v of voci) {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) continue;
-      const disp = calcolaStatoBarcaProdotto(da, prod).presunto;
-      if (disp < v.qta) { mostraAvviso(`⚠️ Su ${da} disponibili ${disp} pz di ${prod.n} (richiesti ${v.qta}).`); return; }
-    }
-    const ts = Date.now();
-    voci.forEach((v, idx) => {
-      const prod = prodotti.find(p => p.id === v.id);
-      if (!prod) return;
-      const pDa = calcolaStatoBarcaProdotto(da, prod).presunto;
-      const pA = calcolaStatoBarcaProdotto(a, prod).presunto;
-      storicoTrasferimenti.unshift({ id: ts + idx, data, da, a, prodottoId: prod.id, prodotto: prod.n, qta: v.qta });
-      if (bozzePerBarca[da].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[da].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[da].contaReale[prod.id], 10) || pDa) - v.qta);
-      }
-      if (bozzePerBarca[a].contaReale[prod.id] !== undefined) {
-        bozzePerBarca[a].contaReale[prod.id] = Math.max(0, (parseInt(bozzePerBarca[a].contaReale[prod.id], 10) || pA) + v.qta);
-      }
-    });
-  }
-  vociMovimentoTemp = [];
-  aggiornaTabellaVociMovTemp();
-  salvaDatiLocali();
-  chiudiModalMovimento();
-  renderizzaSezioneMovimenti();
-  aggiornaReportProdotti();
-  mostraAvviso("✅ Movimento registrato.");
-}
-
-function eliminaCaricoBolla(id) {
-  storicoCarichi = storicoCarichi.filter(c => c.id !== id);
-  salvaDatiLocali();
-  renderizzaSezioneMovimenti();
-  aggiornaReportProdotti();
-}
-
-function eliminaTrasferimento(id) {
-  storicoTrasferimenti = storicoTrasferimenti.filter(t => t.id !== id);
-  salvaDatiLocali();
-  renderizzaSezioneMovimenti();
-  aggiornaReportProdotti();
-}
-
-function renderizzaSezioneMovimenti() {
-  const bf = document.getElementById("filtroBarcaMovimenti")?.value || "TUTTE";
-  const tf = document.getElementById("filtroTipoMovimento")?.value || "TUTTI";
-  const q = (document.getElementById("cercaMovimenti")?.value || "").toLowerCase().trim();
-
-  const chF = storicoGiornate.filter(g => (bf === "TUTTE" || String(g.barca || "").toUpperCase() === bf) && (!q || String(g.barca || "").toLowerCase().includes(q) || String(g.data || "").toLowerCase().includes(q)));
-  const caF = storicoCarichi.filter(c => (bf === "TUTTE" || String(c.barca || "").toUpperCase() === bf) && (!q || String(c.barca || "").toLowerCase().includes(q) || String(c.bolla || "").toLowerCase().includes(q) || String(c.voci || "").toLowerCase().includes(q)));
-  const trF = storicoTrasferimenti.filter(t => (bf === "TUTTE" || String(t.da || "").toUpperCase() === bf || String(t.a || "").toUpperCase() === bf) && (!q || String(t.da || "").toLowerCase().includes(q) || String(t.a || "").toLowerCase().includes(q) || String(t.prodotto || "").toLowerCase().includes(q)));
-
-  let pezzi = 0;
-  caF.forEach(c => estraiVociCarico(c).forEach(v => { pezzi += v.qta; }));
-  trF.forEach(t => { pezzi += Math.abs(parseInt(t.qta, 10) || 0); });
-  chF.forEach(g => (g.dettaglioPezzi || []).forEach(it => { pezzi += parseInt(it.tot, 10) || 0; }));
-
-  document.getElementById("kpiMovChiusure").textContent = String(chF.length);
-  document.getElementById("kpiMovCarichi").textContent = String(caF.length);
-  document.getElementById("kpiMovSpostamenti").textContent = String(trF.length);
-  document.getElementById("kpiMovPezzi").textContent = `${pezzi} pz`;
-
-  document.getElementById("boxChiusureMovCard").style.display = (tf === "TUTTI" || tf === "CHIUSURE") ? "block" : "none";
-  document.getElementById("boxCarichiBollaCard").style.display = (tf === "TUTTI" || tf === "CARICHI") ? "block" : "none";
-  document.getElementById("boxSpostamentiBarcheCard").style.display = (tf === "TUTTI" || tf === "SPOSTAMENTI") ? "block" : "none";
-
-  document.getElementById("listaChiusureMov").innerHTML = chF.length
-    ? chF.map(g => `<div class="storico-item"><b>${g.barca}</b> (${g.data}) • Teorico: <b>€${(g.totaleTeorico || 0).toFixed(2)}</b></div>`).join("")
-    : `<div class="storico-item" style="color:var(--text-muted);">Nessuna chiusura giornata.</div>`;
-
-  document.getElementById("listaCarichi").innerHTML = caF.length
-    ? caF.map(c => `<div class="storico-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><b>${c.barca}</b> • Bolla <b>${c.bolla}</b> (${c.data})<br><span style="color:var(--text-muted);">${c.voci}</span></div><button type="button" class="del-btn" onclick="eliminaCaricoBolla(${c.id})">Elimina</button></div>`).join("")
-    : `<div class="storico-item" style="color:var(--text-muted);">Nessun carico bolla.</div>`;
-
-  document.getElementById("listaTrasferimenti").innerHTML = trF.length
-    ? trF.map(t => `<div class="storico-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><b>${t.da}</b> → <b>${t.a}</b> (${t.data})<br><span style="color:var(--text-muted);">${t.qta}x ${t.prodotto}</span></div><button type="button" class="del-btn" onclick="eliminaTrasferimento(${t.id})">Elimina</button></div>`).join("")
-    : `<div class="storico-item" style="color:var(--text-muted);">Nessuno spostamento.</div>`;
-}
-
-function sincronizzaMesiDisponibili() {
-  const sel = document.getElementById("selectMeseIncassi");
-  if (!sel) return;
-  const mesi = [...new Set(["Dicembre 2026", "Novembre 2026", "Ottobre 2026", ...datiIncassi.map(d => d.mese).filter(Boolean)])];
-  sel.innerHTML = mesi.map(m => `<option value="${m}">${m}</option>`).join("");
-  sel.value = meseAttivoSelezionato;
-}
-
-function cambiaTab(tabId) {
-  document.querySelectorAll(".app-view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById(tabId)?.classList.add("active");
-  const mapNav = { "app-cassa": "nav-cassa", "app-incassi": "nav-incassi", "app-report-prodotti": "nav-report", "app-movimenti": "nav-movimenti", "app-grafici": "nav-grafici" };
-  document.getElementById(mapNav[tabId])?.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "instant" });
-  if (tabId === "app-incassi") aggiornaTabellaIncassi();
-  if (tabId === "app-report-prodotti") aggiornaReportProdotti();
-  if (tabId === "app-movimenti") renderizzaSezioneMovimenti();
-  if (tabId === "app-grafici") renderizzaGrafici();
-}
-
-function cambiaBarcaCorrente() {
-  const b = document.getElementById("selectBarca").value;
-  salvaBarcaAttiva(b);
-  if (document.getElementById("filtroBarcaProdotti")) document.getElementById("filtroBarcaProdotti").value = b;
-  caricaBozzaBarcaCorrente();
-}
-
-function cambiaBarcaDaReport() {
-  const b = document.getElementById("filtroBarcaProdotti").value;
-  salvaBarcaAttiva(b);
-  document.getElementById("selectBarca").value = b;
-  caricaBozzaBarcaCorrente();
-  aggiornaReportProdotti();
-}
-
-function aggiornaDataGlobale(val) {
-  dataGlobaleCassa = val;
-  salvaBozzaCassaInTempoReale();
+    dataGlobaleCassa = localStorage.getItem(STORAGE_KEYS.globalDate) || APP_CONFIG.defaultDate;
+    prodotti = JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "null") || prodottiDefault.map(p => ({ ...p }));
+    bozzePerBarca = JSON.parse(localStorage.getItem(STORAGE_KEYS.drafts) || "{}");
+    storicoGiornate = JSON.parse(localStorage.getItem(STORAGE_KEYS.days) || "[]");
+    storicoTrasferimenti = JSON.parse(localStorage.getItem(STORAGE_KEYS.transfers) || "[]");
+    storicoCarichi = JSON.parse(localStorage.getItem(STORAGE_KEYS.loads) || "[]");
+    storicoConteggi = JSON.parse(localStorage.getItem(STORAGE_KEYS.counts) || "[]");
+    datiIncassi = JSON.parse(localStorage.getItem(STORAGE_KEYS.cashRecords) || "[]");
+  } catch (e) {}
 }
 
 function salvaBozzaCassaInTempoReale() {
   const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { vendite: {}, contaReale: {} };
+  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { vendite: {}, stockIniziale: {}, contaReale: {} };
   bozzePerBarca[barca].operatore = document.getElementById("txtOperatore")?.value || "";
   bozzePerBarca[barca].data = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa;
   bozzePerBarca[barca].meteo = document.getElementById("selectMeteo")?.value || "☀️ Sole / Mare Calmo";
   bozzePerBarca[barca].cash = document.getElementById("incassoCash")?.value || "";
   bozzePerBarca[barca].pos = document.getElementById("incassoPos")?.value || "";
-  bozzePerBarca[barca].vendite = bozzePerBarca[barca].vendite || {};
+  bozzePerBarca[barca].festa = !!document.getElementById("chkGiornoFesta")?.checked;
+  bozzePerBarca[barca].vendite = {};
   prodotti.forEach(p => {
     bozzePerBarca[barca].vendite[p.id] = { qtaPass: p.qtaPass || 0, qtaPen: p.qtaPen || 0, qtaBuo: p.qtaBuo || 0, qtaComando: p.qtaComando || 0 };
   });
@@ -1299,62 +571,137 @@ function salvaBozzaCassaInTempoReale() {
 
 function caricaBozzaBarcaCorrente() {
   const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
-  const bozza = bozzePerBarca[barca] || {};
-  if (document.getElementById("txtOperatore")) document.getElementById("txtOperatore").value = bozza.operatore || "";
-  if (document.getElementById("txtDataCassa")) document.getElementById("txtDataCassa").value = bozza.data || dataGlobaleCassa;
-  if (document.getElementById("selectMeteo") && bozza.meteo) document.getElementById("selectMeteo").value = bozza.meteo;
-  if (document.getElementById("incassoCash")) document.getElementById("incassoCash").value = bozza.cash || "";
-  if (document.getElementById("incassoPos")) document.getElementById("incassoPos").value = bozza.pos || "";
+  const b = bozzePerBarca[barca] || {};
+  document.getElementById("txtOperatore").value = b.operatore || "";
+  document.getElementById("txtDataCassa").value = b.data || dataGlobaleCassa;
+  if (b.meteo) document.getElementById("selectMeteo").value = b.meteo;
+  document.getElementById("incassoCash").value = b.cash ?? "";
+  document.getElementById("incassoPos").value = b.pos ?? "";
+  document.getElementById("chkGiornoFesta").checked = !!b.festa;
   prodotti.forEach(p => {
-    const v = bozza.vendite?.[p.id] || {};
+    const v = (b.vendite && b.vendite[p.id]) || {};
     p.qtaPass = v.qtaPass || 0; p.qtaPen = v.qtaPen || 0; p.qtaBuo = v.qtaBuo || 0; p.qtaComando = v.qtaComando || 0;
   });
-  generaListaProdottiCassa();
-  filtraProdottiCassa();
-  calcolaTotaleCassa();
-  aggiornaRiepilogoPreChiusura();
-  aggiornaReportProdotti();
+  generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura();
 }
+
+function calcolaMovimentiBarcaProdotto(barca, prod) {
+  let bolle = 0, spostIn = 0, spostOut = 0;
+  storicoCarichi.forEach(c => { if (c.barca === barca) (c.vociDettaglio || []).forEach(v => { if (v.id === prod.id) bolle += (parseInt(v.qta, 10) || 0); }); });
+  storicoTrasferimenti.forEach(t => { if (t.prodottoId === prod.id || t.prodotto === prod.n) { if (t.a === barca) spostIn += Math.abs(parseInt(t.qta, 10) || 0); if (t.da === barca) spostOut += Math.abs(parseInt(t.qta, 10) || 0); } });
+  return { bolle, spostNetto: spostIn - spostOut };
+}
+function calcolaResiduoBarcaProdotto(barca, prod) {
+  const b = bozzePerBarca[barca] || {};
+  const base = b.stockIniziale && b.stockIniziale[prod.id] !== undefined ? parseInt(b.stockIniziale[prod.id], 10) || 0 : (prod.stock || 0);
+  const mov = calcolaMovimentiBarcaProdotto(barca, prod);
+  let vend = 0;
+  storicoGiornate.forEach(g => { if (g.barca === barca) (g.dettaglioPezzi || []).forEach(x => { if (x.id === prod.id) vend += (parseInt(x.tot, 10) || 0); }); });
+  if ((document.getElementById("selectBarca")?.value || getBarcaSalvata()) === barca) vend += (prod.qtaPass || 0) + (prod.qtaPen || 0) + (prod.qtaBuo || 0) + (prod.qtaComando || 0);
+  return { base, bolle: mov.bolle, spostNetto: mov.spostNetto, vend, presunto: base + mov.bolle + mov.spostNetto - vend };
+}
+
+function popolaSelectBarche() {
+  ["selectBarca", "filtroBarcaProdotti", "filtroBarcaStockEdit"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
+  });
+  ["filtroBarcaIncassi", "filtroBarcaGrafici"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = `<option value="TUTTE">Tutte le Barche</option>` + listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
+  });
+  const ba = getBarcaSalvata();
+  ["selectBarca", "filtroBarcaProdotti", "filtroBarcaStockEdit"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ba; });
+}
+
+function popolaSelectCategorie() {
+  const sc = document.getElementById("filtroCategoriaCassa"); if (!sc) return;
+  const cats = [...new Set(prodotti.map(p => p.cat || p.n))];
+  sc.innerHTML = `<option value="TUTTE">Tutte le Categorie</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+}
+
+function sincronizzaMesiDisponibili() {
+  const sel = document.getElementById("selectMeseIncassi"); if (!sel) return;
+  const mesi = [APP_CONFIG.defaultMonth, meseAttivoSelezionato];
+  datiIncassi.forEach(d => {
+    const m = d.mese || ricavaMeseDaData(d.data);
+    if (m) { d.mese = m; mesi.push(m); }
+  });
+  const unici = [];
+  mesi.forEach(m => {
+    if (!unici.some(x => normalizzaNomeMese(x) === normalizzaNomeMese(m))) unici.push(m);
+  });
+  sel.innerHTML = unici.map(m => `<option value="${m}">${m}</option>`).join("");
+  const match = unici.find(x => normalizzaNomeMese(x) === normalizzaNomeMese(meseAttivoSelezionato));
+  sel.value = match || unici[0] || APP_CONFIG.defaultMonth;
+  meseAttivoSelezionato = sel.value;
+}
+
+function cambiaTab(tabId) {
+  document.querySelectorAll(".app-view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId)?.classList.add("active");
+  const mapNav = { "app-cassa": "nav-cassa", "app-incassi": "nav-incassi", "app-report-prodotti": "nav-report", "app-movimenti": "nav-movimenti", "app-grafici": "nav-grafici" };
+  document.getElementById(mapNav[tabId])?.classList.add("active");
+  if (tabId === "app-incassi") aggiornaTabellaIncassi();
+  if (tabId === "app-report-prodotti") { aggiornaReportProdotti(); renderizzaTabellaModificaStock(); renderizzaListino(); }
+  if (tabId === "app-movimenti") renderizzaMovimenti();
+  if (tabId === "app-grafici") renderizzaGrafici();
+}
+function cambiaSubTabReport(sub) {
+  document.getElementById("view-sub-inventario").style.display = sub === "inventario" ? "block" : "none";
+  document.getElementById("view-sub-stock").style.display = sub === "stock" ? "block" : "none";
+  document.getElementById("view-sub-listino").style.display = sub === "listino" ? "block" : "none";
+  document.getElementById("btnSubInventario").classList.toggle("active", sub === "inventario");
+  document.getElementById("btnSubStockEdit").classList.toggle("active", sub === "stock");
+  document.getElementById("btnSubListino").classList.toggle("active", sub === "listino");
+}
+function cambiaBarcaCorrente() { const b = document.getElementById("selectBarca").value; salvaBarcaAttiva(b); document.getElementById("filtroBarcaProdotti").value = b; document.getElementById("filtroBarcaStockEdit").value = b; caricaBozzaBarcaCorrente(); }
+function cambiaBarcaDaReport() { const b = document.getElementById("filtroBarcaProdotti").value; salvaBarcaAttiva(b); document.getElementById("selectBarca").value = b; aggiornaReportProdotti(); }
+function cambiaBarcaDaStockEdit() { const b = document.getElementById("filtroBarcaStockEdit").value; salvaBarcaAttiva(b); document.getElementById("selectBarca").value = b; renderizzaTabellaModificaStock(); }
+function aggiornaDataGlobale(v) { dataGlobaleCassa = v; salvaBozzaCassaInTempoReale(); }
 
 function selezionaTariffaTouch(tipo) {
   tariffaAttivaTouch = tipo;
   ["Pass", "Pen", "Buo", "Comando"].forEach(t => {
-    const btn = document.getElementById(`btnTariffa_${t}`);
-    if (btn) btn.classList.toggle(`active-${t}`, t === tipo);
+    const b = document.getElementById(`btnTariffa_${t}`);
+    if (b) { b.classList.remove(`active-${t}`); if (t === tipo) b.classList.add(`active-${t}`); }
   });
-  generaListaProdottiCassa();
-  filtraProdottiCassa();
+  generaListaProdottiCassa(); filtraProdottiCassa();
 }
-
 function toggleVistaCassa() {
   vistaDettaglioCassa = !vistaDettaglioCassa;
-  const btn = document.getElementById("btnToggleVistaCassa");
-  if (btn) btn.textContent = vistaDettaglioCassa ? "⚡ Vista Touch Rapida" : "🎛️ Vista Dettaglio";
-  generaListaProdottiCassa();
-  filtraProdottiCassa();
+  document.getElementById("btnToggleVistaCassa").textContent = vistaDettaglioCassa ? "⚡ Vista Touch Rapida" : "🎛️ Vista Dettaglio";
+  generaListaProdottiCassa(); filtraProdottiCassa();
+}
+function applicaTemaApp(tema) {
+  const isLight = tema === "light";
+  document.body.classList.toggle("light-theme", isLight);
+  document.getElementById("btnToggleTheme").textContent = isLight ? "🌙 Tema Scuro" : "☀️ Tema Chiaro";
+}
+function toggleTemaApp() {
+  const nuovo = document.body.classList.contains("light-theme") ? "dark" : "light";
+  try { localStorage.setItem(STORAGE_KEYS.theme, nuovo); } catch (e) {}
+  applicaTemaApp(nuovo);
 }
 
 function generaListaProdottiCassa() {
-  const cont = document.getElementById("listaProdotti");
-  if (!cont) return;
-  cont.innerHTML = "";
-  cont.classList.toggle("pos-grid-mode", !vistaDettaglioCassa);
+  const cont = document.getElementById("listaProdotti"); if (!cont) return;
+  const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata();
+  cont.innerHTML = ""; cont.classList.toggle("pos-grid-mode", !vistaDettaglioCassa);
   prodotti.forEach(p => {
-    const qp = p.qtaPass || 0, qpe = p.qtaPen || 0, qb = p.qtaBuo || 0, qc = p.qtaComando || 0, totPz = qp + qpe + qb + qc;
-    const card = document.createElement("div");
-    card.dataset.name = p.n.toLowerCase();
-    card.dataset.cat = p.cat || p.n;
+    const qp = p.qtaPass || 0, qpe = p.qtaPen || 0, qb = p.qtaBuo || 0, qc = p.qtaComando || 0, tot = qp + qpe + qb + qc;
+    const st = calcolaResiduoBarcaProdotto(barca, p).presunto;
+    let pT = `€${p.p.toFixed(2)}`, qcT = qp;
+    if (tariffaAttivaTouch === "Pen") { pT = `€${p.pen.toFixed(2)}`; qcT = qpe; }
+    else if (tariffaAttivaTouch === "Buo") { pT = `€${(p.prezzoBuo || 0).toFixed(2)}`; qcT = qb; }
+    else if (tariffaAttivaTouch === "Comando") { pT = "CMD"; qcT = qc; }
+    const card = document.createElement("div"); card.dataset.name = p.n.toLowerCase(); card.dataset.cat = p.cat || p.n;
     if (!vistaDettaglioCassa) {
-      let qcT = qp, pT = `€${p.p.toFixed(2)}`;
-      if (tariffaAttivaTouch === "Pen") { qcT = qpe; pT = `€${p.pen.toFixed(2)}`; }
-      else if (tariffaAttivaTouch === "Buo") { qcT = qb; pT = `€${(p.prezzoBuo || 0).toFixed(2)}`; }
-      else if (tariffaAttivaTouch === "Comando") { qcT = qc; pT = "CMD"; }
-      card.className = `pos-tile-touch ${totPz > 0 ? "has-qty" : ""}`;
+      card.className = `pos-tile-touch ${tot > 0 ? "has-qty" : ""}`;
       card.dataset.action = "qta"; card.dataset.id = p.id; card.dataset.tariffa = tariffaAttivaTouch; card.dataset.delta = "1";
-      card.innerHTML = `<div class="pos-tile-header"><span class="pos-tile-icon">${p.i}</span><span class="pos-tile-price">${pT}</span></div><div><div class="pos-tile-name">${p.n}</div><div class="prod-meta">Stock: <b>${Math.max(0, p.stock - totPz)} pz</b></div></div><div class="pos-tile-footer"><div class="pos-tile-badges">${totPz > 0 ? `<span class="pos-pill pos-pill-pass">Tot:${totPz}</span>` : `<span style="color:var(--text-muted);">Tocca +1</span>`}</div>${qcT > 0 ? `<button type="button" class="btn-pos-minus" data-action="qta" data-id="${p.id}" data-tariffa="${tariffaAttivaTouch}" data-delta="-1">-1</button>` : ""}</div>`;
+      card.innerHTML = `<div class="pos-tile-header"><span class="pos-tile-icon">${p.i}</span><span class="pos-tile-price">${pT}</span></div><div><div class="pos-tile-name">${p.n}</div><div class="prod-meta">Stock: <b>${st}</b></div></div><div class="pos-tile-footer"><div class="pos-tile-badges">${qp ? `<span class="pos-pill pos-pill-pass">P:${qp}</span>` : ""}${qpe ? `<span class="pos-pill pos-pill-pen">Pn:${qpe}</span>` : ""}${qb ? `<span class="pos-pill pos-pill-buo">Eq:${qb}</span>` : ""}${qc ? `<span class="pos-pill pos-pill-cmd">Cm:${qc}</span>` : ""}</div>${qcT > 0 ? `<button type="button" class="btn-pos-minus" data-action="qta" data-id="${p.id}" data-tariffa="${tariffaAttivaTouch}" data-delta="-1">-1</button>` : ""}</div>`;
     } else {
       card.className = "prod-card-touch";
-      card.innerHTML = `<div class="prod-card-top"><div class="prod-title">${p.i} ${p.n}</div><span class="pos-tile-price">Tot: ${totPz} pz</span></div><div class="prod-controls">
+      card.innerHTML = `<div class="prod-card-top"><div><div class="prod-title">${p.i} ${p.n}</div><div class="prod-meta">Stock: ${st} • Pass €${p.p.toFixed(2)}</div></div><span class="pos-tile-price">Tot: ${tot}</span></div><div class="prod-controls">
         <div class="qta-col-dettaglio"><span class="qta-col-label">Pass</span><div class="qta-col-btns"><button type="button" class="btn-qta" data-action="qta" data-id="${p.id}" data-tariffa="Pass" data-delta="-1">-</button><span class="qta-val">${qp}</span><button type="button" class="btn-qta plus" data-action="qta" data-id="${p.id}" data-tariffa="Pass" data-delta="1">+</button></div></div>
         <div class="qta-col-dettaglio"><span class="qta-col-label">Pend</span><div class="qta-col-btns"><button type="button" class="btn-qta" data-action="qta" data-id="${p.id}" data-tariffa="Pen" data-delta="-1">-</button><span class="qta-val">${qpe}</span><button type="button" class="btn-qta plus" data-action="qta" data-id="${p.id}" data-tariffa="Pen" data-delta="1">+</button></div></div>
         <div class="qta-col-dettaglio"><span class="qta-col-label">Equip</span><div class="qta-col-btns"><button type="button" class="btn-qta" data-action="qta" data-id="${p.id}" data-tariffa="Buo" data-delta="-1">-</button><span class="qta-val">${qb}</span><button type="button" class="btn-qta plus" data-action="qta" data-id="${p.id}" data-tariffa="Buo" data-delta="1">+</button></div></div>
@@ -1368,426 +715,318 @@ function generaListaProdottiCassa() {
 function filtraProdottiCassa() {
   const cat = document.getElementById("filtroCategoriaCassa")?.value || "TUTTE";
   const q = (document.getElementById("cercaProdottoCassa")?.value || "").toLowerCase().trim();
-  document.querySelectorAll("#listaProdotti > div").forEach(card => {
-    card.style.display = ((cat === "TUTTE" || card.dataset.cat === cat) && (!q || (card.dataset.name || "").includes(q))) ? "" : "none";
+  document.querySelectorAll("#listaProdotti > div").forEach(c => {
+    c.style.display = ((cat === "TUTTE" || c.dataset.cat === cat) && (!q || c.dataset.name.includes(q))) ? "" : "none";
   });
 }
 
-function modificaQta(idProd, tipo, delta) {
-  const prod = prodotti.find(p => p.id === idProd);
-  if (!prod) return;
-  if (tipo === "Pass") prod.qtaPass = Math.max(0, (prod.qtaPass || 0) + delta);
-  else if (tipo === "Pen") prod.qtaPen = Math.max(0, (prod.qtaPen || 0) + delta);
-  else if (tipo === "Buo") prod.qtaBuo = Math.max(0, (prod.qtaBuo || 0) + delta);
-  else if (tipo === "Comando") prod.qtaComando = Math.max(0, (prod.qtaComando || 0) + delta);
-  if (delta > 0) cronologiaBattute.push({ idProd, tipo, delta });
-  generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaReportProdotti(); salvaBozzaCassaInTempoReale();
+function modificaQta(id, tipo, delta) {
+  const p = prodotti.find(x => x.id === id); if (!p) return;
+  if (tipo === "Pass") p.qtaPass = Math.max(0, (p.qtaPass || 0) + delta);
+  else if (tipo === "Pen") p.qtaPen = Math.max(0, (p.qtaPen || 0) + delta);
+  else if (tipo === "Buo") p.qtaBuo = Math.max(0, (p.qtaBuo || 0) + delta);
+  else if (tipo === "Comando") p.qtaComando = Math.max(0, (p.qtaComando || 0) + delta);
+  if (delta > 0) cronologiaBattute.push({ id, tipo, delta });
+  generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale();
 }
 
 function annullaUltimaBattuta() {
-  const u = cronologiaBattute.pop();
-  if (!u) { mostraAvviso("Nessuna battuta da annullare."); return; }
-  modificaQta(u.idProd, u.tipo, -u.delta);
+  const u = cronologiaBattute.pop(); if (!u) return;
+  modificaQta(u.id, u.tipo, -u.delta);
 }
 
 function calcolaTotaleCassa() {
   let vc = 0, be = 0, pc = 0;
-  prodotti.forEach(p => { vc += ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen); be += (p.qtaBuo || 0) * (p.prezzoBuo || 0); pc += (p.qtaComando || 0); });
+  prodotti.forEach(p => { vc += (p.qtaPass || 0) * p.p + (p.qtaPen || 0) * p.pen; be += (p.qtaBuo || 0) * (p.prezzoBuo || 0); pc += (p.qtaComando || 0); });
   const tot = vc + be, cash = parseFloat(document.getElementById("incassoCash")?.value) || 0, pos = parseFloat(document.getElementById("incassoPos")?.value) || 0, ir = cash + pos, diff = ir - tot;
   document.getElementById("totaleCassa").textContent = `${tot.toFixed(2)} €`;
   document.getElementById("dettaglioIncasso").textContent = `Venduto: ${vc.toFixed(2)} € | B.Equip: ${be.toFixed(2)} € | Comando: ${pc} pz | Reale: ${ir.toFixed(2)} €`;
   const bd = document.getElementById("boxPlusAmmanco");
-  if (bd) bd.innerHTML = (!ir && !tot) ? "" : Math.abs(diff) < 0.01 ? `<span class="badge-diff badge-ok">Quadratura OK (€0.00)</span>` : diff > 0 ? `<span class="badge-diff badge-plus">Plus +€${diff.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">Ammanco -€${Math.abs(diff).toFixed(2)}</span>`;
-  return { totaleTeorico: tot, cash, pos, incassoReale: ir, diff };
+  if (bd) bd.innerHTML = (!ir && !tot) ? "" : Math.abs(diff) < 0.01 ? `<span class="badge-diff badge-ok">OK (€0.00)</span>` : diff > 0 ? `<span class="badge-diff badge-plus">Plus +€${diff.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">Ammanco -€${Math.abs(diff).toFixed(2)}</span>`;
+  return { totaleTeorico: tot, cash, pos, diff };
 }
 
 function aggiornaRiepilogoPreChiusura() {
-  const el = document.getElementById("contenutoRiepilogoPreChiusura");
-  if (!el) return;
-  const righe = prodotti.filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0)
-    .map(p => `<b>${p.n}</b> (${(p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0)} pz)`);
-  el.innerHTML = righe.length ? righe.join(" • ") : "Nessun prodotto battuto al momento.";
+  const el = document.getElementById("contenutoRiepilogoPreChiusura"); if (!el) return;
+  const r = prodotti.filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0).map(p => `<b>${p.n}</b> (${(p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0)} pz)`);
+  el.innerHTML = r.length ? r.join(" • ") : "Nessun prodotto battuto al momento.";
 }
 
 function azzeraQuantitaCassa() {
   prodotti.forEach(p => { p.qtaPass = 0; p.qtaPen = 0; p.qtaBuo = 0; p.qtaComando = 0; });
-  cronologiaBattute = [];
-  generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaReportProdotti(); salvaBozzaCassaInTempoReale();
+  cronologiaBattute = []; generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale();
 }
 
 function avanzaDataGiornoSuccessivo(dataStr) {
   const mesi = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
-  const s = String(dataStr || "").trim().toLowerCase().replace(/\s+/g, " ");
-  const m = s.match(/^(\d{1,2})\s+([a-zàèéìòù]+)\s+(\d{4})$/);
-  if (m) {
-    const idxMese = mesi.indexOf(m[2]);
-    if (idxMese >= 0) {
-      const dt = new Date(parseInt(m[3], 10), idxMese, parseInt(m[1], 10));
-      dt.setDate(dt.getDate() + 1);
-      return `${dt.getDate()} ${mesi[dt.getMonth()]} ${dt.getFullYear()}`;
-    }
-  }
-  const oggi = new Date();
-  oggi.setDate(oggi.getDate() + 1);
-  return `${oggi.getDate()} ${mesi[oggi.getMonth()]} ${oggi.getFullYear()}`;
+  const m = String(dataStr || "").trim().toLowerCase().match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+  if (!m) return dataStr;
+  const idx = mesi.indexOf(m[2]); if (idx === -1) return dataStr;
+  const d = new Date(parseInt(m[3], 10), idx, parseInt(m[1], 10) + 1);
+  return `${d.getDate()} ${mesi[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 function salvaGiornataInStorico() {
-  const barca = document.getElementById("selectBarca").value;
-  const data = (document.getElementById("txtDataCassa").value || dataGlobaleCassa).trim();
-  const operatore = (document.getElementById("txtOperatore")?.value || "Operatore").trim();
-  const meteo = document.getElementById("selectMeteo")?.value || "☀️ Sole / Mare Calmo";
-  const stats = calcolaTotaleCassa();
-  const dettaglioPezzi = prodotti.filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0)
-    .map(p => ({
-      id: p.id,
-      nome: p.n,
-      pass: p.qtaPass || 0,
-      pen: p.qtaPen || 0,
-      buo: p.qtaBuo || 0,
-      comando: p.qtaComando || 0,
-      tot: (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0)
-    }));
-  const id = Date.now();
-  storicoGiornate.unshift({ id, data, barca, operatore, meteo, cash: stats.cash, pos: stats.pos, totaleTeorico: stats.totaleTeorico, diff: stats.diff, dettaglioPezzi });
-  datiIncassi.push({ giornataId: id, data, mese: meseAttivoSelezionato, postazione: barca, cash: stats.cash, pos: stats.pos, totaleTeorico: stats.totaleTeorico, diff: stats.diff, festa: false });
-
-  // Avanza automaticamente la data al giorno successivo dopo la chiusura
-  const nuovaData = avanzaDataGiornoSuccessivo(data);
-  dataGlobaleCassa = nuovaData;
-  if (document.getElementById("txtDataCassa")) document.getElementById("txtDataCassa").value = nuovaData;
-  if (document.getElementById("incassoCash")) document.getElementById("incassoCash").value = "";
-  if (document.getElementById("incassoPos")) document.getElementById("incassoPos").value = "";
-
-  azzeraQuantitaCassa();
-  salvaDatiLocali();
-  aggiornaTabellaIncassi();
-  renderizzaSezioneMovimenti();
-  mostraAvviso(`🔒 Giornata salvata su ${barca}. Nuova data: ${nuovaData}`);
+  const barca = document.getElementById("selectBarca").value, data = (document.getElementById("txtDataCassa").value || dataGlobaleCassa).trim();
+  const operatore = (document.getElementById("txtOperatore").value || "Operatore").trim(), festa = !!document.getElementById("chkGiornoFesta").checked;
+  const st = calcolaTotaleCassa();
+  const meseGiornata = ricavaMeseDaData(data);
+  const dettaglioPezzi = prodotti.filter(p => (p.qtaPass||0)+(p.qtaPen||0)+(p.qtaBuo||0)+(p.qtaComando||0)>0).map(p => ({ id: p.id, nome: p.n, pass: p.qtaPass||0, pen: p.qtaPen||0, buo: p.qtaBuo||0, comando: p.qtaComando||0, tot: (p.qtaPass||0)+(p.qtaPen||0)+(p.qtaBuo||0)+(p.qtaComando||0) }));
+  const idG = Date.now();
+  storicoGiornate.unshift({ id: idG, data, barca, operatore, festa, cash: st.cash, pos: st.pos, totaleTeorico: st.totaleTeorico, diff: st.diff, dettaglioPezzi });
+  datiIncassi.push({ giornataId: idG, data, mese: meseGiornata, postazione: barca, cash: st.cash, pos: st.pos, totaleTeorico: st.totaleTeorico, diff: st.diff, festa });
+  dataGlobaleCassa = avanzaDataGiornoSuccessivo(data);
+  meseAttivoSelezionato = meseGiornata;
+  document.getElementById("txtDataCassa").value = dataGlobaleCassa;
+  document.getElementById("incassoCash").value = ""; document.getElementById("incassoPos").value = "";
+  sincronizzaMesiDisponibili();
+  azzeraQuantitaCassa(); aggiornaTabellaIncassi(); salvaDatiLocali();
+  mostraAvviso(`🔒 Giornata salvata in ${meseGiornata}! Nuova data: ${dataGlobaleCassa}`);
 }
 
 function inviaWhatsApp() {
-  const b = document.getElementById("selectBarca").value;
-  const d = document.getElementById("txtDataCassa").value || dataGlobaleCassa;
-  const c = parseFloat(document.getElementById("incassoCash").value) || 0;
-  const p = parseFloat(document.getElementById("incassoPos").value) || 0;
-  const txt = `Incasso ${b} (${d}) - Cash €${c.toFixed(2)} - POS €${p.toFixed(2)} - Tot €${(c + p).toFixed(2)}`;
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`, "_blank");
+  const b = document.getElementById("selectBarca").value, d = document.getElementById("txtDataCassa").value || dataGlobaleCassa;
+  const c = parseFloat(document.getElementById("incassoCash").value) || 0, p = parseFloat(document.getElementById("incassoPos").value) || 0;
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`Buonasera, incasso giornaliero ${b}, ${d}\n\nTot. Cash €${c.toFixed(2)}\nTot. Pos €${p.toFixed(2)}\nTotale €${(c+p).toFixed(2)}`)}`, "_blank");
 }
 
-function cambiaMeseCorrente() { meseAttivoSelezionato = document.getElementById("selectMeseIncassi").value; aggiornaTabellaIncassi(); }
-function apriModalNuovoMese() { document.getElementById("modalNuovoMese").classList.add("open"); }
-function chiudiModalNuovoMese() { document.getElementById("modalNuovoMese").classList.remove("open"); }
-function confermaNuovoMese() {
-  const n = (document.getElementById("txtNuovoMeseNome").value || "").trim();
-  if (!n) return;
-  meseAttivoSelezionato = n;
-  sincronizzaMesiDisponibili();
-  chiudiModalNuovoMese();
-  aggiornaTabellaIncassi();
+function apriModalModificaGiornata(idx) {
+  const r = datiIncassi[idx]; if (!r) return; _idxModificaIncasso = idx;
+  const sel = document.getElementById("editIncBarca");
+  sel.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
+  sel.value = listaBarche.includes(r.postazione) ? r.postazione : listaBarche[0];
+  document.getElementById("editIncData").value = r.data || "";
+  document.getElementById("editIncCash").value = r.cash ?? 0;
+  document.getElementById("editIncPos").value = r.pos ?? 0;
+  document.getElementById("editIncFesta").checked = !!r.festa;
+  document.getElementById("modalModificaGiornata").classList.add("open");
 }
-function archiviaMeseCorrente() { mostraAvviso(`🗄️ Mese ${meseAttivoSelezionato} archiviato.`); }
+function chiudiModalModificaGiornata() { document.getElementById("modalModificaGiornata").classList.remove("open"); _idxModificaIncasso = null; }
+function salvaModificaGiornataIncassi() {
+  if (_idxModificaIncasso === null || !datiIncassi[_idxModificaIncasso]) return;
+  const r = datiIncassi[_idxModificaIncasso];
+  r.data = (document.getElementById("editIncData").value || r.data).trim();
+  r.mese = ricavaMeseDaData(r.data);
+  r.postazione = document.getElementById("editIncBarca").value || r.postazione;
+  r.cash = parseFloat(document.getElementById("editIncCash").value) || 0;
+  r.pos = parseFloat(document.getElementById("editIncPos").value) || 0;
+  r.festa = !!document.getElementById("editIncFesta").checked;
+  r.diff = (r.cash + r.pos) - (r.totaleTeorico !== undefined ? parseFloat(r.totaleTeorico) : (r.cash + r.pos));
+  const g = storicoGiornate.find(x => x.id === r.giornataId);
+  if (g) { g.data = r.data; g.barca = r.postazione; g.cash = r.cash; g.pos = r.pos; g.diff = r.diff; g.festa = r.festa; }
+  sincronizzaMesiDisponibili();
+  salvaDatiLocali(); chiudiModalModificaGiornata(); aggiornaTabellaIncassi(); renderizzaGrafici();
+  mostraAvviso("✏️ Giornata aggiornata negli Incassi.");
+}
 
 function eliminaRecordIncasso(idx) {
-  datiIncassi.splice(idx, 1);
-  salvaDatiLocali();
-  aggiornaTabellaIncassi();
+  const r = datiIncassi[idx]; if (!r) return;
+  if (r.giornataId) { const gi = storicoGiornate.findIndex(g => g.id === r.giornataId); if (gi >= 0) storicoGiornate.splice(gi, 1); }
+  datiIncassi.splice(idx, 1); salvaDatiLocali(); aggiornaTabellaIncassi();
 }
 
 function aggiornaTabellaIncassi() {
-  const tbody = document.querySelector("#tabellaIncassi tbody");
-  if (!tbody) return;
-  const bf = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE";
-  const ft = (document.getElementById("txtFiltro")?.value || "").toLowerCase().trim();
-  let ti = 0, tTeorico = 0, tDiff = 0, t5 = 0, tf = 0, tc = 0;
-  tbody.innerHTML = "";
+  const tb = document.querySelector("#tabellaIncassi tbody"); if (!tb) return;
+  const meseSel = document.getElementById("selectMeseIncassi")?.value || meseAttivoSelezionato;
+  meseAttivoSelezionato = meseSel;
+  const bf = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE", q = (document.getElementById("txtFiltro")?.value || "").toLowerCase().trim();
+  let ti = 0, t5 = 0, tf = 0, tc = 0; tb.innerHTML = "";
   datiIncassi.forEach((r, idx) => {
-    if (normalizzaNomeMese(r.mese) !== normalizzaNomeMese(meseAttivoSelezionato)) return;
-    if (bf !== "TUTTE" && String(r.postazione || "").toUpperCase() !== bf) return;
-    if (ft && !String(r.data || "").toLowerCase().includes(ft) && !String(r.postazione || "").toLowerCase().includes(ft)) return;
-    const c = calcolaCompensoRigaIncasso(r);
-    ti += c.incasso; tTeorico += c.teorico; tDiff += c.diff; t5 += c.quota5p; tf += c.quotaFissa; tc++;
+    const meseRiga = r.mese || ricavaMeseDaData(r.data);
+    r.mese = meseRiga;
+    if (normalizzaNomeMese(meseRiga) !== normalizzaNomeMese(meseSel)) return;
+    if (bf !== "TUTTE" && r.postazione !== bf) return;
+    if (q && !String(r.data).toLowerCase().includes(q) && !String(r.postazione).toLowerCase().includes(q)) return;
+    const c = calcolaCompensoRigaIncasso(r); ti += c.incasso; t5 += c.quota5p; tf += c.quotaFissa; tc++;
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${r.data}</td><td><b>${r.postazione}</b></td><td>€${c.cash.toFixed(2)}</td><td>€${c.pos.toFixed(2)}</td><td><b>€${c.incasso.toFixed(2)}</b></td><td>${c.diff.toFixed(2)}</td><td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsApp()">WA</button></td><td>€${c.quota5p.toFixed(2)}</td><td>€${c.quotaFissa.toFixed(2)}</td><td><b>€${c.netto.toFixed(2)}</b></td><td><button type="button" class="del-btn" onclick="eliminaRecordIncasso(${idx})">X</button></td>`;
-    tbody.appendChild(tr);
+    tr.innerHTML = `<td>${r.data}</td><td><b>${r.postazione}</b></td><td>€${c.cash.toFixed(2)}</td><td>€${c.pos.toFixed(2)}</td><td><b>€${c.incasso.toFixed(2)}</b></td><td>${c.diff.toFixed(2)}</td><td><button type="button" class="btn-venduti-chip" onclick="apriModalModificaGiornata(${idx})">✏️ Mod</button></td><td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsApp()">WA</button></td><td>€${c.quota5p.toFixed(2)}</td><td>€${c.quotaFissa.toFixed(2)}</td><td><b>€${c.netto.toFixed(2)}</b></td><td><button type="button" class="del-btn" onclick="eliminaRecordIncasso(${idx})">X</button></td>`;
+    tb.appendChild(tr);
   });
+  if (tc === 0) {
+    tb.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--text-muted); padding:14px;">Nessun incasso registrato per <b>${meseSel}</b>.</td></tr>`;
+  }
   document.getElementById("lblIncasso").textContent = `€ ${ti.toFixed(2)}`;
   document.getElementById("lblMediaIncasso").textContent = `€ ${(tc ? ti / tc : 0).toFixed(2)}`;
   document.getElementById("lbl5p").textContent = `€ ${t5.toFixed(2)}`;
   document.getElementById("lblFissa").textContent = `€ ${tf.toFixed(2)}`;
   document.getElementById("lblTotale").textContent = `€ ${(t5 + tf).toFixed(2)}`;
-  document.getElementById("lblContatore").textContent = `${tc} record`;
-  document.getElementById("dettaglioBattutoVsIncasso").innerHTML = `Battuto: <b>€${tTeorico.toFixed(2)}</b> • Incasso: <b>€${ti.toFixed(2)}</b> • Diff: <b>€${tDiff.toFixed(2)}</b>`;
+  document.getElementById("lblContatore").textContent = `${tc} record (${meseSel})`;
 }
+
+function cambiaMeseCorrente() { meseAttivoSelezionato = document.getElementById("selectMeseIncassi").value; aggiornaTabellaIncassi(); }
+function apriModalNuovoMese() { document.getElementById("modalNuovoMese").classList.add("open"); }
+function chiudiModalNuovoMese() { document.getElementById("modalNuovoMese").classList.remove("open"); }
+function confermaNuovoMese() { const n = (document.getElementById("txtNuovoMeseNome").value || "").trim(); if (!n) return; meseAttivoSelezionato = n; sincronizzaMesiDisponibili(); aggiornaTabellaIncassi(); chiudiModalNuovoMese(); }
 
 function aggiornaReportProdotti() {
-  const tbody = document.querySelector("#tabellaReportProdotti tbody");
-  if (!tbody) return;
+  const tb = document.querySelector("#tabellaReportProdotti tbody"); if (!tb) return;
   const barca = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
-  const bozza = bozzePerBarca[barca] || {};
-  bozza.contaReale = bozza.contaReale || {};
-  let tBaseEur = 0, tPresEur = 0, tRealeEur = 0, tValReale = 0, tVendEur = 0;
-  tbody.innerHTML = "";
+  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { stockIniziale: {}, contaReale: {}, vendite: {} };
+  const cr = bozzePerBarca[barca].contaReale || {};
+  tb.innerHTML = prodotti.map(p => {
+    const st = calcolaResiduoBarcaProdotto(barca, p);
+    const reale = cr[p.id] !== undefined ? parseInt(cr[p.id], 10) || 0 : st.presunto;
+    const diff = reale - st.presunto;
+    return `<tr><td><b>${p.i} ${p.n}</b></td><td>${st.base}</td><td>${st.bolle}</td><td>${st.spostNetto}</td><td><b>${st.presunto}</b></td><td><input type="number" class="input-inventario-reale" value="${reale}" onchange="setContaReale('${barca}','${p.id}',this.value)"></td><td>${diff >= 0 ? "+" : ""}${diff}</td><td>€${(reale * p.p).toFixed(2)}</td></tr>`;
+  }).join("");
+}
+function setContaReale(barca, id, val) {
+  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { contaReale: {}, stockIniziale: {}, vendite: {} };
+  bozzePerBarca[barca].contaReale[id] = Math.max(0, parseInt(val, 10) || 0); salvaDatiLocali(); aggiornaReportProdotti();
+}
+function applicaContaFisicaInventario() {
+  const barca = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { stockIniziale: {}, contaReale: {}, vendite: {} };
   prodotti.forEach(p => {
-    const vend = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
-    const pres = Math.max(0, p.stock - vend);
-    const reale = bozza.contaReale[p.id] !== undefined ? bozza.contaReale[p.id] : pres;
-    const diff = reale - pres;
-    const vendEur = ((p.qtaPass || 0) * p.p) + ((p.qtaPen || 0) * p.pen) + ((p.qtaBuo || 0) * (p.prezzoBuo || 0));
-    tBaseEur += p.stock * p.p; tPresEur += pres * p.p; tRealeEur += reale * p.p; tValReale += reale * p.p; tVendEur += vendEur;
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td><b>${p.i} ${p.n}</b></td><td>${p.stock}</td><td>€${p.p.toFixed(2)}</td><td>0</td><td>0</td><td><b>${pres}</b></td><td><input type="number" min="0" class="input-inventario-reale" value="${reale}" onchange="aggiornaContaRealeInput('${barca}','${p.id}',this.value)"></td><td>${diff >= 0 ? "+" + diff : diff}</td><td>€${(reale * p.p).toFixed(2)}</td><td>€${vendEur.toFixed(2)}</td>`;
-    tbody.appendChild(tr);
+    const st = calcolaResiduoBarcaProdotto(barca, p);
+    const reale = bozzePerBarca[barca].contaReale[p.id] !== undefined ? parseInt(bozzePerBarca[barca].contaReale[p.id], 10) || 0 : st.presunto;
+    bozzePerBarca[barca].stockIniziale[p.id] = reale;
   });
-  document.getElementById("dettaglioFormulaSoldiPeriodo").innerHTML = `Base: <b>€${tBaseEur.toFixed(2)}</b> • Presunto: <b>€${tPresEur.toFixed(2)}</b> • Conta Reale: <b>€${tRealeEur.toFixed(2)}</b>`;
-  document.getElementById("dettaglioQuadraturaDoppio").innerHTML = `Valore Reale: <b>€${tValReale.toFixed(2)}</b> • Venduto: <b>€${tVendEur.toFixed(2)}</b>`;
+  salvaDatiLocali(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); mostraAvviso("💾 Conta reale applicata.");
+}
+function renderizzaTabellaModificaStock() {
+  const tb = document.querySelector("#tabellaModificaStock tbody"); if (!tb) return;
+  const barca = document.getElementById("filtroBarcaStockEdit")?.value || getBarcaSalvata();
+  tb.innerHTML = prodotti.map(p => {
+    const st = calcolaResiduoBarcaProdotto(barca, p);
+    return `<tr><td><b>${p.i} ${p.n}</b></td><td>${st.base}</td><td>${st.presunto}</td><td><input type="number" class="input-inventario-reale" value="${st.base}" onchange="setBaseStock('${barca}','${p.id}',this.value)"></td></tr>`;
+  }).join("");
+}
+function setBaseStock(barca, id, val) {
+  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { stockIniziale: {}, contaReale: {}, vendite: {} };
+  bozzePerBarca[barca].stockIniziale[id] = Math.max(0, parseInt(val, 10) || 0); salvaDatiLocali(); renderizzaTabellaModificaStock(); aggiornaReportProdotti();
+}
+function renderizzaListino() {
+  const tb = document.querySelector("#tabellaListinoProdotti tbody"); if (!tb) return;
+  tb.innerHTML = prodotti.map(p => `<tr><td><b>${p.i} ${p.n}</b></td><td><input type="number" step="0.5" class="input-inventario-reale" id="lp_${p.id}" value="${p.p}"></td><td><input type="number" step="0.5" class="input-inventario-reale" id="lpn_${p.id}" value="${p.pen}"></td><td><input type="number" step="0.5" class="input-inventario-reale" id="lb_${p.id}" value="${p.prezzoBuo || 0}"></td><td><button type="button" class="btn btn-success" style="min-height:32px; padding:4px 8px;" onclick="salvaListino('${p.id}')">Salva</button></td></tr>`).join("");
+}
+function salvaListino(id) {
+  const p = prodotti.find(x => x.id === id); if (!p) return;
+  p.p = parseFloat(document.getElementById(`lp_${id}`).value) || 0;
+  p.pen = parseFloat(document.getElementById(`lpn_${id}`).value) || 0;
+  p.prezzoBuo = parseFloat(document.getElementById(`lb_${id}`).value) || 0;
+  salvaDatiLocali(); generaListaProdottiCassa(); mostraAvviso(`💾 Prezzi aggiornati: ${p.n}`);
 }
 
-function aggiornaContaRealeInput(barca, idProd, val) {
-  if (!bozzePerBarca[barca]) bozzePerBarca[barca] = { vendite: {}, contaReale: {} };
-  bozzePerBarca[barca].contaReale[idProd] = Math.max(0, parseInt(val, 10) || 0);
-  salvaDatiLocali();
-  aggiornaReportProdotti();
-}
-
-function renderizzaSezioneMovimenti() {
-  document.getElementById("kpiMovChiusure").textContent = String(storicoGiornate.length);
-  document.getElementById("kpiMovCarichi").textContent = String(storicoCarichi.length);
-  document.getElementById("kpiMovSpostamenti").textContent = String(storicoTrasferimenti.length);
-  const totPz = storicoGiornate.reduce((s, g) => s + (g.dettaglioPezzi || []).reduce((a, b) => a + (b.tot || 0), 0), 0);
-  document.getElementById("kpiMovPezzi").textContent = `${totPz} pz`;
-  document.getElementById("listaCarichi").innerHTML = storicoCarichi.length ? storicoCarichi.map(c => `<div class="storico-item">${c.barca} • ${c.bolla}</div>`).join("") : `<div class="storico-item" style="color:var(--text-muted);">Nessun carico bolla.</div>`;
-  document.getElementById("listaTrasferimenti").innerHTML = storicoTrasferimenti.length ? storicoTrasferimenti.map(t => `<div class="storico-item">${t.da} → ${t.a}</div>`).join("") : `<div class="storico-item" style="color:var(--text-muted);">Nessuno spostamento.</div>`;
-}
-
-function costruisciTestoSoloContaReale(barca) {
-  const bUpper = String(barca || "").trim().toUpperCase();
-  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const contaMap = bozzePerBarca[bUpper]?.contaReale || {};
-  let tot = 0;
-  const righe = prodotti.map(p => {
-    const vend = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
-    const pres = Math.max(0, p.stock - vend);
-    const r = contaMap[p.id] !== undefined ? Math.max(0, parseInt(contaMap[p.id], 10) || 0) : pres;
-    tot += r;
-    return `• ${p.n}: ${r} pz`;
+function apriModalCaricoMerce(tipo) {
+  carichiTemporanei = [];
+  ["selectBarcaCarico", "selectBarcaOrigine", "selectBarcaDestinazione"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
   });
-  return [`📋 *CONTA REALE - ${bUpper}* (${data})`, `Totale: ${tot} pz`, "", ...righe].join("\n");
+  document.getElementById("selectProdottoCarico").innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join("");
+  document.getElementById("selectTipoMovimentoModal").value = tipo || "BOLLA";
+  cambiaTipoMovimentoModal(); aggiornaTabellaCaricoItems();
+  document.getElementById("modalCaricoMerce").classList.add("open");
+}
+function chiudiModalCaricoMerce() { document.getElementById("modalCaricoMerce").classList.remove("open"); }
+function cambiaTipoMovimentoModal() {
+  const isB = document.getElementById("selectTipoMovimentoModal").value === "BOLLA";
+  document.getElementById("campiModalBolla").style.display = isB ? "grid" : "none";
+  document.getElementById("campiModalSpostamento").style.display = isB ? "none" : "grid";
+}
+function aggiungiVoceCarico() {
+  const id = document.getElementById("selectProdottoCarico").value, q = parseInt(document.getElementById("txtQtaCarico").value, 10) || 0;
+  const p = prodotti.find(x => x.id === id); if (!p || q <= 0) return;
+  carichiTemporanei.push({ id: p.id, nome: p.n, qta: q });
+  document.getElementById("txtQtaCarico").value = ""; aggiornaTabellaCaricoItems();
+}
+function aggiornaTabellaCaricoItems() {
+  const tb = document.querySelector("#tabellaCaricoItems tbody"); if (!tb) return;
+  tb.innerHTML = carichiTemporanei.map((v, i) => `<tr><td>${v.nome}</td><td>${v.qta}</td><td><button type="button" class="del-btn" onclick="carichiTemporanei.splice(${i},1);aggiornaTabellaCaricoItems()">X</button></td></tr>`).join("");
+}
+function confermaMovimentoUnico() {
+  if (!carichiTemporanei.length) return;
+  const isB = document.getElementById("selectTipoMovimentoModal").value === "BOLLA";
+  if (isB) {
+    const barca = document.getElementById("selectBarcaCarico").value, bolla = document.getElementById("txtNumBolla").value || "BOLLA";
+    storicoCarichi.unshift({ id: Date.now(), data: dataGlobaleCassa, barca, bolla, voci: carichiTemporanei.map(x => `${x.qta}x ${x.nome}`).join(", "), vociDettaglio: [...carichiTemporanei] });
+  } else {
+    const da = document.getElementById("selectBarcaOrigine").value, a = document.getElementById("selectBarcaDestinazione").value;
+    if (da === a) { mostraAvviso("Seleziona due barche diverse."); return; }
+    carichiTemporanei.forEach((x, i) => storicoTrasferimenti.unshift({ id: Date.now() + i, data: dataGlobaleCassa, da, a, prodottoId: x.id, prodotto: x.nome, qta: x.qta }));
+  }
+  salvaDatiLocali(); chiudiModalCaricoMerce(); renderizzaMovimenti(); aggiornaReportProdotti();
+  mostraAvviso(isB ? "📦 Bolla caricata." : "🔄 Spostamento registrato.");
+}
+function renderizzaMovimenti() {
+  document.getElementById("listaCarichi").innerHTML = storicoCarichi.length ? storicoCarichi.map((c, i) => `<div class="storico-item" style="display:flex;justify-content:space-between;"><span><b>${c.barca}</b> • ${c.bolla}: ${c.voci}</span><button type="button" class="del-btn" onclick="storicoCarichi.splice(${i},1);salvaDatiLocali();renderizzaMovimenti()">X</button></div>`).join("") : "<div class='storico-item'>Nessun carico bolla.</div>";
+  document.getElementById("listaTrasferimenti").innerHTML = storicoTrasferimenti.length ? storicoTrasferimenti.map((t, i) => `<div class="storico-item" style="display:flex;justify-content:space-between;"><span><b>${t.da}</b> ➔ <b>${t.a}</b>: ${t.qta}x ${t.prodotto}</span><button type="button" class="del-btn" onclick="storicoTrasferimenti.splice(${i},1);salvaDatiLocali();renderizzaMovimenti()">X</button></div>`).join("") : "<div class='storico-item'>Nessuno spostamento.</div>";
 }
 
 function inviaSoloContaRealeWhatsApp() {
-  const bUpper = String(document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).trim().toUpperCase();
-  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const contaMap = bozzePerBarca[bUpper]?.contaReale || {};
-  let totalePz = 0;
-  const righeSingole = prodotti.map(p => {
-    const vend = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0);
-    const pres = Math.max(0, p.stock - vend);
-    const realeNum = contaMap[p.id] !== undefined ? Math.max(0, parseInt(contaMap[p.id], 10) || 0) : pres;
-    totalePz += realeNum;
-    return [p.n, String(realeNum)];
-  });
-
-  let pdfBlob = null;
-  if (window.jspdf && window.jspdf.jsPDF) {
+  const b = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata();
+  if (window.jspdf?.jsPDF) {
     const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const pageH = doc.internal.pageSize.getHeight();
-    doc.setFont("helvetica", "bold"); doc.setFontSize(11.5);
-    doc.text(`Conta Reale - ${bUpper}`, 8, 11);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.2);
-    doc.text(`Data: ${data}   |   Totale pezzi: ${totalePz} pz`, 8, 16);
-
-    const meta = Math.ceil(righeSingole.length / 2);
-    const startY = 20, bottomMargin = 9;
-    const rowH = Math.min(6.4, Math.max(4.2, (pageH - startY - bottomMargin) / Math.max(1, meta + 2)));
-    const colWName = 74, colWQty = 18, gap = 10;
-    const xLeft = 8, xRight = 8 + colWName + colWQty + gap;
-
-    doc.setFillColor(17, 24, 39);
-    doc.rect(xLeft, startY, colWName + colWQty, rowH, "F");
-    doc.rect(xRight, startY, colWName + colWQty, rowH, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(7.6); doc.setTextColor(255, 255, 255);
-    doc.text("Prodotto", xLeft + 2, startY + rowH * 0.72);
-    doc.text("Pz", xLeft + colWName + colWQty / 2, startY + rowH * 0.72, { align: "center" });
-    doc.text("Prodotto", xRight + 2, startY + rowH * 0.72);
-    doc.text("Pz", xRight + colWName + colWQty / 2, startY + rowH * 0.72, { align: "center" });
-
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.3); doc.setTextColor(15, 23, 42); doc.setDrawColor(190); doc.setLineWidth(0.15);
+    doc.setFontSize(12); doc.text(`Conta Reale - ${b} (${dataGlobaleCassa})`, 10, 12);
+    const meta = Math.ceil(prodotti.length / 2);
     for (let i = 0; i < meta; i++) {
-      const y = startY + (i + 1) * rowH;
-      const sx = righeSingole[i], dx = righeSingole[i + meta];
-      if (i % 2 === 1) {
-        doc.setFillColor(241, 245, 249);
-        doc.rect(xLeft, y, colWName + colWQty, rowH, "F");
-        if (dx) doc.rect(xRight, y, colWName + colWQty, rowH, "F");
-      }
-      if (sx) {
-        doc.rect(xLeft, y, colWName, rowH); doc.rect(xLeft + colWName, y, colWQty, rowH);
-        doc.text(String(sx[0]).slice(0, 34), xLeft + 2, y + rowH * 0.72);
-        doc.setFont("helvetica", "bold"); doc.text(String(sx[1]), xLeft + colWName + colWQty / 2, y + rowH * 0.72, { align: "center" }); doc.setFont("helvetica", "normal");
-      }
-      if (dx) {
-        doc.rect(xRight, y, colWName, rowH); doc.rect(xRight + colWName, y, colWQty, rowH);
-        doc.text(String(dx[0]).slice(0, 34), xRight + 2, y + rowH * 0.72);
-        doc.setFont("helvetica", "bold"); doc.text(String(dx[1]), xRight + colWName + colWQty / 2, y + rowH * 0.72, { align: "center" }); doc.setFont("helvetica", "normal");
-      }
+      const y = 22 + i * 7;
+      const sx = prodotti[i], dx = prodotti[i + meta];
+      if (sx) doc.text(`${sx.n}: ${calcolaResiduoBarcaProdotto(b, sx).presunto} pz`, 10, y);
+      if (dx) doc.text(`${dx.n}: ${calcolaResiduoBarcaProdotto(b, dx).presunto} pz`, 108, y);
     }
-    const yTot = startY + (meta + 1) * rowH;
-    doc.setFillColor(226, 232, 240);
-    doc.rect(xLeft, yTot, colWName + colWQty + gap + colWName + colWQty, rowH, "FD");
-    doc.setFont("helvetica", "bold");
-    doc.text(`TOTALE PEZZI CONTA REALE: ${totalePz} pz`, xLeft + 2, yTot + rowH * 0.72);
-    while (doc.getNumberOfPages() > 1) doc.deletePage(doc.getNumberOfPages());
-    pdfBlob = doc.output("blob");
+    doc.save(`conta_reale_${b.toLowerCase().replace(/\s+/g, "_")}.pdf`);
   }
-
-  ultimoPdfInventarioGenerato = { blob: pdfBlob, fileName: `conta_reale_${bUpper.toLowerCase().replace(/\s+/g, "_")}.pdf`, testoWA: costruisciTestoSoloContaReale(bUpper) };
-  document.getElementById("infoModalPdfInventario").textContent = `Solo Conta Reale (1 A4 • 2 Colonne) • Barca: ${bUpper} • Totale: ${totalePz} pz.`;
-  document.getElementById("modalPdfInventario").classList.add("open");
 }
-
-function generaPDFEInviaWhatsAppConta() {
-  const bUpper = String(document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).trim().toUpperCase();
-  const data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim();
-  const contaMap = bozzePerBarca[bUpper]?.contaReale || {};
-  let tPres = 0, tReale = 0;
-  const righeTabella = prodotti.map(p => {
-    const st = calcolaStatoBarcaProdotto(bUpper, p);
-    const realeNum = contaMap[p.id] !== undefined ? Math.max(0, parseInt(contaMap[p.id], 10) || 0) : st.presunto;
-    const diffPz = realeNum - st.presunto;
-    tPres += st.presunto; tReale += realeNum;
-    return [p.n, String(st.base), st.bolle ? `+${st.bolle}` : "0", st.spostNetto ? (st.spostNetto > 0 ? `+${st.spostNetto}` : String(st.spostNetto)) : "0", String(st.presunto), String(realeNum), diffPz >= 0 ? `+${diffPz}` : String(diffPz)];
-  });
-
-  let pdfBlob = null;
-  if (window.jspdf && window.jspdf.jsPDF) {
-    const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const pageH = doc.internal.pageSize.getHeight();
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10.8);
-    doc.text(`Inventario & Conta - ${bUpper}`, 7, 10);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.6);
-    doc.text(`Data: ${data}   |   Presunto: ${tPres} pz   |   Conta Reale: ${tReale} pz`, 7, 14.5);
-
-    const meta = Math.ceil(righeTabella.length / 2);
-    const sx = righeTabella.slice(0, meta), dx = righeTabella.slice(meta);
-    const startY = 18, bottomMargin = 8;
-    const rowH = Math.min(6.4, Math.max(4.2, (pageH - startY - bottomMargin) / Math.max(1, meta + 1)));
-    const colW = 96, gap = 4;
-
-    function disegnaBlocco(items, ox) {
-      const xs = [ox + 1.5, ox + 52, ox + 60.5, ox + 69, ox + 77.5, ox + 86, ox + 94.5];
-      const headers = ["Prodotto", "Ba", "Bo", "Sp", "Pr", "Re", "Df"];
-      doc.setFillColor(17, 24, 39); doc.rect(ox, startY, colW, rowH, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(6.2); doc.setTextColor(255, 255, 255);
-      headers.forEach((h, i) => doc.text(h, xs[i], startY + rowH * 0.72, i === 0 ? undefined : { align: "right" }));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(6.1); doc.setTextColor(15, 23, 42); doc.setDrawColor(195); doc.setLineWidth(0.12);
-      items.forEach((row, idx) => {
-        const y = startY + (idx + 1) * rowH;
-        if (idx % 2 === 1) { doc.setFillColor(241, 245, 249); doc.rect(ox, y, colW, rowH, "F"); }
-        doc.rect(ox, y, colW, rowH);
-        row.forEach((cell, i) => doc.text(i === 0 ? String(cell).slice(0, 24) : String(cell), xs[i], y + rowH * 0.72, i === 0 ? undefined : { align: "right" }));
-      });
-    }
-    disegnaBlocco(sx, 7); disegnaBlocco(dx, 7 + colW + gap);
-    while (doc.getNumberOfPages() > 1) doc.deletePage(doc.getNumberOfPages());
-    pdfBlob = doc.output("blob");
-  }
-
-  ultimoPdfInventarioGenerato = { blob: pdfBlob, fileName: `inventario_conta_${bUpper.toLowerCase().replace(/\s+/g, "_")}.pdf`, testoWA: costruisciTestoSoloContaReale(bUpper) };
-  document.getElementById("infoModalPdfInventario").textContent = `Inventario Completo (1 A4) • Barca: ${bUpper} • Presunto: ${tPres} pz • Reale: ${tReale} pz.`;
-  document.getElementById("modalPdfInventario").classList.add("open");
-}
-
-function chiudiModalPdfInventario() { document.getElementById("modalPdfInventario").classList.remove("open"); }
-function scaricaPdfInventarioLocale() {
-  if (!ultimoPdfInventarioGenerato?.blob) return;
-  const url = URL.createObjectURL(ultimoPdfInventarioGenerato.blob);
-  const a = document.createElement("a"); a.href = url; a.download = ultimoPdfInventarioGenerato.fileName; a.click(); URL.revokeObjectURL(url);
-}
-async function condividiPdfInventarioNativo() {
-  if (!ultimoPdfInventarioGenerato?.blob) { inviaSoloTestoInventarioWA(); return; }
-  const file = new File([ultimoPdfInventarioGenerato.blob], ultimoPdfInventarioGenerato.fileName, { type: "application/pdf" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: ultimoPdfInventarioGenerato.fileName, text: ultimoPdfInventarioGenerato.testoWA }); return; } catch (_) {}
-  }
-  scaricaPdfInventarioLocale(); inviaSoloTestoInventarioWA();
-}
-function inviaSoloTestoInventarioWA() {
-  if (ultimoPdfInventarioGenerato?.testoWA) window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(ultimoPdfInventarioGenerato.testoWA)}`, "_blank");
-}
+function generaPDFEInviaWhatsAppConta() { inviaSoloContaRealeWhatsApp(); }
 
 function renderizzaGrafici() {
   if (typeof Chart === "undefined") return;
-  const bf = document.getElementById("filtroBarcaGrafici")?.value || "TUTTE";
-  const rows = datiIncassi.filter(r => bf === "TUTTE" || String(r.postazione || "").toUpperCase() === bf);
-  const isLight = document.body.classList.contains("light-theme");
-  const textColor = isLight ? "#111827" : "#faf8f2";
-  const gridColor = isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.1)";
-  const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor }, grid: { color: gridColor } }, y: { ticks: { color: textColor }, grid: { color: gridColor } } } };
-
   const ctx1 = document.getElementById("chartAndamentoIncassi")?.getContext("2d");
-  if (ctx1) {
-    if (chartAndamentoInstance) chartAndamentoInstance.destroy();
-    chartAndamentoInstance = new Chart(ctx1, { type: "line", data: { labels: rows.map(r => r.data), datasets: [{ label: "Cash+POS (€)", data: rows.map(r => calcolaCompensoRigaIncasso(r).incasso), borderColor: isLight ? "#111827" : "#d4af37", backgroundColor: isLight ? "rgba(17,24,39,0.15)" : "rgba(212,175,55,0.2)", fill: true, tension: 0.25 }] }, options: opts });
-  }
-
+  if (ctx1) { if (chartAndamentoInstance) chartAndamentoInstance.destroy(); chartAndamentoInstance = new Chart(ctx1, { type: "line", data: { labels: datiIncassi.map(r => r.data), datasets: [{ label: "Cash+POS (€)", data: datiIncassi.map(r => calcolaCompensoRigaIncasso(r).incasso), borderColor: "#d4af37", tension: 0.25 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
   const ctx2 = document.getElementById("chartTopProdotti")?.getContext("2d");
-  if (ctx2) {
-    if (chartTopProdottiInstance) chartTopProdottiInstance.destroy();
-    const mapProd = new Map();
-    storicoGiornate.forEach(g => (g.dettaglioPezzi || []).forEach(it => mapProd.set(it.nome, (mapProd.get(it.nome) || 0) + (it.tot || 0))));
-    prodotti.forEach(p => { const q = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0); if (q > 0) mapProd.set(p.n, (mapProd.get(p.n) || 0) + q); });
-    const top8 = [...mapProd.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-    chartTopProdottiInstance = new Chart(ctx2, { type: "bar", data: { labels: top8.length ? top8.map(x => x[0]) : ["Nessuna vendita"], datasets: [{ label: "Top Prodotti (pz)", data: top8.length ? top8.map(x => x[1]) : [0], backgroundColor: isLight ? "#334155" : "#d4af37" }] }, options: opts });
-  }
-
+  if (ctx2) { if (chartTopProdottiInstance) chartTopProdottiInstance.destroy(); chartTopProdottiInstance = new Chart(ctx2, { type: "bar", data: { labels: prodotti.slice(0, 6).map(p => p.n), datasets: [{ label: "Stock", data: prodotti.slice(0, 6).map(p => p.stock), backgroundColor: "#d4af37" }] }, options: { responsive: true, maintainAspectRatio: false } }); }
   const ctx3 = document.getElementById("chartMediaBarche")?.getContext("2d");
-  if (ctx3) {
-    if (chartMediaBarcheInstance) chartMediaBarcheInstance.destroy();
-    const mapB = new Map();
-    datiIncassi.forEach(r => { const b = String(r.postazione || "N/D").toUpperCase(); if (bf !== "TUTTE" && b !== bf) return; mapB.set(b, (mapB.get(b) || 0) + calcolaCompensoRigaIncasso(r).incasso); });
-    const ent = [...mapB.entries()].sort((a, b) => b[1] - a[1]);
-    chartMediaBarcheInstance = new Chart(ctx3, { type: "bar", data: { labels: ent.length ? ent.map(x => x[0]) : ["Nessun dato"], datasets: [{ label: "Incasso per Barca (€)", data: ent.length ? ent.map(x => Number(x[1].toFixed(2))) : [0], backgroundColor: isLight ? "#047857" : "#10b981" }] }, options: opts });
-  }
+  if (ctx3) { if (chartMediaBarcheInstance) chartMediaBarcheInstance.destroy(); chartMediaBarcheInstance = new Chart(ctx3, { type: "bar", data: { labels: [...new Set(datiIncassi.map(d => d.postazione))], datasets: [{ label: "Incassi (€)", data: [...new Set(datiIncassi.map(d => d.postazione))].map(b => datiIncassi.filter(d => d.postazione === b).reduce((s, x) => s + calcolaCompensoRigaIncasso(x).incasso, 0)), backgroundColor: "#10b981" }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+}
+
+function esportaDatiJSON() {
+  salvaBozzaCassaInTempoReale();
+  const blob = new Blob([JSON.stringify({ prodotti, bozzePerBarca, storicoGiornate, storicoTrasferimenti, storicoCarichi, storicoConteggi, datiIncassi, dataGlobaleCassa }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `backup_flotta_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+}
+function importaDatiJSON(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(String(r.result || "{}"));
+      if (d.prodotti) prodotti = d.prodotti;
+      if (d.bozzePerBarca) bozzePerBarca = d.bozzePerBarca;
+      if (d.storicoGiornate) storicoGiornate = d.storicoGiornate;
+      if (d.storicoTrasferimenti) storicoTrasferimenti = d.storicoTrasferimenti;
+      if (d.storicoCarichi) storicoCarichi = d.storicoCarichi;
+      if (d.datiIncassi) datiIncassi = d.datiIncassi;
+      if (d.dataGlobaleCassa) dataGlobaleCassa = d.dataGlobaleCassa;
+      salvaDatiLocali(); sincronizzaMesiDisponibili(); caricaBozzaBarcaCorrente(); aggiornaTabellaIncassi(); mostraAvviso("📤 Backup importato.");
+    } catch (e) { mostraAvviso("❌ JSON non valido."); }
+  };
+  r.readAsText(f);
 }
 
 let _ultimoTapTs = 0;
 document.addEventListener("click", (e) => {
   const target = e.target instanceof Element ? e.target : e.target?.parentElement;
   if (!target) return;
-  const btnMinus = target.closest(".btn-pos-minus[data-action='qta'], .btn-qta[data-action='qta']");
-  const el = btnMinus || target.closest("[data-action]");
+  const el = target.closest("[data-action]");
   if (!el) return;
   const act = el.dataset.action;
-  if (act === "nav") cambiaTab(el.dataset.tab);
-  else if (act === "tariffa") selezionaTariffaTouch(el.dataset.tariffa);
-  else if (act === "toggleVista") toggleVistaCassa();
-  else if (act === "qta") {
+  if (act === "nav") { cambiaTab(el.dataset.tab); return; }
+  if (act === "tariffa") { selezionaTariffaTouch(el.dataset.tariffa); return; }
+  if (act === "toggleVista") { toggleVistaCassa(); return; }
+  if (act === "qta") {
     e.stopPropagation();
     const now = Date.now();
-    if (now - _ultimoTapTs < 90) return;
+    if (now - _ultimoTapTs < 120) return;
     _ultimoTapTs = now;
     modificaQta(el.dataset.id, el.dataset.tariffa, parseInt(el.dataset.delta, 10) || 1);
   }
 });
 
-window.addEventListener("beforeunload", () => {
-  try { salvaBozzaCassaInTempoReale(); } catch (_) {}
-});
-window.addEventListener("pagehide", () => {
-  try { salvaBozzaCassaInTempoReale(); } catch (_) {}
-});
-
+window.addEventListener("pagehide", salvaBozzaCassaInTempoReale);
 window.addEventListener("DOMContentLoaded", () => {
-  try { applicaTemaApp(localStorage.getItem(STORAGE_KEYS.theme) || "dark"); } catch (_) { applicaTemaApp("dark"); }
-  caricaDatiLocali();
-  popolaSelectBarche();
-  popolaSelectCategorie();
-  sincronizzaMesiDisponibili();
-  caricaBozzaBarcaCorrente();
-  aggiornaTabellaIncassi();
-  aggiornaReportProdotti();
-  renderizzaSezioneMovimenti();
+  try { applicaTemaApp(localStorage.getItem(STORAGE_KEYS.theme) || "dark"); } catch (e) {}
+  caricaDatiLocali(); popolaSelectBarche(); popolaSelectCategorie(); sincronizzaMesiDisponibili(); caricaBozzaBarcaCorrente(); aggiornaTabellaIncassi();
 });
 </script>
 </body>
