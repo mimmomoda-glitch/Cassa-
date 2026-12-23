@@ -4808,7 +4808,7 @@ function archiviaMeseCorrente() {
   records.forEach(r => {
     const inc = (Number(r.cash) || 0) + (Number(r.pos) || 0);
     const q5 = inc * 0.05;
-    const qFissa = r.festa ? 0 : 20;
+    const qFissa = r.festa ? 0 : 26;
     incassoMese += inc; tot5p += q5; totFissa += qFissa; totDiff += (Number(r.diff) || 0);
   });
 
@@ -4864,7 +4864,7 @@ function aggiornaTabellaIncassi() {
     const pos = Number(r.pos) || 0;
     const inc = cash + pos;
     const q5 = inc * 0.05;
-    const qFissa = r.festa ? 0 : 20;
+    const qFissa = r.festa ? 0 : 26;
     const nettoRiga = q5 + qFissa;
     const diff = Number(r.diff) || 0;
 
