@@ -31,7 +31,148 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(212, 175, 55, 0.25); }
+body.light-theme {
+  --bg: #f4f5f7;
+  --card-bg: #ffffff;
+  --input-bg: #f8fafc;
+  --subcard-bg: #f1f5f9;
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #cbd5e1;
+  --nav-bg: rgba(255, 255, 255, 0.98);
+  --primary: #111827;
+  --gold-light: #0f172a;
+  --success: #047857;
+  --danger: #b91c1c;
+  --pen-color: #c2410c;
+  --buono-color: #6d28d9;
+  --comando-color: #be123c;
+  background-image: none;
+}
+body.light-theme .container {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1;
+}
+body.light-theme h2, body.light-theme h3 { color: #0f172a; }
+body.light-theme .sticky-cassa-header {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: #111827;
+}
+body.light-theme .card-totale {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-color: #111827;
+}
+body.light-theme .card-totale .label { color: #111827; }
+body.light-theme .card-totale .amount { color: #09090b; }
+body.light-theme .card-totale .details { color: #1f2937; }
+body.light-theme .pos-tile-touch {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+body.light-theme .pos-tile-touch.has-qty {
+  background: #e2e8f0;
+  border-color: #111827;
+}
+body.light-theme .pos-tile-price {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+body.light-theme .pos-pill-pass { background: #1f2937; color: #ffffff; border: 1px solid #111827; }
+body.light-theme .pos-pill-pen { background: #ffedd5; color: #9a3412; border: 1px solid #ea580c; }
+body.light-theme .pos-pill-buo { background: #ede9fe; color: #5b21b6; border: 1px solid #7c3aed; }
+body.light-theme .pos-pill-cmd { background: #ffe4e6; color: #9f1239; border: 1px solid #e11d48; }
+body.light-theme .btn-pos-minus { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+body.light-theme .btn-tariffa.active-Pass { background: #111827; border-color: #09090b; color: #ffffff; }
+body.light-theme .btn-tariffa.active-Pen { background: #ffedd5; border-color: #c2410c; color: #9a3412; }
+body.light-theme .btn-tariffa.active-Buo { background: #ede9fe; border-color: #6d28d9; color: #5b21b6; }
+body.light-theme .btn-tariffa.active-Comando { background: #ffe4e6; border-color: #be123c; color: #9f1239; }
+body.light-theme .cat-badge { background: #e2e8f0; color: #111827; border-color: #334155; }
+body.light-theme .stock-ok, body.light-theme .badge-plus { background: #d1fae5; color: #065f46; border: 1px solid #059669; }
+body.light-theme .stock-low, body.light-theme .badge-ammanco { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+body.light-theme .badge-ok { background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; }
+body.light-theme .btn-venduti-chip { background: #e2e8f0; color: #111827; border-color: #111827; }
+body.light-theme .btn-primary { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
+body.light-theme .btn-warning { background: linear-gradient(135deg, #334155, #111827); color: #ffffff; }
+body.light-theme .sub-tab-btn.active { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
+body.light-theme .sezione-operativa-title { color: #111827; }
+body.light-theme .info-box-inventario { background: #f1f5f9; border-color: #334155; color: #0f172a; }
+body.light-theme .card-scorte-lampeggiante { color: #ffffff; }
+body.light-theme #cardBattutoVsIncasso,
+body.light-theme #cardCompensazioneInventariale {
+  background: #ffffff !important;
+  border-color: #111827 !important;
+}
+body.light-theme #cardBattutoVsIncasso span[style*="color:#f8e7a1"],
+body.light-theme #cardCompensazioneInventariale span[style*="color:#f8e7a1"] {
+  color: #111827 !important;
+}
+body.light-theme .btn-qta { background: #ffffff; color: #111827; border-color: #111827; }
+body.light-theme .btn-qta.plus { background: linear-gradient(135deg, #1f2937, #09090b); color: #ffffff; border-color: #09090b; }
+body.light-theme th {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+body.light-theme .btn-secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+body.light-theme .nav-btn.active {
+  background: #111827;
+  color: #ffffff;
+  border-color: #09090b;
+}
+body.light-theme input, body.light-theme select, body.light-theme textarea {
+  border-color: #94a3b8;
+}
+body.light-theme .container {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1;
+}
+body.light-theme h2, body.light-theme h3 { color: #0f172a; }
+body.light-theme .sticky-cassa-header {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: #111827;
+}
+body.light-theme .card-totale {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-color: #111827;
+}
+body.light-theme .card-totale .label { color: #111827; }
+body.light-theme .card-totale .amount { color: #09090b; }
+body.light-theme .card-totale .details { color: #1f2937; }
+body.light-theme .pos-tile-touch {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+body.light-theme .pos-tile-touch.has-qty {
+  background: #e2e8f0;
+  border-color: #111827;
+}
+body.light-theme .pos-tile-price {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+body.light-theme th {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+body.light-theme .btn-secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+body.light-theme .nav-btn.active {
+  background: #111827;
+  color: #ffffff;
+  border-color: #09090b;
+}
+body.light-theme input, body.light-theme select, body.light-theme textarea {
+  border-color: #cbd5e1;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(17, 24, 39, 0.2); }
 html, body { overflow-x: hidden; max-width: 100vw; }
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -198,6 +339,7 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
     <h2 class="title-centered">
       <span>Controllo Cassa Touch</span>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="btnToggleTheme" onclick="toggleTemaApp()" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">☀️ Tema Chiaro</button>
         <button type="button" class="btn btn-primary" id="btnToggleVistaCassa" data-action="toggleVista" style="font-size:0.7rem; padding:4px 8px; min-height:34px; width:auto;">⚡ Vista Touch Rapida</button>
       </div>
     </h2>
@@ -824,7 +966,8 @@ const STORAGE_KEYS = {
   mappings: "cassa_accoppiamenti_bolla",
   lastBackup: "cassa_ultimo_backup",
   geminiApiKey: "cassa_gemini_api_key",
-  geminiModel: "cassa_gemini_model"
+  geminiModel: "cassa_gemini_model",
+  theme: "cassa_tema_ui"
 };
 
 const listaBarche = [
@@ -1442,10 +1585,17 @@ function toggleVistaCassa() {
   if (btn) btn.textContent = vistaDettaglioCassa ? "⚡ Vista Touch Rapida" : "🎛️ Vista Dettaglio";
   vibraFeedback(); generaListaProdottiCassa(); filtraProdottiCassa();
 }
-
-function getSogliaScorteAttuale() {
-  const val = parseInt((document.getElementById("sogliaSottoScorta") || document.getElementById("sogliaScorteModal"))?.value || "10", 10);
-  return isNaN(val) ? 10 : Math.max(0, val);
+function applicaTemaApp(tema) {
+  const isLight = tema === "light";
+  document.body.classList.toggle("light-theme", isLight);
+  const btn = document.getElementById("btnToggleTheme");
+  if (btn) btn.textContent = isLight ? "🌙 Tema Scuro" : "☀️ Tema Chiaro";
+}
+function toggleTemaApp() {
+  const nuovoTema = document.body.classList.contains("light-theme") ? "dark" : "light";
+  try { localStorage.setItem(STORAGE_KEYS.theme, nuovoTema); } catch (e) {}
+  applicaTemaApp(nuovoTema);
+  vibraFeedback();
 }
 function sincronizzaSogliaScorte(val) {
   const num = Math.max(0, parseInt(val || "10", 10) || 0);
@@ -2992,6 +3142,7 @@ document.addEventListener("click", (e) => {
 });
 
 window.addEventListener("DOMContentLoaded", () => {
+  try { applicaTemaApp(localStorage.getItem(STORAGE_KEYS.theme) || "dark"); } catch (e) { applicaTemaApp("dark"); }
   document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach(btn => {
     btn.addEventListener("click", (ev) => {
       ev.preventDefault();
