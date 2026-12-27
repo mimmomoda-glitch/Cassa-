@@ -477,7 +477,6 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
       <div class="backup-buttons">
         <button type="button" class="btn btn-secondary" style="font-size:0.72rem; padding:4px 8px; min-height:36px;" onclick="esportaDatiJSON()">📥 Export JSON</button>
         <button type="button" class="btn btn-primary" style="font-size:0.72rem; padding:4px 8px; min-height:36px;" onclick="apriSelettoreFileMobile('inputImportJSON')">📤 Import JSON</button>
-        <button type="button" class="btn btn-warning btn-full" style="font-size:0.72rem; padding:4px 8px; min-height:36px;" onclick="ripristinaDatiIntegrati()">♻️ Ripristina Dati Integrati (1–26 Dic)</button>
         <input type="file" id="inputImportJSON" accept=".json,application/json" style="display:none;" onchange="importaDatiJSON(event)">
       </div>
     </div>
@@ -524,16 +523,6 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
         <div class="amount" id="totaleCassa">0.00 €</div>
         <div class="details" id="dettaglioIncasso">Venduto: 0.00 € | B.Equip: 0.00 € | Comando: 0 pz</div>
         <div style="margin-top:2px;" id="boxPlusAmmanco"></div>
-      </div>
-
-      <div id="cardQuadraturaUfficio" class="card-quadratura-ufficio">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong style="font-size:0.78rem; color:#f8e7a1;">🏢 Controllo Ufficio (Iniziali • Reali • Cash+POS)</strong>
-          <span id="badgeQuadraturaUfficio" class="badge-diff badge-ok">IN VERIFICA</span>
-        </div>
-        <div id="rigaQuadraturaCassa" style="font-size:0.74rem; margin-top:5px;"></div>
-        <div id="rigaQuadraturaInventario" style="font-size:0.74rem; margin-top:3px;"></div>
-        <div id="rigaQuadraturaTotale" style="font-size:0.82rem; font-weight:900; margin-top:5px; padding-top:5px; border-top:1px dashed var(--border);"></div>
       </div>
 
       <div>
@@ -1531,7 +1520,6 @@ function calcolaTotaleCassa() {
     ? `🎉 Giorno di Festa: Tutto €0.00 | Quota fissa €0.00`
     : `Venduto: ${vend.toFixed(2)} € | B.Equip: ${buo.toFixed(2)} € | Comando: ${cmd} pz | Reale: ${reale.toFixed(2)} €`;
   aggiornaCardScorteLampeggiante();
-  aggiornaCardQuadraturaUfficio();
   return { vendutoClienti: vend, buoniEquip: buo, pezziComando: cmd, totaleTeorico: tot, cash, pos, incassoReale: reale, diff };
 }
 function azzeraQuantitaCassa() { prodotti.forEach(p => { const tot = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0); if (tot) aggiornaContaRealeDaVendita(p.id, -tot); p.qtaPass = p.qtaPen = p.qtaBuo = p.qtaComando = 0; }); cronologiaBattute = []; generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaReportProdotti(); salvaBozzaCassaInTempoReale(); }
@@ -1773,7 +1761,6 @@ function aggiornaReportProdotti() {
   document.getElementById("badgeEsitoSoldiPeriodo").innerHTML = Math.abs(saldo) < 0.01 ? `<span class="badge-diff badge-ok">PAREGGIO</span>` : (saldo > 0 ? `<span class="badge-diff badge-plus">PLUS +€${saldo.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">AMMANCO -€${Math.abs(saldo).toFixed(2)}</span>`);
   document.getElementById("dettaglioFormulaSoldiPeriodo").innerHTML = `Plus: <span style="color:#34d399;">+€${totPlus.toFixed(2)}</span> | Ammanco: <span style="color:#f87171;">-€${totAmm.toFixed(2)}</span> ➔ Saldo: ${saldo >= 0 ? "+" : ""}€${saldo.toFixed(2)}`;
   document.getElementById("dettaglioQuadraturaDoppio").textContent = `${barca} • Base ${totBase} • Bolle +${totBolle} • Spost ${totSpost} • Venduti -${totVendPz} • Presunto ${totPres} • Reale ${totReale}`;
-  aggiornaCardQuadraturaUfficio();
 }
 function aggiornaContaRealeInput(barca, idProd, el) { const p = prodotti.find(x => x.id === idProd); if (!p) return; const v = valutaEspressioneMatematica(el.value, calcolaResiduoBarcaProdotto(barca, p, true).residuoTeorico); if (v === null) return; bozzePerBarca[barca] = bozzePerBarca[barca] || { contaReale: {} }; bozzePerBarca[barca].contaReale[idProd] = v; el.value = String(v); salvaDatiLocali(); aggiornaReportProdotti(); }
 function applicaContaFisicaInventario() { const barca = document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata(), bozza = bozzePerBarca[barca] || { contaReale: {}, stockIniziale: {}, stock: {}, contaRealeSalvata: {} }; const ts = Date.now(), data = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa; let totPres = 0, totReale = 0, plus = 0, amm = 0; prodotti.forEach(p => { const s = calcolaResiduoBarcaProdotto(barca, p, true), r = bozza.contaReale[p.id] ?? s.residuoTeorico, dEur = (r - s.residuoTeorico) * (p.p || p.pen || p.prezzoBuo || 0); totPres += s.residuoTeorico; totReale += r; if (dEur > 0) plus += dEur; else amm += Math.abs(dEur); bozza.contaRealeSalvata[p.id] = bozza.stockIniziale[p.id] = bozza.stock[p.id] = bozza.contaReale[p.id] = r; p.stock = r; }); bozza.ultimaContaTs = ts; bozza.ultimaContaData = data; storicoConteggi.unshift({ id: ts, data, barca, totPresunto: totPres, totReale, saldoEuro: plus - amm }); salvaDatiLocali(); aggiornaReportProdotti(); renderizzaStoricoConteggi(); mostraAvviso("💾 Conta reale applicata."); }
