@@ -666,22 +666,15 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
         </div>
       </div>
 
-      <div class="storico-section" id="cardCompensazioneInventariale" style="margin-bottom:10px; border-color:rgba(212,175,55,0.65); background:linear-gradient(135deg, #17140d 0%, #14141a 100%);">
+      <div class="storico-section" id="cardVerificaPreUfficio" style="margin-bottom:10px; border:1px solid rgba(16,185,129,0.55); background:linear-gradient(135deg, #0b1c16 0%, #12151a 100%);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <span style="font-size:0.86rem; font-weight:900; color:#f8e7a1;">💶 Plus / Ammanco Reale (Soldi Incassati vs Situazione Attuale)</span>
-          <span id="badgeEsitoSoldiPeriodo"></span>
+          <span style="font-size:0.88rem; font-weight:900; color:#6ee7b7;">🎯 Verifica Pre-Ufficio (Iniziali + Bolle + Spost. − Finali Reali vs Incasso)</span>
+          <span id="badgeVerificaPreUfficio"></span>
         </div>
-        <div id="dettaglioFormulaSoldiPeriodo" style="font-size:1.05rem; font-weight:800; line-height:1.45;"></div>
-        <div id="dettaglioQuadraturaDoppio" style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;"></div>
-      </div>
-
-      <div class="storico-section" id="cardQuadraturaUfficio" style="margin-bottom:10px; border-color:rgba(56,189,248,0.55); background:linear-gradient(135deg, #0d1722 0%, #13161c 100%);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <span style="font-size:0.86rem; font-weight:900; color:#7dd3fc;">🏢 Dettaglio Rimanenze & Quadratura Cassa (Cash+POS vs Venduto Teorico)</span>
-          <span id="badgeQuadraturaUfficio"></span>
-        </div>
-        <div id="dettaglioQuadraturaUfficio" style="font-size:0.96rem; font-weight:800; line-height:1.45;"></div>
-        <div id="subQuadraturaUfficio" style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;"></div>
+        <div id="esitoVerificaPreUfficio" style="font-size:1.12rem; font-weight:900; line-height:1.35; margin-bottom:6px;"></div>
+        <div id="dettaglioVerificaPreUfficio" style="font-size:0.74rem; color:#d1fae5; line-height:1.5;"></div>
+        <div id="quadraturaDatiPreUfficio" style="font-size:0.71rem; color:#a7f3d0; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); border-radius:8px; padding:6px 8px; margin-top:6px; line-height:1.45;"></div>
+        <div id="topDifferenzePreUfficio" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; border-top:1px dashed rgba(16,185,129,0.28); padding-top:6px;"></div>
       </div>
 
       <div class="table-responsive" style="margin-bottom:10px;">
@@ -1646,48 +1639,114 @@ function aggiornaReportProdotti() {
 function aggiornaTotaliReportProdotti(barca) {
   const bU = barca.toUpperCase();
   const bozza = bozzePerBarca[bU] || {}, cMap = bozza.contaReale || {};
-  let totValPres = 0, totPzPres = 0, totValReale = 0, totPzReale = 0;
+  let totValConsumatoRealePass = 0, totScontoPend = 0, totScontoBuo = 0, totScontoCmd = 0;
+  let totPzPend = 0, totPzBuo = 0, totPzCmd = 0;
+  const differenzeProdotti = [];
+
   prodotti.forEach(p => {
     const r = calcolaResiduoBarcaProdotto(bU, p, true);
+    const vend = calcolaVenditeBarcaProdotto(bU, p, true);
     const reale = cMap[p.id] !== undefined ? parseFloat(cMap[p.id]) : r.residuoTeorico;
-    totPzPres += r.residuoTeorico;
-    totValPres += r.residuoTeorico * p.p;
-    totPzReale += reale;
-    totValReale += reale * p.p;
+    const consumatoReale = (r.stockIniziale + r.bolle + r.spostEntrata - r.spostUscita) - reale;
+    const diffPz = reale - r.residuoTeorico;
+
+    totValConsumatoRealePass += consumatoReale * p.p;
+    totScontoPend += vend.pen * (p.p - p.pen);
+    totScontoBuo += vend.buo * (p.p - (parseFloat(p.prezzoBuo) || 0));
+    totScontoCmd += vend.comando * p.p;
+    totPzPend += vend.pen;
+    totPzBuo += vend.buo;
+    totPzCmd += vend.comando;
+
+    if (diffPz !== 0) {
+      differenzeProdotti.push({
+        icona: p.i,
+        nome: p.n,
+        diffPz,
+        diffEuro: diffPz * p.p
+      });
+    }
   });
 
-  let cashBarca = 0, posBarca = 0, vendutoTeoricoBarca = 0, giorniBarca = 0;
+  let cashBarca = 0, posBarca = 0, numGiornateAttive = 0, numGiornateZero = 0;
   storicoGiornate.forEach(g => {
-    if (g.sospesoMeteo || g.festa || String(g.barca || "").trim().toUpperCase() !== bU) return;
-    giorniBarca += 1;
+    if (String(g.barca || "").trim().toUpperCase() !== bU) return;
+    if (g.sospesoMeteo || g.festa) { numGiornateZero++; return; }
+    numGiornateAttive++;
     cashBarca += parseFloat(g.cash) || 0;
     posBarca += parseFloat(g.pos) || 0;
-    vendutoTeoricoBarca += parseFloat(g.totaleTeorico) || 0;
   });
+  const numBolleBarca = storicoCarichi.filter(c => String(c.barca || "").trim().toUpperCase() === bU).length;
+  let numSpostIn = 0, numSpostOut = 0;
+  storicoTrasferimenti.forEach(t => {
+    const daU = String(t.da || "").trim().toUpperCase();
+    const aU = String(t.a || "").trim().toUpperCase();
+    if (aU === bU && daU !== bU) numSpostIn++;
+    if (daU === bU && aU !== bU) numSpostOut++;
+  });
+  const numRealiInserite = Object.keys(cMap).length;
   const barcaAttiva = (document.getElementById("selectBarca")?.value || getBarcaSalvata()).toUpperCase();
   const isFestaOggi = !!document.getElementById("chkGiornoFesta")?.checked;
   if (barcaAttiva === bU && !isFestaOggi) {
     const cOggi = parseFloat(document.getElementById("incassoCash")?.value) || 0;
     const pOggi = parseFloat(document.getElementById("incassoPos")?.value) || 0;
-    let tOggi = 0;
-    prodotti.forEach(p => { tOggi += (p.qtaPass || 0) * p.p + (p.qtaPen || 0) * p.pen + (p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0); });
-    if (cOggi > 0 || pOggi > 0 || tOggi > 0) { cashBarca += cOggi; posBarca += pOggi; vendutoTeoricoBarca += tOggi; }
+    if (cOggi > 0 || pOggi > 0) { cashBarca += cOggi; posBarca += pOggi; }
   }
 
   const incassatoBarca = cashBarca + posBarca;
-  const diffCassa = incassatoBarca - vendutoTeoricoBarca;
-  const diffMag = totValReale - totValPres;
-  const saldoFinale = diffCassa + diffMag;
 
-  const bSoldi = document.getElementById("badgeEsitoSoldiPeriodo"), fSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo"), qDoppio = document.getElementById("dettaglioQuadraturaDoppio");
-  if (bSoldi) bSoldi.innerHTML = saldoFinale > 0.01 ? `<span class="badge-diff badge-plus">PLUS REALE +€${saldoFinale.toFixed(2)}</span>` : saldoFinale < -0.01 ? `<span class="badge-diff badge-ammanco">AMMANCO REALE €${saldoFinale.toFixed(2)}</span>` : `<span class="badge-diff badge-ok">PARI €0.00</span>`;
-  if (fSoldi) fSoldi.innerHTML = `Soldi in Cassa vs Teorico: <span class="${diffCassa >= 0 ? "val-plus" : "val-minus"}">${diffCassa >= 0 ? "+" : ""}€${diffCassa.toFixed(2)}</span> &nbsp;+&nbsp; Scarto Magazzino: <span class="${diffMag >= 0 ? "val-plus" : "val-minus"}">${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}</span> &nbsp;=&nbsp; <span class="${saldoFinale >= 0 ? "val-plus" : "val-minus"}">${saldoFinale >= 0 ? "+" : ""}€${saldoFinale.toFixed(2)}</span>`;
-  if (qDoppio) qDoppio.textContent = `${bU}: Incassato Cash+POS €${incassatoBarca.toFixed(2)} (Cash €${cashBarca.toFixed(2)} + POS €${posBarca.toFixed(2)}) vs Venduto Teorico €${vendutoTeoricoBarca.toFixed(2)} su ${giorniBarca} giornate chiuse.`;
+  // Card Verifica Pre-Ufficio: simula il calcolo esatto dell'ufficio usando le Finali Reali inserite
+  const dovutoUfficio = totValConsumatoRealePass - totScontoPend - totScontoBuo - totScontoCmd;
+  const scartoPreUfficio = incassatoBarca - dovutoUfficio;
+  const absScarto = Math.abs(scartoPreUfficio);
+  const bPre = document.getElementById("badgeVerificaPreUfficio");
+  const ePre = document.getElementById("esitoVerificaPreUfficio");
+  const dPre = document.getElementById("dettaglioVerificaPreUfficio");
+  const qPre = document.getElementById("quadraturaDatiPreUfficio");
+  const tPre = document.getElementById("topDifferenzePreUfficio");
 
-  const bUff = document.getElementById("badgeQuadraturaUfficio"), dUff = document.getElementById("dettaglioQuadraturaUfficio"), sUff = document.getElementById("subQuadraturaUfficio");
-  if (bUff) bUff.innerHTML = diffMag > 0.01 ? `<span class="badge-diff badge-plus">ECCEDENZA MERCE +€${diffMag.toFixed(2)}</span>` : diffMag < -0.01 ? `<span class="badge-diff badge-ammanco">AMMANCO MERCE €${diffMag.toFixed(2)}</span>` : `<span class="badge-diff badge-ok">MAGAZZINO PARI €0.00</span>`;
-  if (dUff) dUff.innerHTML = `Rimanenza Presunta: <b>€${totValPres.toFixed(2)}</b> (${totPzPres} pz) &nbsp;→&nbsp; Conta Reale: <b>€${totValReale.toFixed(2)}</b> (${totPzReale} pz) &nbsp;|&nbsp; Diff: <span class="${diffMag >= 0 ? "val-plus" : "val-minus"}">${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}</span>`;
-  if (sUff) sUff.textContent = `Incassato (Cash+POS): €${incassatoBarca.toFixed(2)} • Venduto Teorico: €${vendutoTeoricoBarca.toFixed(2)} • Diff Cassa: ${diffCassa >= 0 ? "+" : ""}€${diffCassa.toFixed(2)} • Scarto Merce: ${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}`;
+  if (bPre) {
+    if (absScarto <= 5) {
+      bPre.innerHTML = `<span class="badge-diff badge-plus">POCHE DIFFERENZE (OK)</span>`;
+    } else if (absScarto <= 20) {
+      bPre.innerHTML = `<span class="badge-diff" style="background:rgba(245,158,11,0.22); color:#fbbf24;">DIFFERENZA MEDIA</span>`;
+    } else {
+      bPre.innerHTML = `<span class="badge-diff badge-ammanco">MOLTE DIFFERENZE</span>`;
+    }
+  }
+  if (ePre) {
+    ePre.innerHTML = scartoPreUfficio > 0.01
+      ? `<span class="val-plus">PLUS: +€${scartoPreUfficio.toFixed(2)}</span> <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">(hai incassato €${scartoPreUfficio.toFixed(2)} in più rispetto alle finali reali)</span>`
+      : scartoPreUfficio < -0.01
+      ? `<span class="val-minus">AMMANCO: €${scartoPreUfficio.toFixed(2)}</span> <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">(mancano €${absScarto.toFixed(2)} rispetto alle finali reali)</span>`
+      : `<span class="val-plus">PERFETTO: €0.00</span> <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">(finali reali e incasso coincidono)</span>`;
+  }
+  if (dPre) {
+    dPre.innerHTML =
+      `Consumato reale a prezzo Pass: <b>€${totValConsumatoRealePass.toFixed(2)}</b> ` +
+      `&nbsp;−&nbsp; Sconto Pendolari (${totPzPend} pz): <b>€${totScontoPend.toFixed(2)}</b> ` +
+      `&nbsp;−&nbsp; Sconto B. Equipaggio (${totPzBuo} pz): <b>€${totScontoBuo.toFixed(2)}</b> ` +
+      `&nbsp;−&nbsp; Storno Omaggio Comandante (${totPzCmd} pz, €0,00 netti): <b>€${totScontoCmd.toFixed(2)}</b><br>` +
+      `=&nbsp; <b>Dovuto Ufficio: €${dovutoUfficio.toFixed(2)}</b> &nbsp;|&nbsp; <b>Incasso Reale (Cash+POS): €${incassatoBarca.toFixed(2)}</b>`;
+  }
+  if (qPre) {
+    qPre.innerHTML =
+      `📋 <b>Quadratura dati (${bU}):</b> ` +
+      `<b>${numGiornateAttive}</b> giornate attive${numGiornateZero ? ` (+${numGiornateZero} festa/meteo)` : ""} • ` +
+      `<b>${numBolleBarca}</b> bolle carico • ` +
+      `<b>${numSpostIn}</b> spost. in entrata • ` +
+      `<b>${numSpostOut}</b> spost. in uscita • ` +
+      `<b>${numRealiInserite}/${prodotti.length}</b> finali reali modificate`;
+  }
+  if (tPre) {
+    if (!differenzeProdotti.length) {
+      tPre.innerHTML = `✅ Nessuna differenza pezzo per pezzo tra Presunto e Conta Reale.`;
+    } else {
+      differenzeProdotti.sort((a, b) => Math.abs(b.diffEuro) - Math.abs(a.diffEuro));
+      const top = differenzeProdotti.slice(0, 6).map(x => `<span class="${x.diffPz >= 0 ? "val-plus" : "val-minus"}">${x.icona} ${x.nome}: ${x.diffPz > 0 ? "+" : ""}${x.diffPz} pz (${x.diffEuro >= 0 ? "+" : ""}€${x.diffEuro.toFixed(2)})</span>`).join(" • ");
+      tPre.innerHTML = `<b>Prodotti con scarto (${differenzeProdotti.length}):</b> ${top}`;
+    }
+  }
 }
 
 function aggiornaContaRealeLive(barca, idProd, el) { const v = valutaEspressioneMatematica(el.value, 0); if (v === null) return; bozzePerBarca[barca].contaReale[idProd] = v; const p = prodotti.find(x => x.id === idProd), tr = el.closest("tr"); if (p && tr) { const d = v - calcolaResiduoBarcaProdotto(barca, p, true).residuoTeorico; tr.querySelector(".rep-diff").innerHTML = d > 0 ? `<span class="badge-diff badge-plus">+${d} pz</span>` : d < 0 ? `<span class="badge-diff badge-ammanco">${d} pz</span>` : `<span class="badge-diff badge-ok">OK</span>`; tr.querySelector(".rep-val").textContent = `€${(v * p.p).toFixed(2)}`; } aggiornaTotaliReportProdotti(barca); salvaDatiLocali(); }
@@ -1949,8 +2008,23 @@ function apriModalStoriaProdotto(idProd, barcaParam) {
 
 function chiudiModalStoriaProdotto() { document.getElementById("modalStoriaProdotto").classList.remove("open"); }
 
-function inviaWhatsApp() { const b = document.getElementById("selectBarca").value, d = document.getElementById("txtDataCassa").value, isFesta = !!document.getElementById("chkGiornoFesta")?.checked, t = calcolaTotaleCassa(); const txt = isFesta ? `⚓ *CHIUSURA ${b}*\nData: ${d}\n🎉 *Giorno di Festa* (Tutto €0.00 | Quota fissa €0.00)` : `⚓ *CHIUSURA ${b}*\nData: ${d}\nCash: €${t.cash.toFixed(2)}\nPOS: €${t.pos.toFixed(2)}\nTotale: €${t.incassoReale.toFixed(2)}`; window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank"); }
-function inviaWhatsAppGiornata(gId, idx) { const r = datiIncassi[idx]; if (!r) return; const txt = r.festa ? `⚓ *${r.postazione}* (${r.data})\n🎉 *Giorno di Festa* (Quota fissa €0.00)` : r.sospesoMeteo ? `⚓ *${r.postazione}* (${r.data})\n🌊 *Sospeso per condizioni meteo avverse*` : `⚓ *${r.postazione}* (${r.data})\nCash: €${r.cash.toFixed(2)} | POS: €${r.pos.toFixed(2)}`; window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank"); }
+function inviaWhatsApp() {
+  const b = document.getElementById("selectBarca").value, d = document.getElementById("txtDataCassa").value, isFesta = !!document.getElementById("chkGiornoFesta")?.checked, t = calcolaTotaleCassa();
+  const txt = isFesta
+    ? `Buonasera incasso giornaliero ${b} ${d}\n\n🎉 Giorno di Festa\nPos totale: €0.00\nCash totale: €0.00\nTotale: €0.00`
+    : `Buonasera incasso giornaliero ${b} ${d}\n\nPos totale: €${t.pos.toFixed(2)}\nCash totale: €${t.cash.toFixed(2)}\nTotale: €${t.incassoReale.toFixed(2)}`;
+  window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank");
+}
+function inviaWhatsAppGiornata(gId, idx) {
+  const r = datiIncassi[idx]; if (!r) return;
+  const tot = ((parseFloat(r.cash) || 0) + (parseFloat(r.pos) || 0));
+  const txt = r.festa
+    ? `Buonasera incasso giornaliero ${r.postazione} ${r.data}\n\n🎉 Giorno di Festa\nPos totale: €0.00\nCash totale: €0.00\nTotale: €0.00`
+    : r.sospesoMeteo
+    ? `Buonasera incasso giornaliero ${r.postazione} ${r.data}\n\n🌊 Sospeso per condizioni meteo avverse\nPos totale: €0.00\nCash totale: €0.00\nTotale: €0.00`
+    : `Buonasera incasso giornaliero ${r.postazione} ${r.data}\n\nPos totale: €${(parseFloat(r.pos) || 0).toFixed(2)}\nCash totale: €${(parseFloat(r.cash) || 0).toFixed(2)}\nTotale: €${tot.toFixed(2)}`;
+  window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank");
+}
 function generaPDFEInviaWhatsAppConta() { const { jsPDF } = window.jspdf || {}; if (!jsPDF) return mostraAvviso("Libreria PDF non caricata."); const b = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(), doc = new jsPDF({ orientation: "landscape" }); doc.text(`INVENTARIO ${b} - ${dataGlobaleCassa}`, 14, 15); doc.autoTable({ startY: 22, head: [["Prodotto", "Base", "Bolle", "Venduti", "Presunto", "Reale"]], body: prodotti.map(p => { const r = calcolaResiduoBarcaProdotto(b, p, true); return [p.n, r.stockIniziale, r.bolle, r.vendutoPz, r.residuoTeorico, bozzePerBarca[b]?.contaReale?.[p.id] ?? r.residuoTeorico]; }) }); ultimoPdfInventarioGenerato = { blob: doc.output("blob"), filename: `inventario_${b}.pdf`, testoWA: `📦 Inventario ${b} (${dataGlobaleCassa})` }; document.getElementById("infoModalPdfInventario").textContent = `File pronto: ${ultimoPdfInventarioGenerato.filename}`; document.getElementById("modalPdfInventario").classList.add("open"); }
 function chiudiModalPdfInventario() { document.getElementById("modalPdfInventario").classList.remove("open"); }
 function scaricaPdfInventarioLocale() { if (!ultimoPdfInventarioGenerato) return; const url = URL.createObjectURL(ultimoPdfInventarioGenerato.blob), a = document.createElement("a"); a.href = url; a.download = ultimoPdfInventarioGenerato.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1500); }
@@ -1988,3 +2062,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+```
