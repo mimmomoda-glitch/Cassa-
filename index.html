@@ -688,7 +688,7 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
         <table id="tabellaReportProdotti">
           <thead>
             <tr>
-              <th>Prodotto</th><th>Base</th><th>Prezzo</th><th>Bolle (+)</th><th>Spost. (+/−)</th><th>Venduto pz</th><th>Presunto</th><th>Conta Reale</th><th>Diff vs Pres.</th><th>Valore Reale</th>
+              <th>Prodotto (tocca per storia)</th><th>Base</th><th>Prezzo</th><th>Bolle (+)</th><th>Spost. (+/−)</th><th>Venduto pz</th><th>Presunto</th><th>Conta Reale</th><th>Diff vs Pres.</th><th>Valore Reale</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -734,7 +734,7 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
         <table id="tabellaModificaStock" style="min-width:460px;">
           <thead>
             <tr>
-              <th>Prodotto</th><th>Base</th><th>Mov./Vend → Presunto</th><th>Modifica Base</th>
+              <th>Prodotto (tocca per storia)</th><th>Base</th><th>Mov./Vend → Presunto</th><th>Modifica Base</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -917,6 +917,33 @@ th { background: #17161c; color: #e6c86e; font-weight: 800; }
 <div id="modalNuovoMese" class="modal-backdrop"><div class="container" style="max-width:420px; margin:0;"><h3>➕ Aggiungi Mese</h3><div class="settings-field" style="margin-bottom:10px;"><label for="txtNuovoMeseNome">Nome Mese:</label><input type="text" id="txtNuovoMeseNome" placeholder="Gennaio 2027"></div><div style="display:flex; gap:6px;"><button type="button" class="btn btn-success" style="flex:1;" onclick="confermaNuovoMese()">Crea</button><button type="button" class="btn btn-secondary" style="flex:1;" onclick="chiudiModalNuovoMese()">Chiudi</button></div></div></div>
 <div id="modalPdfInventario" class="modal-backdrop"><div class="container" style="max-width:440px; margin:0;"><h3 style="display:flex; justify-content:space-between; align-items:center;"><span>📄 PDF Inventario Pronto</span><button type="button" class="del-btn" onclick="chiudiModalPdfInventario()">Chiudi</button></h3><div id="infoModalPdfInventario" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;"></div><div style="display:flex; flex-direction:column; gap:8px;"><button type="button" class="btn btn-success btn-full" onclick="condividiPdfInventarioNativo()">📲 Condividi File PDF su WhatsApp</button><button type="button" class="btn btn-primary btn-full" onclick="scaricaPdfInventarioLocale()">📥 Scarica PDF sul Telefono</button><button type="button" class="btn btn-secondary btn-full" onclick="inviaSoloTestoInventarioWA()">💬 Invia Riepilogo Testo su WhatsApp</button></div></div></div>
 
+<div id="modalStoriaProdotto" class="modal-backdrop">
+  <div class="container" style="max-height:92dvh; overflow-y:auto; margin:0; width:100%;">
+    <h3 style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="titoloStoriaProdotto">📜 Storia Prodotto</span>
+      <button type="button" class="del-btn" onclick="chiudiModalStoriaProdotto()">Chiudi</button>
+    </h3>
+    <div id="riepilogoStoriaProdotto" class="info-box-inventario" style="margin-bottom:10px;"></div>
+    <div class="table-responsive" style="max-height:52dvh; overflow-y:auto;">
+      <table id="tabellaStoriaProdotto" style="min-width:540px;">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Evento / Dettaglio</th>
+            <th>🟡 Pass</th>
+            <th>🟠 Pend</th>
+            <th>🟣 Equip</th>
+            <th>🔴 Cmd</th>
+            <th>Δ Pezzi</th>
+            <th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" id="nav-cassa" data-action="nav" data-tab="app-cassa">💳<span>Cassa</span></button>
   <button type="button" class="nav-btn" id="nav-incassi" data-action="nav" data-tab="app-incassi">💰<span>Incassi</span></button>
@@ -932,32 +959,32 @@ const listaBarche = ["NAPOLI JET", "SALERNO JET", "AMALFI JET", "SUPER JET", "CA
 const prodottiDefault = [
   { id: "acq", n: "Acqua", i: "💧", p: 2, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0.5, stock: 134, cat: "Acqua" },
   { id: "ara", n: "Arachidi / Frutta S.", i: "🥜", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 27, cat: "Arachidi / Frutta S." },
-  { id: "bp", n: "Borse Piccole", i: "👜", p: 6, pen: 6, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 6, stock: 240, cat: "Borse Piccole" },
-  { id: "bg", n: "Borse Grandi", i: "👜", p: 10, pen: 10, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 10, stock: 30, cat: "Borse Grandi" },
+  { id: "bp", n: "Borse Piccole", i: "👜", p: 6, pen: 6, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 6, stock: 159, cat: "Borse Piccole" },
+  { id: "bg", n: "Borse Grandi", i: "👜", p: 10, pen: 10, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 10, stock: 37, cat: "Borse Grandi" },
   { id: "bue", n: "Bueno/B-Ready", i: "🍫", p: 3, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 48, cat: "Bueno/B-Ready" },
   { id: "cap", n: "Cappelli", i: "🧢", p: 5, pen: 5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 5, stock: 135, cat: "Cappelli" },
   { id: "car", n: "Caramelle / Gomme", i: "🍬", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 14, cat: "Caramelle / Gomme" },
   { id: "cia", n: "Cialde", i: "☕", p: 2, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0.5, stock: 220, cat: "Cialde" },
   { id: "die", n: "Dietor", i: "🍬", p: 0, pen: 0, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: 13, cat: "Dietor" },
   { id: "fit", n: "Fitness / Cereal", i: "🌾", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 46, cat: "Fitness / Cereal" },
-  { id: "fon", n: "Fonzies / Patatine", i: "🍟", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 60, cat: "Fonzies / Patatine" },
+  { id: "fon", n: "Fonzies / Patatine", i: "🍟", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 49, cat: "Fonzies / Patatine" },
   { id: "imp", n: "Impermeabili", i: "🧥", p: 3.5, pen: 3.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 3.5, stock: 107, cat: "Impermeabili" },
   { id: "kin", n: "Kinder Cards", i: "🃏", p: 2.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: 0, cat: "Kinder Cards" },
   { id: "lat", n: "Latte", i: "🥛", p: 0.5, pen: 0.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: 0, cat: "Latte" },
-  { id: "ltn", n: "Lattine", i: "🥤", p: 3.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 96, cat: "Lattine" },
+  { id: "ltn", n: "Lattine", i: "🥤", p: 3.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 186, cat: "Lattine" },
   { id: "mag", n: "Maglie", i: "👕", p: 5, pen: 5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: 4, cat: "Maglie" },
   { id: "mik", n: "Mikado", i: "🥖", p: 3, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1.5, stock: 0, cat: "Mikado" },
   { id: "muf", n: "Muffin", i: "🧁", p: 3, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 18, cat: "Muffin" },
   { id: "nik", n: "Nik Nok", i: "🥜", p: 2.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 7, cat: "Nik Nok" },
   { id: "pav", n: "Pavesini", i: "🍪", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 0, cat: "Pavesini" },
-  { id: "per", n: "Peroni", i: "🍺", p: 4.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 48, cat: "Peroni" },
+  { id: "per", n: "Peroni", i: "🍺", p: 4.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 136, cat: "Peroni" },
   { id: "pec", n: "Peroni Capri", i: "🍋", p: 7.5, pen: 7.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 7.5, stock: 29, cat: "Peroni Capri" },
   { id: "pri", n: "Pringles", i: "🥔", p: 3.5, pen: 2, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1.5, stock: 83, cat: "Pringles" },
-  { id: "vin", n: "Prosecco / Vino", i: "🍷", p: 6, pen: 3, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 32, cat: "Prosecco / Vino" },
+  { id: "vin", n: "Prosecco / Vino", i: "🍷", p: 6, pen: 3, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 52, cat: "Prosecco / Vino" },
   { id: "red", n: "Red Bull / Gatorade", i: "⚡", p: 4.5, pen: 2.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 11, cat: "Red Bull / Gatorade" },
   { id: "rin", n: "Ringo / Oreo", i: "🍪", p: 2.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 50, cat: "Ringo / Oreo" },
   { id: "rit", n: "Ritz / Cipster", i: "🍪", p: 4.5, pen: 2.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 7, cat: "Ritz / Cipster" },
-  { id: "spr", n: "Spritz", i: "🍹", p: 8, pen: 8, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 8, stock: 42, cat: "Spritz" },
+  { id: "spr", n: "Spritz", i: "🍹", p: 8, pen: 8, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 8, stock: 41, cat: "Spritz" },
   { id: "suc", n: "Succo", i: "🧃", p: 3.5, pen: 1, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1, stock: 1, cat: "Succo" },
   { id: "the", n: "The Camomilla", i: "🍵", p: 2.5, pen: 1.5, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: 33, cat: "The Camomilla" },
   { id: "tuc", n: "Tuc", i: "🍪", p: 4, pen: 2, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 2, stock: 8, cat: "Tuc" },
@@ -972,11 +999,12 @@ const prodottiDefault = [
   { id: "brc", n: "Braccialetti", i: "📿", p: 3, pen: 3, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 1.5, stock: 7, cat: "Braccialetti" }
 ];
 const stockInizialeTremitiJetReport = {
-  acq: 134, ara: 27, bp: 240, bg: 30, bue: 48, cap: 135, car: 14, cia: 220, die: 13, fit: 46,
-  fon: 60, imp: 107, kin: 0, lat: 0, ltn: 96, mag: 4, mik: 0, muf: 18, nik: 7, pav: 0,
-  per: 48, pec: 29, pri: 83, vin: 32, red: 11, rin: 50, rit: 7, spr: 42, suc: 1, the: 33,
+  acq: 134, ara: 27, bp: 159, bg: 37, bue: 48, cap: 135, car: 14, cia: 220, die: 13, fit: 46,
+  fon: 49, imp: 107, kin: 0, lat: 0, ltn: 186, mag: 4, mik: 0, muf: 18, nik: 7, pav: 0,
+  per: 136, pec: 29, pri: 83, vin: 52, red: 11, rin: 50, rit: 7, spr: 41, suc: 1, the: 33,
   tuc: 8, twi: 0, clm: 138, ptc: 0, cuc: 0, cos: 11, dec: 0, gin: 17, orz: 75, brc: 7
 };
+const STOCK_BASE_VERSION_1DIC = "2026-12-01-v4";
 const categorieDefault = prodottiDefault.map(p => p.cat);
 const accoppiamentiDefault = [
   { voce: "nat", targetId: "acq" }, { voce: "naturale", targetId: "acq" }, { voce: "frizz", targetId: "acq" }, { voce: "frizzante", targetId: "acq" }, { voce: "acqua", targetId: "acq" },
@@ -984,6 +1012,31 @@ const accoppiamentiDefault = [
   { voce: "peroni capri", targetId: "pec" }, { voce: "spritz", targetId: "spr" }, { voce: "succo", targetId: "suc" }, { voce: "latte", targetId: "lat" }, { voce: "patatine", targetId: "fon" },
   { voce: "pringles", targetId: "pri" }, { voce: "oreo", targetId: "rin" }, { voce: "bueno", targetId: "bue" }, { voce: "twix", targetId: "twi" }, { voce: "arachidi", targetId: "ara" }
 ];
+
+const bozzeBackupFlotta20261231 = {
+  "VESUVIO JET": {
+    operatore: "Anonimo", data: "4 dicembre 2026", meteo: "🌊 Mare Mosso", cash: "", pos: "", festa: false,
+    stockIniziale: { acq: 80, ara: 84, bp: 87, bg: 71, bue: 74, cap: 73, car: 40, cia: 145, die: 100, fit: 22, fon: 36, imp: 50, kin: 20, lat: 10, ltn: 64, mag: 15, mik: 20, muf: 52, nik: 50, pav: 50, per: 56, pec: 50, pri: 55, vin: 54, red: 53, rin: 58, rit: 52, spr: 53, suc: 52, the: 50, tuc: 53, twi: 53, clm: 50, ptc: 50, cuc: 50, cos: 50, dec: 50, gin: 50, orz: 50 }
+  },
+  "NAPOLI JET": {
+    operatore: "", data: "4 dicembre 2026", meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false,
+    stockIniziale: { acq: 10, ara: 30, bp: 16, bg: 11, bue: 25, cap: 22, car: 42, cia: 107, die: 100, fit: 20, fon: 30, imp: 50, kin: 22, lat: 10, ltn: 57, mag: 15, mik: 20, muf: 15, nik: 25, pav: 20, per: 42, pec: 30, pri: 24, vin: 16, red: 24, rin: 24, rit: 20, spr: 24, suc: 25, the: 30, tuc: 20, twi: 30, clm: 50, ptc: 50, cuc: 50, cos: 10, dec: 30, gin: 30, orz: 30 }
+  },
+  "SORRENTO JET": {
+    operatore: "Mimmo", data: "23 dicembre 2026", meteo: "🌧️ Pioggia / Vento", cash: "", pos: "", festa: false,
+    stockIniziale: { acq: 55, ara: 30, bp: 15, bg: 10, bue: 27, cap: 20, car: 40, cia: 101, die: 100, fit: 20, fon: 30, imp: 50, kin: 20, lat: 10, ltn: 51, mag: 15, mik: 20, muf: 15, nik: 25, pav: 20, per: 39, pec: 24, pri: 24, vin: 12, red: 24, rin: 24, rit: 20, spr: 24, suc: 24, the: 30, tuc: 20, twi: 30, clm: 50, ptc: 50, cuc: 50, cos: 10, dec: 30, gin: 30, orz: 30, brc: 7 },
+    contaReale: { cia: 45, acq: 14, bp: 14, ltn: 42, pec: 22, bue: 24, car: 40, fon: 30, pri: 24, rin: 24, twi: 30, spr: 24 }
+  },
+  "SUPER JET": {
+    operatore: "Anonimo", data: "4 dicembre 2026", meteo: "⛅ Nuvoloso", cash: "", pos: "", festa: false,
+    stockIniziale: { acq: 51, ara: 32, bp: 15, bg: 10, bue: 24, cap: 20, car: 41, cia: 104, die: 100, fit: 20, fon: 30, imp: 50, kin: 20, lat: 10, ltn: 50, mag: 15, mik: 20, muf: 15, nik: 25, pav: 20, per: 41, pec: 24, pri: 24, vin: 12, red: 25, rin: 25, rit: 20, spr: 24, suc: 24, the: 30, tuc: 22, twi: 30, clm: 50, ptc: 50, cuc: 50, cos: 10, dec: 30, gin: 30, orz: 30 }
+  },
+  "GIUNONE JET": {
+    operatore: "", data: "4 dicembre 2026", meteo: "☀️ Sole / Mare Calmo", cash: "", pos: "", festa: false,
+    stockIniziale: { acq: 180, ara: 19, bp: 135, bg: 30, bue: 40, cap: 125, car: 12, cia: 108, die: 13, fit: 46, fon: 32, imp: 107, kin: 0, lat: 3, ltn: 143, mag: 2, mik: 0, muf: 17, nik: 4, pav: 0, per: 144, pec: 29, pri: 77, vin: 51, red: 5, rin: 40, rit: 6, spr: 39, suc: 0, the: 33, tuc: 5, twi: 0, clm: 138, ptc: 0, cuc: 0, cos: 11, dec: 2, gin: 17, orz: 75, brc: 7 }
+  }
+};
+
 const storicoGiornateDicembreCompleto = [
   { id: 1798300000001, data: "1 dicembre 2026", barca: "TREMITI JET", operatore: "Anonimo", meteo: "☀️ Sole / Mare Calmo", festa: false, sospesoMeteo: false, cash: 8, pos: 0, totaleTeorico: 8, diff: 0, dettaglioPezzi: [{ id: "acq", nome: "Acqua", pass: 4, pen: 0, buo: 0, comando: 0, prezzoBuo: 0.5, tot: 4, incasso: 8 }] },
   { id: 1796227897399, data: "2 dicembre 2026", barca: "TREMITI JET", operatore: "Mimmo", meteo: "⛅ Nuvoloso", festa: false, sospesoMeteo: false, cash: 70, pos: 8, totaleTeorico: 88.5, diff: -10.5, dettaglioPezzi: [{ id: "acq", nome: "Acqua", pass: 3, pen: 8, buo: 0, comando: 0, prezzoBuo: 0.5, tot: 11, incasso: 14 }, { id: "ara", nome: "Arachidi / Frutta S.", pass: 1, pen: 1, buo: 0, comando: 0, prezzoBuo: 1, tot: 2, incasso: 3.5 }, { id: "bue", nome: "Bueno/B-Ready", pass: 1, pen: 4, buo: 0, comando: 0, prezzoBuo: 1, tot: 5, incasso: 7 }, { id: "cia", nome: "Cialde", pass: 10, pen: 20, buo: 2, comando: 0, prezzoBuo: 0.5, tot: 32, incasso: 41 }, { id: "fon", nome: "Fonzies / Patatine", pass: 0, pen: 0, buo: 1, comando: 0, prezzoBuo: 1, tot: 1, incasso: 1 }, { id: "ltn", nome: "Lattine", pass: 0, pen: 2, buo: 2, comando: 0, prezzoBuo: 1, tot: 4, incasso: 5 }, { id: "nik", nome: "Nik Nok", pass: 0, pen: 1, buo: 0, comando: 0, prezzoBuo: 1, tot: 1, incasso: 1.5 }, { id: "per", nome: "Peroni", pass: 0, pen: 2, buo: 2, comando: 0, prezzoBuo: 1, tot: 4, incasso: 5 }, { id: "rin", nome: "Ringo / Oreo", pass: 0, pen: 1, buo: 0, comando: 0, prezzoBuo: 1, tot: 1, incasso: 1 }, { id: "rit", nome: "Ritz / Cipster", pass: 0, pen: 3, buo: 0, comando: 0, prezzoBuo: 2, tot: 3, incasso: 7.5 }, { id: "tuc", nome: "Tuc", pass: 0, pen: 1, buo: 0, comando: 0, prezzoBuo: 2, tot: 1, incasso: 2 }] },
@@ -1149,7 +1202,10 @@ const datiIncassiDicembreCompleto = storicoGiornateDicembreCompleto.map(g => ({
 }));
 const jsonIntegratoDefault = {
   barcaAttiva: "TREMITI JET", dataGlobaleCassa: "31 dicembre 2026", mesiDisponibili: ["Dicembre 2026", "Novembre 2026", "Ottobre 2026", "Settembre 2026", "Agosto 2026"], meseAttivoSelezionato: "Dicembre 2026",
-  bozzePerBarca: { "TREMITI JET": { operatore: "Mimmo", data: "30 dicembre 2026", meteo: "🌊 Mare Mosso", cash: "", pos: "", festa: false, stock: {}, stockIniziale: { ...stockInizialeTremitiJetReport }, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {}, ultimaContaTs: 0, ultimaContaData: "" } },
+  bozzePerBarca: {
+    ...bozzeBackupFlotta20261231,
+    "TREMITI JET": { operatore: "Mimmo", data: "30 dicembre 2026", meteo: "🌊 Mare Mosso", cash: "", pos: "", festa: false, stock: {}, stockIniziale: { ...stockInizialeTremitiJetReport }, vendite: {}, prezziBuo: {}, contaReale: {}, contaRealeSalvata: {}, ultimaContaTs: 0, ultimaContaData: "" }
+  },
   storicoGiornate: storicoGiornateDicembreCompleto,
   storicoTrasferimenti: [
     { id: 1798013934886, data: "21 dicembre 2026", da: "SORRENTO JET", a: "TREMITI JET", prodottoId: "cia", prodotto: "Cialde", qta: 30 },
@@ -1186,6 +1242,49 @@ function fileToBase64Data(file) { return new Promise((resolve, reject) => { cons
 async function analizzaFoglioVenditeConGemini(file) { const key = getGeminiApiKey(); if (!key) return null; const model = getGeminiModel(), { mimeType, base64 } = await fileToBase64Data(file), cat = prodotti.map(p => `${p.id}:${p.n}`).join(", "); const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: `Analizza foglio vendite bar con X, pallini e numeri. Catalogo: ${cat}. Rispondi SOLO JSON {"testoRighe":"","voci":[{"id":"","nome":"","pass":0,"pen":0,"buo":0,"comando":0,"totale":0}]}` }, { inlineData: { mimeType, data: base64 } }] }], generationConfig: { responseMimeType: "application/json" } }) }); if (!resp.ok) throw new Error(`Gemini ${resp.status}`); const data = await resp.json(); return JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}").replace(/^```json\s*/i, "").replace(/```$/i, "").trim()); }
 async function analizzaBollaConGemini(file) { const key = getGeminiApiKey(); if (!key) return null; const model = getGeminiModel(), { mimeType, base64 } = await fileToBase64Data(file), cat = prodotti.map(p => `${p.id}:${p.n}`).join(", "); const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: `Analizza bolla carico merce. Catalogo: ${cat}. Rispondi SOLO JSON {"numeroBolla":"","testoRighe":"","abbinate":[{"id":"","nome":"","qta":0}],"ambigue":[{"voceOriginale":"","qta":0,"targetId":"acq"}]}` }, { inlineData: { mimeType, data: base64 } }] }], generationConfig: { responseMimeType: "application/json" } }) }); if (!resp.ok) throw new Error(`Gemini ${resp.status}`); const data = await resp.json(); return JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}").replace(/^```json\s*/i, "").replace(/```$/i, "").trim()); }
 
+function normalizzaNomeMese(m) { return String(m || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+function normalizzaTestoMatch(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(); }
+function voceCorrispondeAProdotto(id, nome, p) { if (id && id === p.id) return true; const n1 = normalizzaTestoMatch(nome), n2 = normalizzaTestoMatch(p.n); return !!n1 && (n1 === n2 || n1.includes(n2.split("/")[0].trim())); }
+function estraiVociDaCarico(c) {
+  if (Array.isArray(c.vociDettaglio) && c.vociDettaglio.length) return c.vociDettaglio;
+  const out = [];
+  String(c.voci || "").split(",").forEach(part => {
+    const m = part.trim().match(/^(\d+)\s*[xX×]?\s*(.+)$/);
+    if (m) out.push({ qta: parseInt(m[1], 10), nome: m[2].trim() });
+  });
+  return out;
+}
+function valutaEspressioneMatematica(expr, fallback = null) {
+  const s = String(expr ?? "").trim().replace(",", ".");
+  if (!s) return fallback;
+  if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  if (!/^[0-9+\-*/().\s]+$/.test(s)) return fallback;
+  try { const v = Function(`"use strict"; return (${s});`)(); return (typeof v === "number" && Number.isFinite(v)) ? v : fallback; } catch (e) { return fallback; }
+}
+const MESI_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+function parseDataTimestamp(dStr) {
+  const m = String(dStr || "").toLowerCase().match(/(\d{1,2})\s+([a-zàèéìòù]+)\s+(\d{4})/);
+  if (!m) return 0;
+  const mi = MESI_IT.indexOf(m[2]);
+  return mi >= 0 ? new Date(parseInt(m[3], 10), mi, parseInt(m[1], 10)).getTime() : 0;
+}
+function calcolaGiornoSuccessivoData(dStr) {
+  const ts = parseDataTimestamp(dStr);
+  if (!ts) return dStr;
+  const dt = new Date(ts + 86400000);
+  return `${dt.getDate()} ${MESI_IT[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+function assicuratiMeseInSelect(mese) {
+  const sel = document.getElementById("selectMeseIncassi"); if (!sel) return;
+  const base = [APP_CONFIG.defaultMonth, "Novembre 2026", "Ottobre 2026", "Settembre 2026", "Agosto 2026"];
+  if (mese && !base.some(x => normalizzaNomeMese(x) === normalizzaNomeMese(mese))) base.unshift(mese);
+  const cur = sel.value || meseAttivoSelezionato;
+  sel.innerHTML = base.map(m => `<option value="${m}">${m}</option>`).join("");
+  sel.value = [...sel.options].some(o => normalizzaNomeMese(o.value) === normalizzaNomeMese(cur)) ? cur : APP_CONFIG.defaultMonth;
+  meseAttivoSelezionato = sel.value;
+}
+function sincronizzaMesiDisponibili() { assicuratiMeseInSelect(meseAttivoSelezionato); }
+
 function calcolaMediaGiornalieraPerBarca(meseTarget) {
   const mappa = new Map();
   datiIncassi.filter(r => normalizzaNomeMese(r.mese) === normalizzaNomeMese(meseTarget)).forEach(r => {
@@ -1208,19 +1307,26 @@ function mostraAvviso(msg) { const t = document.getElementById("toastMsg"); if (
 function vibraFeedback() { try { navigator.vibrate?.(15); } catch (e) {} }
 function getBarcaSalvata() { try { const b = localStorage.getItem(STORAGE_KEYS.activeBoat); return listaBarche.includes(b) ? b : APP_CONFIG.defaultBoat; } catch (e) { return APP_CONFIG.defaultBoat; } }
 function salvaBarcaAttiva(b) { try { localStorage.setItem(STORAGE_KEYS.activeBoat, b); } catch (e) {} }
-function normalizzaNomeMese(m) { return String(m || "").trim().toLowerCase(); }
-function normalizzaTestoMatch(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9àèéìòù&+\-.\s]/gi, " ").replace(/\s+/g, " ").trim(); }
-function assicuratiMeseInSelect(nomeMese) { const p = String(nomeMese || "").trim(); if (!p) return; const sel = document.getElementById("selectMeseIncassi"); if (sel && ![...sel.options].some(o => normalizzaNomeMese(o.value) === normalizzaNomeMese(p))) { const o = document.createElement("option"); o.value = p; o.textContent = p; sel.appendChild(o); } }
-function sincronizzaMesiDisponibili(extra = []) { const sel = document.getElementById("selectMeseIncassi"); if (!sel) return; const s = new Set([...jsonIntegratoDefault.mesiDisponibili, ...extra, ...datiIncassi.map(d => d.mese), ...mesiArchivati.map(m => m.mese), meseAttivoSelezionato].filter(Boolean)); s.forEach(assicuratiMeseInSelect); const m = [...sel.options].find(o => normalizzaNomeMese(o.value) === normalizzaNomeMese(meseAttivoSelezionato)); if (m) sel.value = m.value; }
-function valutaEspressioneMatematica(expr, baseVal = 0) { let s = String(expr ?? "").trim(); if (!s) return null; s = s.replace(/,/g, ".").replace(/[xX×]/g, "*").replace(/[^0-9+\-*/().\s]/g, "").replace(/\s+/g, ""); if (!s) return null; if (/^[+\-*/]/.test(s)) s = String(Number(baseVal) || 0) + s; try { const v = Function(`"use strict"; return (${s});`)(); return typeof v === "number" && isFinite(v) ? Math.max(0, Math.round(v)) : null; } catch (e) { return null; } }
-function voceCorrispondeAProdotto(vId, vNome, p) { if (!p) return false; return (p.id && String(vId || "").toLowerCase() === p.id.toLowerCase()) || (p.n && String(vNome || "").toLowerCase() === p.n.toLowerCase()); }
-function estraiVociDaCarico(c) { let raw = []; if (Array.isArray(c?.vociDettaglio) && c.vociDettaglio.length) raw = c.vociDettaglio.map(v => ({ id: v.id, nome: v.nome, qta: parseInt(v.qta, 10) || 0 })).filter(v => v.qta > 0); else String(c?.voci || "").split(",").forEach(pt => { const m = pt.trim().match(/^(\d+)\s*[xX×]\s*(.+)$/); if (!m) return; const p = prodotti.find(x => x.n.toLowerCase() === m[2].trim().toLowerCase()); raw.push({ id: p?.id || null, nome: m[2].trim(), qta: parseInt(m[1], 10) || 0 }); }); const map = new Map(); raw.forEach(v => { const k = (v.id || v.nome).toLowerCase(); map.set(k, { ...(map.get(k) || v), qta: (map.get(k)?.qta || 0) + v.qta }); }); return [...map.values()]; }
-function parseDataTimestamp(dataStr) { const s = String(dataStr || "").trim().toLowerCase().replace(/\s+/g, " "); if (!s) return 0; const mesi = { gennaio: 0, febbraio: 1, marzo: 2, aprile: 3, maggio: 4, giugno: 5, luglio: 6, agosto: 7, settembre: 8, ottobre: 9, novembre: 10, dicembre: 11 }; const mt = s.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})/); if (mt && mesi[mt[2]] !== undefined) return new Date(parseInt(mt[3], 10), mesi[mt[2]], parseInt(mt[1], 10), 23, 59).getTime(); const mn = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/); if (mn) { let y = parseInt(mn[3], 10); if (y < 100) y += 2000; return new Date(y, parseInt(mn[2], 10) - 1, parseInt(mn[1], 10), 23, 59).getTime(); } const p = Date.parse(s); return isNaN(p) ? 0 : p; }
-function formattaDataItaliana(d) { const mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]; return `${d.getDate()} ${mesi[d.getMonth()]} ${d.getFullYear()}`; }
-function calcolaGiornoSuccessivoData(dataStr) { const ts = parseDataTimestamp(dataStr); if (!ts) return dataStr; const d = new Date(ts); d.setDate(d.getDate() + 1); return formattaDataItaliana(d); }
-
-function getAncoraContaReale(barca) { const bU = String(barca || "").trim().toUpperCase(), bozza = bozzePerBarca[bU] || {}; const contaMap = bozza.contaRealeSalvata || {}, haContaReale = Object.keys(contaMap).length > 0, ult = storicoConteggi.find(c => String(c.barca || "").toUpperCase() === bU); return { haContaReale, contaMap, tsConta: Math.max(Number(bozza.ultimaContaTs) || 0, Number(ult?.id) || 0), dataConta: bozza.ultimaContaData || ult?.data || "", etichettaBase: haContaReale ? `Conta Reale (${bozza.ultimaContaData || ult?.data || "salvata"})` : "Stock Iniziale" }; }
-function getStockInizialeBarcaProdotto(barca, p) { const bU = String(barca || "").trim().toUpperCase(), bozza = bozzePerBarca[bU]; if (bozza?.stockIniziale?.[p.id] !== undefined) return Math.max(0, parseInt(bozza.stockIniziale[p.id], 10) || 0); if (bU === "TREMITI JET" && stockInizialeTremitiJetReport[p.id] !== undefined) return stockInizialeTremitiJetReport[p.id]; return prodottiDefault.find(d => d.id === p.id)?.stock ?? (parseInt(p.stock, 10) || 20); }
+function getAncoraContaReale(barca) {
+  const bU = String(barca || "").trim().toUpperCase(), bozza = bozzePerBarca[bU] || {};
+  const contaMap = bozza.contaRealeSalvata || {}, haContaReale = Object.keys(contaMap).length > 0;
+  const ult = storicoConteggi.find(c => String(c.barca || "").toUpperCase() === bU);
+  const dataRif = bU === "TREMITI JET" ? "1 dicembre 2026" : (bozza.ultimaContaData || ult?.data || "1 dicembre 2026");
+  return {
+    haContaReale,
+    contaMap,
+    tsConta: Math.max(Number(bozza.ultimaContaTs) || 0, Number(ult?.id) || 0),
+    dataConta: dataRif,
+    etichettaBase: haContaReale ? `Conta Reale (${dataRif})` : `Stock Iniziale (${dataRif})`
+  };
+}
+function getStockInizialeBarcaProdotto(barca, p) {
+  const bU = String(barca || "").trim().toUpperCase(), bozza = bozzePerBarca[bU];
+  if (bozza?.stockIniziale?.[p.id] !== undefined) return Math.max(0, parseInt(bozza.stockIniziale[p.id], 10) || 0);
+  if (bU === "TREMITI JET" && stockInizialeTremitiJetReport[p.id] !== undefined) return stockInizialeTremitiJetReport[p.id];
+  if (bozzeBackupFlotta20261231[bU]?.stockIniziale?.[p.id] !== undefined) return bozzeBackupFlotta20261231[bU].stockIniziale[p.id];
+  return prodottiDefault.find(d => d.id === p.id)?.stock ?? (parseInt(p.stock, 10) || 20);
+}
 function calcolaMovimentiBarcaProdotto(barca, p) {
   const bU = String(barca || "").trim().toUpperCase(), pNorm = normalizzaTestoMatch(p.n);
   let bolle = 0, sIn = 0, sOut = 0;
@@ -1249,7 +1355,7 @@ function calcolaVenditeBarcaProdotto(barca, p, includiBozza = true) { const bU =
 function calcolaResiduoBarcaProdotto(barca, p, includiBozza = true) { const ancora = getAncoraContaReale(barca), stockIniziale = getStockInizialeBarcaProdotto(barca, p), mov = calcolaMovimentiBarcaProdotto(barca, p), vend = calcolaVenditeBarcaProdotto(barca, p, includiBozza); return { etichettaBase: ancora.etichettaBase, haContaReale: ancora.haContaReale, dataConta: ancora.dataConta, stockIniziale, bolle: mov.bolle, spostEntrata: mov.spostEntrata, spostUscita: mov.spostUscita, spostNetto: mov.spostNetto, movEstNetto: mov.totaleNetto, dettagliEntrata: mov.dettagliEntrata, dettagliUscita: mov.dettagliUscita, vendutoPz: vend.tot, residuoTeorico: stockIniziale + mov.totaleNetto - vend.tot }; }
 function impostaStockInizialeBarcaProdotto(barca, idProd, val) { const bU = String(barca || "").trim().toUpperCase(); bozzePerBarca[bU] = bozzePerBarca[bU] || { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} }; const v = Math.max(0, parseInt(val, 10) || 0); bozzePerBarca[bU].stockIniziale[idProd] = v; const p = prodotti.find(x => x.id === idProd); if (p) { const r = calcolaResiduoBarcaProdotto(bU, p, true).residuoTeorico; bozzePerBarca[bU].stock[idProd] = r; if (bU === (document.getElementById("selectBarca")?.value || getBarcaSalvata()).toUpperCase()) p.stock = r; } salvaDatiLocali(); }
 
-function normalizzaBozzeImportate(raw) { const out = {}; if (!raw || typeof raw !== "object") return out; Object.keys(raw).forEach(b => { const bU = String(b || "").trim().toUpperCase(); if (!listaBarche.includes(bU)) return; const s = raw[b] || {}; out[bU] = { operatore: s.operatore || "", data: s.data || dataGlobaleCassa, meteo: s.meteo || "☀️ Sole / Mare Calmo", cash: s.cash ?? "", pos: s.pos ?? "", festa: !!s.festa, stock: s.stock || {}, stockIniziale: s.stockIniziale || {}, vendite: s.vendite || {}, prezziBuo: s.prezziBuo || {}, contaReale: s.contaReale || {}, contaRealeSalvata: s.contaRealeSalvata || {}, ultimaContaTs: Number(s.ultimaContaTs) || 0, ultimaContaData: s.ultimaContaData || "" }; }); return out; }
+function normalizzaBozzeImportate(raw) { const out = {}; if (!raw || typeof raw !== "object") return out; Object.keys(raw).forEach(b => { const bU = String(b || "").trim().toUpperCase(); if (!listaBarche.includes(bU)) return; const s = raw[b] || {}; out[bU] = { operatore: (s.operatore || "").trim(), data: s.data || dataGlobaleCassa, meteo: s.meteo || "☀️ Sole / Mare Calmo", cash: s.cash ?? "", pos: s.pos ?? "", festa: !!s.festa, stock: s.stock || {}, stockIniziale: s.stockIniziale || {}, vendite: s.vendite || {}, prezziBuo: s.prezziBuo || {}, contaReale: s.contaReale || {}, contaRealeSalvata: s.contaRealeSalvata || {}, ultimaContaTs: Number(s.ultimaContaTs) || 0, ultimaContaData: s.ultimaContaData || "" }; }); return out; }
 function normalizzaStoricoImportato(raw) { if (!Array.isArray(raw)) return []; return raw.map((g, i) => ({ ...g, id: g.id || (Date.now() + i), data: String(g.data || "").replace(/\s+/g, " ").trim(), operatore: (g.operatore || g.op || "Operatore").trim(), sospesoMeteo: !!g.sospesoMeteo, festa: !!g.festa, cash: (g.sospesoMeteo || g.festa) ? 0 : Number(g.cash || 0), pos: (g.sospesoMeteo || g.festa) ? 0 : Number(g.pos || 0), totaleTeorico: (g.sospesoMeteo || g.festa) ? 0 : Number(g.totaleTeorico ?? g.totaleVenduto ?? 0), diff: (g.sospesoMeteo || g.festa) ? 0 : Number(g.diff || 0), dettaglioPezzi: (g.sospesoMeteo || g.festa) ? [] : (Array.isArray(g.dettaglioPezzi) ? g.dettaglioPezzi : []) })); }
 
 function applicaPacchettoDati(pac, salva = true) {
@@ -1271,7 +1377,7 @@ function applicaPacchettoDati(pac, salva = true) {
   if (pac.dataGlobaleCassa) dataGlobaleCassa = pac.dataGlobaleCassa;
   if (pac.meseAttivoSelezionato) meseAttivoSelezionato = pac.meseAttivoSelezionato;
   if (Array.isArray(pac.accoppiamentiPersonalizzati) && pac.accoppiamentiPersonalizzati.length) accoppiamentiPersonalizzati = pac.accoppiamentiPersonalizzati;
-  bozzePerBarca = normalizzaBozzeImportate(pac.bozzePerBarca || {});
+  bozzePerBarca = { ...normalizzaBozzeImportate(bozzeBackupFlotta20261231), ...normalizzaBozzeImportate(pac.bozzePerBarca || {}) };
   if (pac.barcaAttiva && listaBarche.includes(String(pac.barcaAttiva).toUpperCase())) salvaBarcaAttiva(String(pac.barcaAttiva).toUpperCase());
   if (salva) salvaDatiLocali();
 }
@@ -1333,7 +1439,19 @@ function caricaDatiLocali() {
       }, true);
     }
     bozzePerBarca["TREMITI JET"] = bozzePerBarca["TREMITI JET"] || { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} };
-    bozzePerBarca["TREMITI JET"].stockIniziale = { ...stockInizialeTremitiJetReport };
+    // Riallinea la base iniziale di TREMITI JET all'1 dicembre (evita che un vecchio snapshot/stock locale crei un ammanco fittizio)
+    const baseVer = localStorage.getItem("cassa_base_version_tremiti") || "";
+    if (baseVer !== STOCK_BASE_VERSION_1DIC) {
+      bozzePerBarca["TREMITI JET"].stockIniziale = { ...stockInizialeTremitiJetReport };
+      bozzePerBarca["TREMITI JET"].contaRealeSalvata = {};
+      bozzePerBarca["TREMITI JET"].contaReale = {};
+      bozzePerBarca["TREMITI JET"].ultimaContaTs = 0;
+      bozzePerBarca["TREMITI JET"].ultimaContaData = "1 dicembre 2026";
+      storicoConteggi = storicoConteggi.filter(c => String(c.barca || "").toUpperCase() !== "TREMITI JET");
+      localStorage.setItem("cassa_base_version_tremiti", STOCK_BASE_VERSION_1DIC);
+    } else if (!bozzePerBarca["TREMITI JET"].stockIniziale || !Object.keys(bozzePerBarca["TREMITI JET"].stockIniziale).length) {
+      bozzePerBarca["TREMITI JET"].stockIniziale = { ...stockInizialeTremitiJetReport };
+    }
     salvaDatiLocali();
     ultimoBackupTimestamp = localStorage.getItem(STORAGE_KEYS.lastBackup) || "";
     const lblB = document.getElementById("lblUltimoBackup"); if (lblB && ultimoBackupTimestamp) lblB.textContent = `(Ultimo backup: ${ultimoBackupTimestamp})`;
@@ -1350,16 +1468,38 @@ function esportaDatiJSON() {
   mostraAvviso("📥 Backup JSON esportato.");
 }
 
+function riparaJsonTronco(rawText) {
+  const txt = String(rawText || "").replace(/^\uFEFF/, "").trim();
+  try { return JSON.parse(txt); } catch (e) {}
+  // Se il JSON del backup è troncato a metà, chiude gli array/oggetti aperti per recuperare bozzePerBarca e i record completi
+  const idxG = txt.lastIndexOf('"storicoGiornate"');
+  if (idxG > 0) {
+    const pre = txt.slice(0, idxG).replace(/,\s*$/, "");
+    try { return JSON.parse(`${pre}}`); } catch (e) {}
+  }
+  throw new Error("JSON non valido");
+}
+
 function importaDatiJSON(event) {
   const file = event.target.files?.[0]; if (!file) return;
   const r = new FileReader();
   r.onload = () => {
     try {
-      const parsed = JSON.parse(String(r.result || "").replace(/^\uFEFF/, "").trim());
-      applicaPacchettoDati(parsed.data || parsed.payload || parsed, true);
+      const parsed = riparaJsonTronco(String(r.result || ""));
+      const src = parsed.data || parsed.payload || parsed;
+      const merged = {
+        ...jsonIntegratoDefault,
+        ...src,
+        bozzePerBarca: { ...bozzePerBarca, ...(src.bozzePerBarca || {}) },
+        storicoGiornate: Array.isArray(src.storicoGiornate) && src.storicoGiornate.length ? src.storicoGiornate : storicoGiornate,
+        datiIncassi: Array.isArray(src.datiIncassi) && src.datiIncassi.length ? src.datiIncassi : datiIncassi,
+        storicoCarichi: Array.isArray(src.storicoCarichi) && src.storicoCarichi.length ? src.storicoCarichi : storicoCarichi,
+        storicoTrasferimenti: Array.isArray(src.storicoTrasferimenti) && src.storicoTrasferimenti.length ? src.storicoTrasferimenti : storicoTrasferimenti
+      };
+      applicaPacchettoDati(merged, true);
       popolaSelectBarche(); popolaSelectCategorie(); sincronizzaMesiDisponibili(); caricaBozzaBarcaCorrente(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); renderizzaSchedaProdotti(); renderizzaSezioneMovimenti(); renderizzaGrafici();
-      mostraAvviso("📤 Backup JSON importato!");
-    } catch (e) { mostraAvviso("❌ File JSON non valido."); } finally { event.target.value = ""; }
+      mostraAvviso("📤 Backup JSON importato e unito!");
+    } catch (e) { mostraAvviso("❌ File JSON non valido o troppo troncato."); } finally { event.target.value = ""; }
   };
   r.readAsText(file, "utf-8");
 }
@@ -1418,7 +1558,7 @@ function cambiaBarcaCorrente() { const b = document.getElementById("selectBarca"
 function aggiornaDataGlobale(v) { dataGlobaleCassa = v; salvaBozzaCassaInTempoReale(); }
 function salvaBozzaCassaInTempoReale() { const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata(); bozzePerBarca[barca] = bozzePerBarca[barca] || { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} }; const b = bozzePerBarca[barca]; b.operatore = document.getElementById("txtOperatore")?.value || ""; b.data = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa; b.meteo = document.getElementById("selectMeteo")?.value || "☀️ Sole / Mare Calmo"; b.cash = document.getElementById("incassoCash")?.value || ""; b.pos = document.getElementById("incassoPos")?.value || ""; b.festa = !!document.getElementById("chkGiornoFesta")?.checked; prodotti.forEach(p => { b.stock[p.id] = calcolaResiduoBarcaProdotto(barca, p, false).residuoTeorico; if (b.stockIniziale[p.id] === undefined) b.stockIniziale[p.id] = getStockInizialeBarcaProdotto(barca, p); b.vendite[p.id] = { qtaPass: p.qtaPass || 0, qtaPen: p.qtaPen || 0, qtaBuo: p.qtaBuo || 0, qtaComando: p.qtaComando || 0 }; }); salvaDatiLocali(); }
 
-function renderizzaTabellaModificaStock() { const tbody = document.querySelector("#tabellaModificaStock tbody"); if (!tbody) return; const barca = document.getElementById("filtroBarcaStockEdit")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata(), soglia = getSogliaScorteAttuale(), filtro = (document.getElementById("cercaProdottoStockEdit")?.value || "").toLowerCase().trim(), ancora = getAncoraContaReale(barca); const lbl = document.getElementById("lblUltimaContaStock"); if (lbl) lbl.textContent = ancora.haContaReale ? `Base Conta Reale (${ancora.dataConta || "attiva"})` : `Stock Iniziale (${barca})`; tbody.innerHTML = prodotti.filter(p => !filtro || p.n.toLowerCase().includes(filtro)).map(p => { const s = calcolaResiduoBarcaProdotto(barca, p, true); return `<tr><td>${p.i} <b>${p.n}</b></td><td><span class="stock-badge stock-ok">${s.stockIniziale} pz</span></td><td><span class="stock-badge ${s.residuoTeorico <= soglia ? "stock-low" : "stock-ok"}"><b>${s.residuoTeorico} pz</b></span></td><td><input type="text" inputmode="decimal" class="input-inventario-reale" style="width:74px;" value="${s.stockIniziale}" onchange="applicaEspressioneStockRow('${barca}','${p.id}',this)"></td></tr>`; }).join(""); }
+function renderizzaTabellaModificaStock() { const tbody = document.querySelector("#tabellaModificaStock tbody"); if (!tbody) return; const barca = document.getElementById("filtroBarcaStockEdit")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata(), soglia = getSogliaScorteAttuale(), filtro = (document.getElementById("cercaProdottoStockEdit")?.value || "").toLowerCase().trim(), ancora = getAncoraContaReale(barca); const lbl = document.getElementById("lblUltimaContaStock"); if (lbl) lbl.textContent = ancora.haContaReale ? `Conta Reale (${ancora.dataConta})` : `Stock Iniziale (${ancora.dataConta} • ${barca})`; tbody.innerHTML = prodotti.filter(p => !filtro || p.n.toLowerCase().includes(filtro)).map(p => { const s = calcolaResiduoBarcaProdotto(barca, p, true); return `<tr><td><button type="button" style="background:none;border:none;color:var(--text);padding:0;font-weight:800;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(212,175,55,0.6);" onclick="apriModalStoriaProdotto('${p.id}','${barca}')">${p.i} ${p.n}</button></td><td><span class="stock-badge stock-ok">${s.stockIniziale} pz</span></td><td><span class="stock-badge ${s.residuoTeorico <= soglia ? "stock-low" : "stock-ok"}"><b>${s.residuoTeorico} pz</b></span></td><td><input type="text" inputmode="decimal" class="input-inventario-reale" style="width:74px;" value="${s.stockIniziale}" onchange="applicaEspressioneStockRow('${barca}','${p.id}',this)"></td></tr>`; }).join(""); }
 function applicaEspressioneStockRow(barca, idProd, el) { const p = prodotti.find(x => x.id === idProd); if (!p) return; const base = getStockInizialeBarcaProdotto(barca, p), calc = valutaEspressioneMatematica(el.value, base); if (calc === null) { el.value = String(base); return; } impostaStockInizialeBarcaProdotto(barca, idProd, calc); salvaBozzaCassaInTempoReale(); el.value = String(calc); renderizzaTabellaModificaStock(); aggiornaReportProdotti(); generaListaProdottiCassa(); filtraProdottiCassa(); aggiornaCardScorteLampeggiante(); }
 function aggiornaRiepilogoPreChiusura() { const el = document.getElementById("contenutoRiepilogoPreChiusura"); if (!el) return; const r = []; prodotti.forEach(p => { const tot = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0); if (tot) r.push(`<b>${p.n}</b> (${tot} pz)`); }); el.innerHTML = r.length ? r.join(" • ") : "Nessun prodotto battuto al momento."; }
 
@@ -1476,314 +1616,364 @@ function azzeraRighePromemoriaSera() { righePromemoriaSera.forEach(r => r.totale
 function modificaCampoPromemoria(id, campo, d) { const r = righePromemoriaSera.find(x => x.id === id); if (!r) return; r[campo] = Math.max(0, (r[campo] || 0) + d); r.totaleRilevato = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0); renderizzaPromemoriaSera(); }
 function impostaCampoPromemoria(id, campo, v) { const r = righePromemoriaSera.find(x => x.id === id); if (!r) return; r[campo] = Math.max(0, parseInt(v, 10) || 0); r.totaleRilevato = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0); renderizzaPromemoriaSera(); }
 function renderizzaPromemoriaSera() { const cont = document.getElementById("listaRighePromemoriaSera"); if (!cont) return; const rows = filtroPromemoriaSoloAttivi ? righePromemoriaSera.filter(r => (r.totaleRilevato || r.pass || r.pen || r.buo || r.comando) > 0) : righePromemoriaSera; cont.innerHTML = rows.map(r => `<div class="promemoria-row-card ${r.pass || r.pen || r.buo || r.comando ? "attivo" : ""}"><div style="display:flex; justify-content:space-between;"><b>${r.icona} ${r.nome}</b><span>Tot: ${(r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0)} pz</span></div><div class="promemoria-grid-4">${["pass", "pen", "buo", "comando"].map(c => `<div class="promemoria-box-qta"><div class="qta-col-label">${c}</div><div class="promemoria-stepper"><button type="button" class="btn-qta" onclick="modificaCampoPromemoria('${r.id}','${c}',-1)">-</button><input type="number" min="0" value="${r[c] || 0}" onchange="impostaCampoPromemoria('${r.id}','${c}',this.value)"><button type="button" class="btn-qta plus" onclick="modificaCampoPromemoria('${r.id}','${c}',1)">+</button></div></div>`).join("")}</div></div>`).join(""); }
-function applicaPromemoriaSuPass() { let n = 0; righePromemoriaSera.forEach(r => { const p = prodotti.find(x => x.id === r.id); if (!p) return; const add = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0); if (!add) return; p.qtaPass += r.pass || 0; p.qtaPen += r.pen || 0; p.qtaBuo += r.buo || 0; p.qtaComando += r.comando || 0; n += add; }); if (!n) return mostraAvviso("Nessuna quantità da importare."); generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale(); chiudiModalPromemoriaSera(); mostraAvviso(`✅ Importati ${n} pz.`); }
-function abbinaVoceBollaAProdotto(voce, idSug) { if (idSug) { const d = prodotti.find(p => p.id.toLowerCase() === String(idSug).toLowerCase()); if (d) return d; } const norm = normalizzaTestoMatch(voce); if (!norm) return null; for (const a of accoppiamentiPersonalizzati) { if (norm.includes(normalizzaTestoMatch(a.voce))) { const p = prodotti.find(x => x.id === a.targetId); if (p) return p; } } return prodotti.find(p => norm.includes(normalizzaTestoMatch(p.n))) || null; }
-function applicaQuantitaPromemoriaRilevate(lista) { if (!Array.isArray(lista) || !lista.length) return 0; lista.forEach(it => { const p = abbinaVoceBollaAProdotto(it.nome || "", it.id || ""); if (!p) return; const r = righePromemoriaSera.find(x => x.id === p.id); if (!r) return; r.pass = parseInt(it.pass || it.quantita || it.totale || 0, 10) || 0; r.pen = parseInt(it.pen || 0, 10) || 0; r.buo = parseInt(it.buo || 0, 10) || 0; r.comando = parseInt(it.comando || 0, 10) || 0; r.totaleRilevato = r.pass + r.pen + r.buo + r.comando; }); filtroPromemoriaSoloAttivi = true; renderizzaPromemoriaSera(); return lista.length; }
-function ricalcolaPromemoriaDaTestoManuale() { const t = document.getElementById("txtTestoOcrPromemoria")?.value || ""; const rows = t.split(/\r?\n/).map(l => { const p = abbinaVoceBollaAProdotto(l, ""); if (!p) return null; const m = l.match(/(\d+)/); return { id: p.id, pass: m ? parseInt(m[1], 10) : 1 }; }).filter(Boolean); applicaQuantitaPromemoriaRilevate(rows); }
-async function gestisciFotoPromemoriaPass(ev) { const f = ev.target.files?.[0]; if (!f) return; const stato = document.getElementById("statoFotoPromemoriaPass"), img = document.getElementById("anteprimaFotoPromemoriaPass"), box = document.getElementById("boxTestoOcrPromemoria"), txt = document.getElementById("txtTestoOcrPromemoria"); if (img) { img.src = URL.createObjectURL(f); img.style.display = "block"; } if (box) { box.style.display = "block"; box.open = true; } if (stato) stato.textContent = "⏳ Analisi foglio..."; try { if (getGeminiApiKey()) { const res = await analizzaFoglioVenditeConGemini(f); if (res?.voci?.length) { if (txt) txt.value = res.testoRighe || JSON.stringify(res.voci, null, 2); applicaQuantitaPromemoriaRilevate(res.voci); if (stato) stato.textContent = `✅ Gemini Vision: ${res.voci.length} voci.`; return; } } if (await assicuraTesseractPronto(stato)) { const o = await Tesseract.recognize(f, "ita+eng"); if (txt) txt.value = o.data.text || ""; ricalcolaPromemoriaDaTestoManuale(); if (stato) stato.textContent = "✅ OCR completato."; } } catch (e) { if (stato) stato.textContent = `⚠️ ${e.message}`; } }
-async function gestisciFotoBolla(ev) { const f = ev.target.files?.[0]; if (!f) return; const stato = document.getElementById("statoLetturaBolla"), img = document.getElementById("anteprimaFotoBolla"), box = document.getElementById("boxTestoOcrBolla"), txt = document.getElementById("txtTestoOcrBolla"); if (img && f.type.startsWith("image/")) { img.src = URL.createObjectURL(f); img.style.display = "block"; } if (box) { box.style.display = "block"; box.open = true; } try { if (getGeminiApiKey()) { const res = await analizzaBollaConGemini(f); if (res?.numeroBolla) document.getElementById("txtNumBolla").value = res.numeroBolla; if (txt) txt.value = res.testoRighe || ""; (res.abbinate || []).forEach(it => { const p = abbinaVoceBollaAProdotto(it.nome, it.id); if (p && it.qta > 0) { const ex = carichiTemporanei.find(x => x.id === p.id); if (ex) ex.qta += it.qta; else carichiTemporanei.push({ id: p.id, nome: p.n, qta: it.qta }); } }); vociAmbigueBolla = res.ambigue || []; renderizzaTabellaCaricoItems(); renderizzaVociAmbigueBolla(); if (stato) stato.textContent = "✅ Bolla letta con Gemini Vision."; return; } if (await assicuraTesseractPronto(stato)) { const o = await Tesseract.recognize(f, "ita+eng"); if (txt) txt.value = o.data.text || ""; ricalcolaBollaDaTestoManuale(); } } catch (e) { if (stato) stato.textContent = `⚠️ ${e.message}`; } }
-function ricalcolaBollaDaTestoManuale() { const t = document.getElementById("txtTestoOcrBolla")?.value || ""; t.split(/\r?\n/).forEach(l => { const p = abbinaVoceBollaAProdotto(l, ""); const m = l.match(/(\d+)/); if (p && m) { const q = parseInt(m[1], 10) || 0; if (q > 0) { const ex = carichiTemporanei.find(x => x.id === p.id); if (ex) ex.qta += q; else carichiTemporanei.push({ id: p.id, nome: p.n, qta: q }); } } }); renderizzaTabellaCaricoItems(); }
-function renderizzaVociAmbigueBolla() { const box = document.getElementById("boxVociAmbigueBolla"), lista = document.getElementById("listaVociAmbigueBolla"); if (!box || !lista) return; if (!vociAmbigueBolla.length) { box.style.display = "none"; return; } box.style.display = "block"; lista.innerHTML = vociAmbigueBolla.map((v, i) => `<div class="riga-voce-ambigua"><b>${v.voceOriginale}</b> (${v.qta} pz)<div style="display:flex; gap:6px;"><select id="selAmb_${i}">${prodotti.map(p => `<option value="${p.id}">${p.n}</option>`).join("")}</select><button type="button" class="btn btn-success" style="width:auto;" onclick="collocaAmb(${i})">Colloca</button></div></div>`).join(""); }
-function collocaAmb(i) { const v = vociAmbigueBolla[i], id = document.getElementById(`selAmb_${i}`).value, p = prodotti.find(x => x.id === id); if (v && p) carichiTemporanei.push({ id: p.id, nome: p.n, qta: v.qta }); vociAmbigueBolla.splice(i, 1); renderizzaTabellaCaricoItems(); renderizzaVociAmbigueBolla(); }
-function togglePannelloAccoppiamenti() { const p = document.getElementById("pannelloAccoppiamentiCustom"); p.style.display = p.style.display === "block" ? "none" : "block"; document.getElementById("nuovoTargetProdottoAcc").innerHTML = prodotti.map(x => `<option value="${x.id}">${x.n}</option>`).join(""); renderizzaListaAccoppiamenti(); }
-function renderizzaListaAccoppiamenti() { document.getElementById("listaAccoppiamentiAttivi").innerHTML = accoppiamentiPersonalizzati.map((a, i) => `<div>${a.voce} → ${a.targetId} <button type="button" class="del-btn" onclick="accoppiamentiPersonalizzati.splice(${i},1);salvaDatiLocali();renderizzaListaAccoppiamenti();">X</button></div>`).join(""); }
-function salvaNuovoAccoppiamento() { const voce = normalizzaTestoMatch(document.getElementById("nuovaVoceBollaAcc").value), targetId = document.getElementById("nuovoTargetProdottoAcc").value; if (!voce) return; accoppiamentiPersonalizzati.push({ voce, targetId }); document.getElementById("nuovaVoceBollaAcc").value = ""; salvaDatiLocali(); renderizzaListaAccoppiamenti(); }
-
-function apriModalCaricoMerce(tipo = "BOLLA") { fermaFotocameraLive(); carichiTemporanei = []; vociAmbigueBolla = []; const b0 = document.getElementById("selectBarca")?.value || getBarcaSalvata(); ["selectBarcaCarico", "selectBarcaOrigine", "selectBarcaDestinazione"].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join(""); }); document.getElementById("selectBarcaCarico").value = b0; document.getElementById("selectBarcaOrigine").value = b0; document.getElementById("selectBarcaDestinazione").value = listaBarche.find(b => b !== b0) || "SUPER JET"; document.getElementById("selectProdottoCarico").innerHTML = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join(""); document.getElementById("selectTipoMovimentoModal").value = tipo; cambiaTipoMovimentoModal(); renderizzaTabellaCaricoItems(); renderizzaVociAmbigueBolla(); document.getElementById("modalCaricoMerce").classList.add("open"); }
-function chiudiModalCaricoMerce() { fermaFotocameraLive(); document.getElementById("modalCaricoMerce").classList.remove("open"); }
-function cambiaTipoMovimentoModal() { const isS = document.getElementById("selectTipoMovimentoModal").value === "SPOSTAMENTO"; document.getElementById("sezioneOcrBolla").style.display = isS ? "none" : "block"; document.getElementById("campiModalBolla").style.display = isS ? "none" : "grid"; document.getElementById("campiModalSpostamento").style.display = isS ? "grid" : "none"; document.getElementById("btnConfermaMovimentoUnico").textContent = isS ? "🔄 Conferma Spostamento Tra Barche" : "📦 Conferma Carico a Bordo"; }
-function aggiornaAnteprimaCalcoloCarico() { const v = valutaEspressioneMatematica(document.getElementById("txtQtaCarico").value, 0); document.getElementById("anteprimaCalcoloCarico").textContent = v !== null ? `= ${v} pz` : ""; }
-function aggiungiVoceCarico() { const id = document.getElementById("selectProdottoCarico").value, p = prodotti.find(x => x.id === id), q = valutaEspressioneMatematica(document.getElementById("txtQtaCarico").value, 0); if (!p || !q) return mostraAvviso("Inserisci quantità valida."); const ex = carichiTemporanei.find(x => x.id === id); if (ex) ex.qta += q; else carichiTemporanei.push({ id, nome: p.n, qta: q }); document.getElementById("txtQtaCarico").value = ""; aggiornaAnteprimaCalcoloCarico(); renderizzaTabellaCaricoItems(); }
-function renderizzaTabellaCaricoItems() { document.querySelector("#tabellaCaricoItems tbody").innerHTML = carichiTemporanei.map((c, i) => `<tr><td>${c.nome}</td><td><b>${c.qta} pz</b></td><td><button type="button" class="del-btn" onclick="carichiTemporanei.splice(${i},1);renderizzaTabellaCaricoItems();">X</button></td></tr>`).join(""); }
-function confermaMovimentoUnico() {
-  if (!carichiTemporanei.length) return mostraAvviso("Aggiungi almeno una voce.");
-  const tipo = document.getElementById("selectTipoMovimentoModal").value, data = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa;
-  if (tipo === "SPOSTAMENTO") {
-    const da = document.getElementById("selectBarcaOrigine").value, a = document.getElementById("selectBarcaDestinazione").value;
-    if (da === a) return mostraAvviso("Seleziona due barche diverse.");
-    carichiTemporanei.forEach(c => storicoTrasferimenti.unshift({ id: Date.now() + Math.random(), data, da, a, prodottoId: c.id, prodotto: c.nome, qta: c.qta }));
-    mostraAvviso("🔄 Spostamento registrato!");
-  } else {
-    const barca = document.getElementById("selectBarcaCarico").value, num = (document.getElementById("txtNumBolla").value || "BOLLA").trim();
-    storicoCarichi.unshift({ id: Date.now(), data, barca, bolla: num, numBolla: num, voci: carichiTemporanei.map(c => `${c.qta}x ${c.nome}`).join(", "), vociDettaglio: carichiTemporanei.map(c => ({ ...c })), totPz: carichiTemporanei.reduce((s, c) => s + c.qta, 0) });
-    mostraAvviso("📦 Carico bolla registrato!");
-  }
-  salvaDatiLocali(); chiudiModalCaricoMerce(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); renderizzaSezioneMovimenti();
-}
-
-function ordinaStoricoGiornateInProgressione() { storicoGiornate.sort((a, b) => (parseDataTimestamp(a.data) - parseDataTimestamp(b.data)) || ((a.id || 0) - (b.id || 0))); }
-function ordinaDatiIncassiInProgressione() { datiIncassi.sort((a, b) => (parseDataTimestamp(a.data) - parseDataTimestamp(b.data)) || ((a.giornataId || 0) - (b.giornataId || 0))); }
-
-function salvaGiornataInStorico() {
-  const barca = document.getElementById("selectBarca")?.value || getBarcaSalvata(), op = (document.getElementById("txtOperatore")?.value || "Operatore").trim(), data = (document.getElementById("txtDataCassa")?.value || dataGlobaleCassa).trim(), meteo = document.getElementById("selectMeteo")?.value || "☀️ Sole / Mare Calmo", isFesta = !!document.getElementById("chkGiornoFesta")?.checked;
-  const calc = calcolaTotaleCassa(), dettaglio = [];
-  if (!isFesta) { prodotti.forEach(p => { const tot = (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0); if (tot > 0) dettaglio.push({ id: p.id, nome: p.n, pass: p.qtaPass || 0, pen: p.qtaPen || 0, buo: p.qtaBuo || 0, comando: p.qtaComando || 0, prezzoBuo: parseFloat(p.prezzoBuo) || 0, tot, incasso: (p.qtaPass || 0) * p.p + (p.qtaPen || 0) * p.pen + (p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0) }); }); }
-  const id = Date.now(), cash = isFesta ? 0 : calc.cash, pos = isFesta ? 0 : calc.pos, totTeor = isFesta ? 0 : calc.totaleTeorico, diff = isFesta ? 0 : calc.diff;
-  storicoGiornate.push({ id, data, barca, operatore: op, meteo, festa: isFesta, sospesoMeteo: false, cash, pos, totaleTeorico: totTeor, diff, dettaglioPezzi: dettaglio });
-  ordinaStoricoGiornateInProgressione();
-  datiIncassi.push({ giornataId: id, data, mese: meseAttivoSelezionato, postazione: barca, cash, pos, totaleTeorico: totTeor, diff, festa: isFesta, sospesoMeteo: false });
-  ordinaDatiIncassiInProgressione();
-  const nextData = calcolaGiornoSuccessivoData(data);
-  if (nextData && nextData !== data) {
-    dataGlobaleCassa = nextData;
-    document.getElementById("txtDataCassa").value = nextData;
-  }
-  document.getElementById("chkGiornoFesta").checked = false;
-  document.getElementById("incassoCash").value = ""; document.getElementById("incassoPos").value = "";
-  prodotti.forEach(p => { p.qtaPass = p.qtaPen = p.qtaBuo = p.qtaComando = 0; p.stock = calcolaResiduoBarcaProdotto(barca, p, false).residuoTeorico; });
-  cronologiaBattute = []; salvaDatiLocali(); generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); renderizzaSezioneMovimenti();
-  mostraAvviso(isFesta ? `🎉 Festa salvata! Prossimo giorno: ${nextData}` : `🔒 Giornata salvata! Prossimo giorno: ${nextData}`);
-}
-
-function inviaWhatsApp(giornataObj = null) {
-  const g = giornataObj || { data: document.getElementById("txtDataCassa")?.value || dataGlobaleCassa, barca: document.getElementById("selectBarca")?.value || getBarcaSalvata(), operatore: document.getElementById("txtOperatore")?.value || "Operatore", meteo: document.getElementById("selectMeteo")?.value || "", festa: !!document.getElementById("chkGiornoFesta")?.checked, sospesoMeteo: false, cash: parseFloat(document.getElementById("incassoCash")?.value) || 0, pos: parseFloat(document.getElementById("incassoPos")?.value) || 0, dettaglioPezzi: prodotti.filter(p => (p.qtaPass || 0) + (p.qtaPen || 0) + (p.qtaBuo || 0) + (p.qtaComando || 0) > 0).map(p => ({ nome: p.n, pass: p.qtaPass || 0, pen: p.qtaPen || 0, buo: p.qtaBuo || 0, comando: p.qtaComando || 0 })) };
-  const lines = [`⚓ *CHIUSURA CASSA - ${g.barca}*`, `📅 ${g.data} | 👤 ${g.operatore || "Operatore"}`];
-  if (g.sospesoMeteo) lines.push("🌊 *SOSPESO PER CONDIZIONI METEO AVVERSE*");
-  else if (g.festa) lines.push("🎉 *GIORNO DI FESTA* — Tutto €0.00 (Quota fissa €0.00)");
-  else { const tot = (g.cash || 0) + (g.pos || 0); lines.push(`💵 Cash: €${(g.cash || 0).toFixed(2)} | 💳 POS: €${(g.pos || 0).toFixed(2)} | *Tot: €${tot.toFixed(2)}*`); (g.dettaglioPezzi || []).forEach(it => lines.push(`• ${it.nome}: P:${it.pass || 0} Pn:${it.pen || 0} Eq:${it.buo || 0} Cm:${it.comando || 0}`)); }
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
-}
-
-function cambiaMeseCorrente() { meseAttivoSelezionato = document.getElementById("selectMeseIncassi").value; try { localStorage.setItem("cassa_mese_attivo", meseAttivoSelezionato); } catch (e) {} aggiornaTabellaIncassi(); }
-function apriModalNuovoMese() { document.getElementById("modalNuovoMese").classList.add("open"); }
-function chiudiModalNuovoMese() { document.getElementById("modalNuovoMese").classList.remove("open"); }
-function confermaNuovoMese() { const nome = (document.getElementById("txtNuovoMeseNome").value || "").trim(); if (!nome) return; assicuratiMeseInSelect(nome); meseAttivoSelezionato = nome; document.getElementById("selectMeseIncassi").value = nome; document.getElementById("txtNuovoMeseNome").value = ""; chiudiModalNuovoMese(); aggiornaTabellaIncassi(); }
-function archiviaMeseCorrente() { const m = meseAttivoSelezionato, recs = datiIncassi.filter(r => normalizzaNomeMese(r.mese) === normalizzaNomeMese(m)); if (!recs.length) return mostraAvviso("Nessun record nel mese."); const inc = recs.reduce((s, r) => s + ((r.sospesoMeteo || r.festa) ? 0 : (r.cash + r.pos)), 0), fissa = recs.reduce((s, r) => s + ((r.sospesoMeteo || r.festa) ? 0 : 26), 0), p5 = inc * 0.05; mesiArchivati = mesiArchivati.filter(x => normalizzaNomeMese(x.mese) !== normalizzaNomeMese(m)); mesiArchivati.unshift({ mese: m, incasso: inc, p5, fissa, netto: fissa + p5, dataArchiviazione: new Date().toLocaleDateString("it-IT") }); salvaDatiLocali(); aggiornaTabellaIncassi(); mostraAvviso(`🗄️ Mese ${m} archiviato.`); }
-
-function aggiornaTabellaIncassi() {
-  ordinaDatiIncassiInProgressione();
-  const tbody = document.querySelector("#tabellaIncassi tbody"); if (!tbody) return;
-  const barcaF = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE", txtF = (document.getElementById("txtFiltro")?.value || "").toLowerCase().trim(), arch = mesiArchivati.find(x => normalizzaNomeMese(x.mese) === normalizzaNomeMese(meseAttivoSelezionato)), boxA = document.getElementById("boxRiepilogoMeseArchiviato");
-  if (boxA) { if (arch) { boxA.style.display = "block"; boxA.innerHTML = `🗄️ <b>${arch.mese} archiviato</b> (${arch.dataArchiviazione}) • Incasso €${arch.incasso.toFixed(2)} • Netto €${arch.netto.toFixed(2)}`; } else boxA.style.display = "none"; }
-  const recs = datiIncassi.filter(r => normalizzaNomeMese(r.mese) === normalizzaNomeMese(meseAttivoSelezionato) && (barcaF === "TUTTE" || r.postazione === barcaF) && (!txtF || `${r.data} ${r.postazione}`.toLowerCase().includes(txtF)));
-  let inc = 0, p5 = 0, fissa = 0, diffTot = 0, giorniAttivi = 0;
-  tbody.innerHTML = recs.map(r => {
-    const isSusp = !!r.sospesoMeteo, isFesta = !!r.festa;
-    const tot = (isSusp || isFesta) ? 0 : (r.cash + r.pos), q5 = (isSusp || isFesta) ? 0 : tot * 0.05, qf = (isSusp || isFesta) ? 0 : 26, netto = qf + q5, d = (isSusp || isFesta) ? 0 : (r.diff || 0);
-    if (!isSusp && !isFesta) { inc += tot; p5 += q5; fissa += qf; diffTot += d; giorniAttivi += 1; }
-    const g = storicoGiornate.find(x => x.id === r.giornataId) || storicoGiornate.find(x => x.data === r.data && x.barca === r.postazione);
-    const totPz = (g?.dettaglioPezzi || []).reduce((s, x) => s + (x.tot || 0), 0);
-    const badgeStato = isSusp ? `<span class="stock-badge stock-low">🌊 Sospeso meteo</span>` : (isFesta ? `<span class="stock-badge" style="background:rgba(192,132,252,0.2);color:#e9d5ff;">🎉 Festa</span>` : `€${tot.toFixed(2)}`);
-    return `<tr><td>${r.data}</td><td><b>${r.postazione}</b></td><td>€${r.cash.toFixed(2)}</td><td>€${r.pos.toFixed(2)}</td><td>${badgeStato}</td><td class="${d >= 0 ? "val-plus" : "val-minus"}">${d >= 0 ? "+" : ""}€${d.toFixed(2)}</td><td><button type="button" class="btn-venduti-chip" onclick="apriSchedaGiornata('${r.giornataId || ""}', '${r.data.replace(/'/g, "\\'")}', '${r.postazione.replace(/'/g, "\\'")}')">🧾 ${totPz} pz</button></td><td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsAppPerRecord('${r.giornataId || ""}', '${r.data.replace(/'/g, "\\'")}', '${r.postazione.replace(/'/g, "\\'")}')">📲</button></td><td>€${q5.toFixed(2)}</td><td>€${qf.toFixed(2)}</td><td><b>€${netto.toFixed(2)}</b></td><td><button type="button" class="del-btn" onclick="eliminaRecordIncasso('${r.data.replace(/'/g, "\\'")}', '${r.postazione.replace(/'/g, "\\'")}', ${r.giornataId || "null"})">X</button></td></tr>`;
-  }).join("");
-  const mediaTurno = giorniAttivi > 0 ? inc / giorniAttivi : 0;
-  document.getElementById("lblIncasso").textContent = `€ ${inc.toFixed(2)}`; document.getElementById("lblMediaIncasso").textContent = `€ ${mediaTurno.toFixed(2)}`; document.getElementById("lbl5p").textContent = `€ ${p5.toFixed(2)}`; document.getElementById("lblFissa").textContent = `€ ${fissa.toFixed(2)}`; document.getElementById("lblTotDiff").textContent = `${diffTot >= 0 ? "+" : ""}€ ${diffTot.toFixed(2)}`; document.getElementById("lblTotale").textContent = `€ ${(fissa + p5).toFixed(2)}`; document.getElementById("lblContatore").textContent = `${recs.length} record`;
-  const lblM = document.getElementById("lblMeseMediaBarche"), tbM = document.querySelector("#tabellaMediaBarche tbody");
-  if (lblM) lblM.textContent = meseAttivoSelezionato;
-  if (tbM) { const stats = calcolaMediaGiornalieraPerBarca(meseAttivoSelezionato); tbM.innerHTML = stats.length ? stats.map(s => `<tr><td><b>${s.barca}</b></td><td>${s.giorni}</td><td>€${s.incasso.toFixed(2)}</td><td><b>€${(s.giorni ? s.incasso / s.giorni : 0).toFixed(2)}</b></td><td class="${s.diff >= 0 ? "val-plus" : "val-minus"}">${s.diff >= 0 ? "+" : ""}€${s.diff.toFixed(2)}</td></tr>`).join("") : `<tr><td colspan="5">Nessun dato nel mese.</td></tr>`; }
-}
-function inviaWhatsAppPerRecord(gId, data, barca) { const g = storicoGiornate.find(x => String(x.id) === String(gId)) || storicoGiornate.find(x => x.data === data && x.barca === barca); inviaWhatsApp(g || { data, barca, operatore: "Operatore", cash: 0, pos: 0, dettaglioPezzi: [] }); }
-function eliminaRecordIncasso(data, barca, gId) { datiIncassi = datiIncassi.filter(r => !((gId && r.giornataId === gId) || (r.data === data && r.postazione === barca))); storicoGiornate = storicoGiornate.filter(g => !((gId && g.id === gId) || (g.data === data && g.barca === barca))); salvaDatiLocali(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaSezioneMovimenti(); }
-
-function apriSchedaGiornata(gId, data, barca) {
-  let g = storicoGiornate.find(x => String(x.id) === String(gId)) || storicoGiornate.find(x => x.data === data && x.barca === barca);
-  if (!g) { g = { id: Date.now(), data, barca, operatore: "Operatore", meteo: "", festa: false, sospesoMeteo: false, cash: 0, pos: 0, dettaglioPezzi: [] }; storicoGiornate.push(g); }
-  schedaGiornataCorrenteId = g.id;
-  const selB = document.getElementById("editGiornataBarca");
-  selB.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
-  selB.value = g.barca || getBarcaSalvata();
-  document.getElementById("editGiornataData").value = g.data || "";
-  document.getElementById("editGiornataStato").value = g.sospesoMeteo ? "SOSPESO_METEO" : "REGOLARE";
-  document.getElementById("editGiornataCash").value = g.sospesoMeteo ? "0" : (g.cash ?? 0);
-  document.getElementById("editGiornataPos").value = g.sospesoMeteo ? "0" : (g.pos ?? 0);
-  gestisciCambioStatoGiornata();
-  aggiornaTitoloSchedaGiornata();
-  const map = new Map((g.dettaglioPezzi || []).map(x => [x.id, x]));
-  document.querySelector("#tabellaSchedaGiornata tbody").innerHTML = prodotti.map(p => { const it = map.get(p.id) || { pass: 0, pen: 0, buo: 0, comando: 0 }; return `<tr data-name="${p.n.toLowerCase()}" data-id="${p.id}"><td>${p.i} <b>${p.n}</b></td><td><input type="number" min="0" class="sg-pass" value="${it.pass || 0}" style="width:56px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" class="sg-pen" value="${it.pen || 0}" style="width:56px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" class="sg-buo" value="${it.buo || 0}" style="width:56px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" class="sg-cmd" value="${it.comando || 0}" style="width:56px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td class="sg-tot">€0.00</td></tr>`; }).join("");
-  aggiornaAnteprimaSchedaGiornata();
-  document.getElementById("modalSchedaGiornata").classList.add("open");
-}
-function aggiornaTitoloSchedaGiornata() {
-  const b = document.getElementById("editGiornataBarca")?.value || "";
-  const d = document.getElementById("editGiornataData")?.value || "";
-  const el = document.getElementById("titoloSchedaGiornata");
-  if (el) el.textContent = `🧾 ${b} — ${d}`;
-}
-function gestisciCambioStatoGiornata() {
-  const isSusp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO";
-  const c = document.getElementById("editGiornataCash"), p = document.getElementById("editGiornataPos");
-  if (c) { c.disabled = isSusp; if (isSusp) c.value = "0"; }
-  if (p) { p.disabled = isSusp; if (isSusp) p.value = "0"; }
-  document.querySelectorAll("#tabellaSchedaGiornata tbody input").forEach(inp => { inp.disabled = isSusp; if (isSusp) inp.value = "0"; });
-  aggiornaAnteprimaSchedaGiornata();
-}
-function chiudiSchedaGiornata() { document.getElementById("modalSchedaGiornata").classList.remove("open"); schedaGiornataCorrenteId = null; }
-function filtraRigheSchedaGiornata() { const q = (document.getElementById("filtroProdottiScheda").value || "").toLowerCase().trim(); document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => tr.style.display = !q || tr.dataset.name.includes(q) ? "" : "none"); }
-function aggiornaAnteprimaSchedaGiornata() {
-  const isSusp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO";
-  const cash = isSusp ? 0 : (parseFloat(document.getElementById("editGiornataCash").value) || 0);
-  const pos = isSusp ? 0 : (parseFloat(document.getElementById("editGiornataPos").value) || 0);
-  let totTeor = 0;
-  document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
-    const p = prodotti.find(x => x.id === tr.dataset.id); if (!p) return;
-    const pass = isSusp ? 0 : (parseInt(tr.querySelector(".sg-pass").value, 10) || 0);
-    const pen = isSusp ? 0 : (parseInt(tr.querySelector(".sg-pen").value, 10) || 0);
-    const buo = isSusp ? 0 : (parseInt(tr.querySelector(".sg-buo").value, 10) || 0);
-    const inc = pass * p.p + pen * p.pen + buo * (parseFloat(p.prezzoBuo) || 0);
-    totTeor += inc;
-    tr.querySelector(".sg-tot").textContent = `€${inc.toFixed(2)}`;
-  });
-  const diff = isSusp ? 0 : ((cash + pos) - totTeor);
-  document.getElementById("riepilogoSchedaGiornata").innerHTML = isSusp
-    ? `<span class="stock-badge stock-low">🌊 Sospeso meteo</span> • Incasso €0.00 • Diff €0.00`
-    : `Teorico: <b>€${totTeor.toFixed(2)}</b> • Reale: <b>€${(cash + pos).toFixed(2)}</b> • Diff: <b class="${diff >= 0 ? "val-plus" : "val-minus"}">${diff >= 0 ? "+" : ""}€${diff.toFixed(2)}</b>`;
-}
-function salvaModificheSchedaGiornata() {
-  const g = storicoGiornate.find(x => String(x.id) === String(schedaGiornataCorrenteId)); if (!g) return;
-  const oldData = g.data, oldBarca = g.barca;
-  const isSusp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO";
-  const newBarca = document.getElementById("editGiornataBarca")?.value || g.barca;
-  const newData = (document.getElementById("editGiornataData")?.value || g.data).trim();
-  const cash = isSusp ? 0 : (parseFloat(document.getElementById("editGiornataCash").value) || 0);
-  const pos = isSusp ? 0 : (parseFloat(document.getElementById("editGiornataPos").value) || 0);
-  const det = []; let totTeor = 0;
-  document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
-    const p = prodotti.find(x => x.id === tr.dataset.id); if (!p) return;
-    const pass = isSusp ? 0 : (parseInt(tr.querySelector(".sg-pass").value, 10) || 0);
-    const pen = isSusp ? 0 : (parseInt(tr.querySelector(".sg-pen").value, 10) || 0);
-    const buo = isSusp ? 0 : (parseInt(tr.querySelector(".sg-buo").value, 10) || 0);
-    const cmd = isSusp ? 0 : (parseInt(tr.querySelector(".sg-cmd").value, 10) || 0);
-    const tot = pass + pen + buo + cmd;
-    if (tot > 0) { const inc = pass * p.p + pen * p.pen + buo * (parseFloat(p.prezzoBuo) || 0); totTeor += inc; det.push({ id: p.id, nome: p.n, pass, pen, buo, comando: cmd, prezzoBuo: parseFloat(p.prezzoBuo) || 0, tot, incasso: inc }); }
-  });
-  g.barca = newBarca; g.data = newData; g.sospesoMeteo = isSusp; if (isSusp) g.festa = false;
-  g.cash = cash; g.pos = pos; g.totaleTeorico = totTeor; g.diff = isSusp ? 0 : ((cash + pos) - totTeor); g.dettaglioPezzi = det;
-  ordinaStoricoGiornateInProgressione();
-  const rec = datiIncassi.find(r => (g.id && r.giornataId === g.id) || (r.data === oldData && r.postazione === oldBarca));
-  if (rec) { rec.giornataId = g.id; rec.data = g.data; rec.postazione = g.barca; rec.sospesoMeteo = isSusp; if (isSusp) rec.festa = false; rec.cash = cash; rec.pos = pos; rec.totaleTeorico = totTeor; rec.diff = g.diff; }
-  ordinaDatiIncassiInProgressione();
-  salvaDatiLocali(); chiudiSchedaGiornata(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaSezioneMovimenti(); mostraAvviso("💾 Giornata aggiornata!");
-}
+function applicaPromemoriaSuPass() { let n = 0; righePromemoriaSera.forEach(r => { const p = prodotti.find(x => x.id === r.id); if (!p) return; const add = (r.pass || 0) + (r.pen || 0) + (r.buo || 0) + (r.comando || 0); if (!add) return; p.qtaPass += r.pass || 0; p.qtaPen += r.pen || 0; p.qtaBuo += r.buo || 0; p.qtaComando += r.comando || 0; n += add; }); chiudiModalPromemoriaSera(); generaListaProdottiCassa(); filtraProdottiCassa(); calcolaTotaleCassa(); aggiornaRiepilogoPreChiusura(); salvaBozzaCassaInTempoReale(); mostraAvviso(n ? `✅ Trasportati ${n} pz in Cassa!` : "Nessun pezzo da trasportare."); }
+function analizzaTestoPromemoriaVendite(testo) { inizializzaRighePromemoriaSera(); String(testo || "").split(/\r?\n/).forEach(l => { const norm = normalizzaTestoMatch(l); const p = prodotti.find(x => norm.includes(normalizzaTestoMatch(x.n.split("/")[0]))); if (!p) return; const nums = l.match(/\b\d+\b/g)?.map(n => parseInt(n, 10)) || [], segni = (l.match(/[xX×•●]/g) || []).length; const tot = nums.length ? nums.reduce((a, b) => a + b, 0) : segni; if (tot > 0) { const r = righePromemoriaSera.find(x => x.id === p.id); if (r) { r.pass += tot; r.totaleRilevato += tot; } } }); filtroPromemoriaSoloAttivi = true; renderizzaPromemoriaSera(); }
+function ricalcolaPromemoriaDaTestoManuale() { analizzaTestoPromemoriaVendite(document.getElementById("txtTestoOcrPromemoria")?.value || ""); }
+async function gestisciFotoPromemoriaPass(e) { const file = e.target.files?.[0]; if (!file) return; const st = document.getElementById("statoFotoPromemoriaPass"), img = document.getElementById("anteprimaFotoPromemoriaPass"); if (img) { img.src = URL.createObjectURL(file); img.style.display = "block"; } try { if (getGeminiApiKey()) { if (st) st.textContent = "⏳ Analisi con Gemini Vision..."; const res = await analizzaFoglioVenditeConGemini(file); if (res?.voci?.length) { inizializzaRighePromemoriaSera(); res.voci.forEach(v => { const p = prodotti.find(x => x.id === v.id || normalizzaTestoMatch(x.n) === normalizzaTestoMatch(v.nome)); if (!p) return; const r = righePromemoriaSera.find(x => x.id === p.id); if (r) { r.pass = Number(v.pass || 0); r.pen = Number(v.pen || 0); r.buo = Number(v.buo || 0); r.comando = Number(v.comando || 0); r.totaleRilevato = r.pass + r.pen + r.buo + r.comando; } }); filtroPromemoriaSoloAttivi = true; renderizzaPromemoriaSera(); if (st) st.textContent = "✅ Foglio letto con Gemini Vision!"; return; } } if (await assicuraTesseractPronto(st)) { const r = await Tesseract.recognize(file, "ita"); document.getElementById("txtTestoOcrPromemoria").value = r.data?.text || ""; document.getElementById("boxTestoOcrPromemoria").style.display = "block"; analizzaTestoPromemoriaVendite(r.data?.text || ""); if (st) st.textContent = "✅ Lettura OCR completata."; } } catch (err) { if (st) st.textContent = `❌ Errore: ${err.message}`; } finally { e.target.value = ""; } }
 
 function aggiornaReportProdotti() {
   const tbody = document.querySelector("#tabellaReportProdotti tbody"); if (!tbody) return;
-  const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata(), bU = barca.toUpperCase(), bozza = bozzePerBarca[bU] || {};
+  const barca = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase();
+  bozzePerBarca[barca] = bozzePerBarca[barca] || { stock: {}, stockIniziale: {}, vendite: {}, contaReale: {}, contaRealeSalvata: {} };
+  const cMap = bozzePerBarca[barca].contaReale || {};
   tbody.innerHTML = prodotti.map(p => {
     const r = calcolaResiduoBarcaProdotto(barca, p, true);
-    const realeRaw = bozza.contaReale?.[p.id] !== undefined ? bozza.contaReale[p.id] : r.residuoTeorico, reale = Math.max(0, parseInt(realeRaw, 10) || 0), diff = reale - r.residuoTeorico;
+    const reale = cMap[p.id] !== undefined ? parseFloat(cMap[p.id]) : r.residuoTeorico;
+    const diff = reale - r.residuoTeorico;
     const valReale = reale * p.p;
-    const badge = diff === 0 ? `<span class="badge-diff badge-ok">0</span>` : (diff > 0 ? `<span class="badge-diff badge-plus">+${diff}</span>` : `<span class="badge-diff badge-ammanco">${diff}</span>`);
-    const detIn = r.dettagliEntrata.map(x => `<div>+${x.qta} da ${x.da}</div>`).join("");
-    const detOut = r.dettagliUscita.map(x => `<div>-${x.qta} a ${x.a}</div>`).join("");
-    const spostCell = `<details class="spost-details"><summary class="${r.spostNetto >= 0 ? "val-plus" : "val-minus"}">${r.spostNetto >= 0 ? "+" : ""}${r.spostNetto} ▾</summary><div class="spost-dropdown">${detIn || ""}${detOut || ""}${!detIn && !detOut ? "<div>Nessuno</div>" : ""}</div></details>`;
-    return `<tr data-id="${p.id}"><td>${p.i} <b>${p.n}</b></td><td>${r.stockIniziale}</td><td>€${p.p.toFixed(2)}</td><td class="val-plus">+${r.bolle}</td><td>${spostCell}</td><td><b>${r.vendutoPz}</b></td><td><b>${r.residuoTeorico}</b></td><td><input type="text" inputmode="decimal" class="input-inventario-reale" value="${reale}" oninput="aggiornaContaRealeLive('${barca}','${p.id}',this)" onchange="applicaEspressioneContaReale('${barca}','${p.id}',this)"></td><td class="rep-diff">${badge}</td><td class="rep-val">€${valReale.toFixed(2)}</td></tr>`;
+    const badge = diff > 0 ? `<span class="badge-diff badge-plus">+${diff} pz</span>` : diff < 0 ? `<span class="badge-diff badge-ammanco">${diff} pz</span>` : `<span class="badge-diff badge-ok">OK</span>`;
+    const clsSp = r.spostNetto > 0 ? "val-plus" : r.spostNetto < 0 ? "val-minus" : "";
+    const detIn = r.dettagliEntrata.length ? `<div><b class="val-plus">In (+${r.spostEntrata}):</b> ${r.dettagliEntrata.map(x => `+${x.qta} da ${x.da}${x.data ? ` (${x.data})` : ""}`).join(", ")}</div>` : "";
+    const detOut = r.dettagliUscita.length ? `<div><b class="val-minus">Out (-${r.spostUscita}):</b> ${r.dettagliUscita.map(x => `-${x.qta} a ${x.a}${x.data ? ` (${x.data})` : ""}`).join(", ")}</div>` : "";
+    const spostCell = (r.spostEntrata === 0 && r.spostUscita === 0)
+      ? `<span style="color:var(--text-muted);">0</span>`
+      : `<details class="spost-details"><summary class="${clsSp}">${r.spostNetto > 0 ? "+" : ""}${r.spostNetto} ▾</summary><div class="spost-dropdown">${detIn}${detOut}</div></details>`;
+    return `<tr data-id="${p.id}"><td><button type="button" style="background:none;border:none;color:var(--text);padding:0;font-weight:800;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(212,175,55,0.6);" onclick="apriModalStoriaProdotto('${p.id}','${barca}')">${p.i} ${p.n}</button></td><td>${r.stockIniziale}</td><td>€${p.p.toFixed(2)}</td><td class="${r.bolle > 0 ? "val-plus" : ""}">${r.bolle > 0 ? "+" : ""}${r.bolle}</td><td>${spostCell}</td><td><b>${r.vendutoPz}</b></td><td><b>${r.residuoTeorico}</b></td><td><input type="text" inputmode="decimal" class="input-inventario-reale" value="${reale}" oninput="aggiornaContaRealeLive('${barca}','${p.id}',this)" onchange="applicaEspressioneContaReale('${barca}','${p.id}',this)"></td><td class="rep-diff">${badge}</td><td class="rep-val">€${valReale.toFixed(2)}</td></tr>`;
   }).join("");
   aggiornaTotaliReportProdotti(barca);
 }
 
 function aggiornaTotaliReportProdotti(barca) {
-  const bU = barca.toUpperCase(), bozza = bozzePerBarca[bU] || {};
-  let totValoreReale = 0, totValorePresunto = 0, totVendutoTeoricoBarca = 0;
-  prodotti.forEach(p => {
-    const r = calcolaResiduoBarcaProdotto(barca, p, true), vendBarca = calcolaVenditeBarcaProdotto(barca, p, true);
-    totVendutoTeoricoBarca += vendBarca.pass * p.p + vendBarca.pen * p.pen + vendBarca.incassoBuo;
-    const realeRaw = bozza.contaReale?.[p.id] !== undefined ? bozza.contaReale[p.id] : r.residuoTeorico;
-    const reale = Math.max(0, parseInt(realeRaw, 10) || 0);
-    totValoreReale += reale * p.p;
-    totValorePresunto += r.residuoTeorico * p.p;
-  });
-  const incassatoRealeBarca = storicoGiornate.filter(g => !g.sospesoMeteo && !g.festa && String(g.barca || "").toUpperCase() === bU).reduce((s, g) => s + (parseFloat(g.cash) || 0) + (parseFloat(g.pos) || 0), 0);
-  const diffCassaBarca = incassatoRealeBarca - totVendutoTeoricoBarca;
-  const diffMagazzinoEuro = totValoreReale - totValorePresunto;
-  const saldoFinale = diffCassaBarca + diffMagazzinoEuro;
-  const badge = document.getElementById("badgeEsitoSoldiPeriodo"), det = document.getElementById("dettaglioFormulaSoldiPeriodo"), dop = document.getElementById("dettaglioQuadraturaDoppio");
-  if (badge) badge.innerHTML = saldoFinale >= 0 ? `<span class="badge-diff badge-plus">PLUS +€${saldoFinale.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">AMMANCO -€${Math.abs(saldoFinale).toFixed(2)}</span>`;
-  if (det) det.innerHTML = `Cassa: <span class="${diffCassaBarca >= 0 ? "val-plus" : "val-minus"}">${diffCassaBarca >= 0 ? "+" : ""}€${diffCassaBarca.toFixed(2)}</span> + Merce: <span class="${diffMagazzinoEuro >= 0 ? "val-plus" : "val-minus"}">${diffMagazzinoEuro >= 0 ? "+" : ""}€${diffMagazzinoEuro.toFixed(2)}</span> = <span class="${saldoFinale >= 0 ? "val-plus" : "val-minus"}">${saldoFinale >= 0 ? "+" : ""}€${saldoFinale.toFixed(2)}</span>`;
-  if (dop) dop.textContent = `Incassato: €${incassatoRealeBarca.toFixed(2)} • Venduto Teorico: €${totVendutoTeoricoBarca.toFixed(2)} • Valore Reale: €${totValoreReale.toFixed(2)} • Presunto: €${totValorePresunto.toFixed(2)}`;
-  const badgeU = document.getElementById("badgeQuadraturaUfficio"), detU = document.getElementById("dettaglioQuadraturaUfficio"), subU = document.getElementById("subQuadraturaUfficio");
-  if (badgeU) badgeU.innerHTML = diffCassaBarca >= 0 ? `<span class="badge-diff badge-plus">PLUS CASSA +€${diffCassaBarca.toFixed(2)}</span>` : `<span class="badge-diff badge-ammanco">AMMANCO CASSA -€${Math.abs(diffCassaBarca).toFixed(2)}</span>`;
-  if (detU) detU.innerHTML = `Incassato (Cash+POS): <b>€${incassatoRealeBarca.toFixed(2)}</b> vs Venduto Teorico: <b>€${totVendutoTeoricoBarca.toFixed(2)}</b> • Differenza: <span class="${diffCassaBarca >= 0 ? "val-plus" : "val-minus"}">${diffCassaBarca >= 0 ? "+" : ""}€${diffCassaBarca.toFixed(2)}</span>`;
-  if (subU) subU.textContent = `Rimanenza Valore Reale: €${totValoreReale.toFixed(2)} • Rimanenza Valore Presunto: €${totValorePresunto.toFixed(2)} • Scarto Merce: ${diffMagazzinoEuro >= 0 ? "+" : ""}€${diffMagazzinoEuro.toFixed(2)}`;
-}
-
-function aggiornaContaRealeLive(barca, idProd, el) {
-  const raw = String(el.value || "").trim();
-  if (!/^\d+$/.test(raw)) return;
-  const val = Math.max(0, parseInt(raw, 10) || 0);
   const bU = barca.toUpperCase();
-  bozzePerBarca[bU] = bozzePerBarca[bU] || { contaReale: {} };
-  bozzePerBarca[bU].contaReale = bozzePerBarca[bU].contaReale || {};
-  bozzePerBarca[bU].contaReale[idProd] = val;
-  const p = prodotti.find(x => x.id === idProd);
-  if (p) {
-    const pres = calcolaResiduoBarcaProdotto(barca, p, true).residuoTeorico;
-    const diff = val - pres;
-    const tr = el.closest("tr");
-    if (tr) {
-      const tdDiff = tr.querySelector(".rep-diff");
-      if (tdDiff) tdDiff.innerHTML = diff === 0 ? `<span class="badge-diff badge-ok">0</span>` : (diff > 0 ? `<span class="badge-diff badge-plus">+${diff}</span>` : `<span class="badge-diff badge-ammanco">${diff}</span>`);
-      const tdVal = tr.querySelector(".rep-val");
-      if (tdVal) tdVal.textContent = `€${(val * p.p).toFixed(2)}`;
-    }
+  const bozza = bozzePerBarca[bU] || {}, cMap = bozza.contaReale || {};
+  let totValPres = 0, totPzPres = 0, totValReale = 0, totPzReale = 0;
+  prodotti.forEach(p => {
+    const r = calcolaResiduoBarcaProdotto(bU, p, true);
+    const reale = cMap[p.id] !== undefined ? parseFloat(cMap[p.id]) : r.residuoTeorico;
+    totPzPres += r.residuoTeorico;
+    totValPres += r.residuoTeorico * p.p;
+    totPzReale += reale;
+    totValReale += reale * p.p;
+  });
+
+  let cashBarca = 0, posBarca = 0, vendutoTeoricoBarca = 0, giorniBarca = 0;
+  storicoGiornate.forEach(g => {
+    if (g.sospesoMeteo || g.festa || String(g.barca || "").trim().toUpperCase() !== bU) return;
+    giorniBarca += 1;
+    cashBarca += parseFloat(g.cash) || 0;
+    posBarca += parseFloat(g.pos) || 0;
+    vendutoTeoricoBarca += parseFloat(g.totaleTeorico) || 0;
+  });
+  const barcaAttiva = (document.getElementById("selectBarca")?.value || getBarcaSalvata()).toUpperCase();
+  const isFestaOggi = !!document.getElementById("chkGiornoFesta")?.checked;
+  if (barcaAttiva === bU && !isFestaOggi) {
+    const cOggi = parseFloat(document.getElementById("incassoCash")?.value) || 0;
+    const pOggi = parseFloat(document.getElementById("incassoPos")?.value) || 0;
+    let tOggi = 0;
+    prodotti.forEach(p => { tOggi += (p.qtaPass || 0) * p.p + (p.qtaPen || 0) * p.pen + (p.qtaBuo || 0) * (parseFloat(p.prezzoBuo) || 0); });
+    if (cOggi > 0 || pOggi > 0 || tOggi > 0) { cashBarca += cOggi; posBarca += pOggi; vendutoTeoricoBarca += tOggi; }
   }
-  salvaDatiLocali();
-  aggiornaTotaliReportProdotti(barca);
+
+  const incassatoBarca = cashBarca + posBarca;
+  const diffCassa = incassatoBarca - vendutoTeoricoBarca;
+  const diffMag = totValReale - totValPres;
+  const saldoFinale = diffCassa + diffMag;
+
+  const bSoldi = document.getElementById("badgeEsitoSoldiPeriodo"), fSoldi = document.getElementById("dettaglioFormulaSoldiPeriodo"), qDoppio = document.getElementById("dettaglioQuadraturaDoppio");
+  if (bSoldi) bSoldi.innerHTML = saldoFinale > 0.01 ? `<span class="badge-diff badge-plus">PLUS REALE +€${saldoFinale.toFixed(2)}</span>` : saldoFinale < -0.01 ? `<span class="badge-diff badge-ammanco">AMMANCO REALE €${saldoFinale.toFixed(2)}</span>` : `<span class="badge-diff badge-ok">PARI €0.00</span>`;
+  if (fSoldi) fSoldi.innerHTML = `Soldi in Cassa vs Teorico: <span class="${diffCassa >= 0 ? "val-plus" : "val-minus"}">${diffCassa >= 0 ? "+" : ""}€${diffCassa.toFixed(2)}</span> &nbsp;+&nbsp; Scarto Magazzino: <span class="${diffMag >= 0 ? "val-plus" : "val-minus"}">${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}</span> &nbsp;=&nbsp; <span class="${saldoFinale >= 0 ? "val-plus" : "val-minus"}">${saldoFinale >= 0 ? "+" : ""}€${saldoFinale.toFixed(2)}</span>`;
+  if (qDoppio) qDoppio.textContent = `${bU}: Incassato Cash+POS €${incassatoBarca.toFixed(2)} (Cash €${cashBarca.toFixed(2)} + POS €${posBarca.toFixed(2)}) vs Venduto Teorico €${vendutoTeoricoBarca.toFixed(2)} su ${giorniBarca} giornate chiuse.`;
+
+  const bUff = document.getElementById("badgeQuadraturaUfficio"), dUff = document.getElementById("dettaglioQuadraturaUfficio"), sUff = document.getElementById("subQuadraturaUfficio");
+  if (bUff) bUff.innerHTML = diffMag > 0.01 ? `<span class="badge-diff badge-plus">ECCEDENZA MERCE +€${diffMag.toFixed(2)}</span>` : diffMag < -0.01 ? `<span class="badge-diff badge-ammanco">AMMANCO MERCE €${diffMag.toFixed(2)}</span>` : `<span class="badge-diff badge-ok">MAGAZZINO PARI €0.00</span>`;
+  if (dUff) dUff.innerHTML = `Rimanenza Presunta: <b>€${totValPres.toFixed(2)}</b> (${totPzPres} pz) &nbsp;→&nbsp; Conta Reale: <b>€${totValReale.toFixed(2)}</b> (${totPzReale} pz) &nbsp;|&nbsp; Diff: <span class="${diffMag >= 0 ? "val-plus" : "val-minus"}">${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}</span>`;
+  if (sUff) sUff.textContent = `Incassato (Cash+POS): €${incassatoBarca.toFixed(2)} • Venduto Teorico: €${vendutoTeoricoBarca.toFixed(2)} • Diff Cassa: ${diffCassa >= 0 ? "+" : ""}€${diffCassa.toFixed(2)} • Scarto Merce: ${diffMag >= 0 ? "+" : ""}€${diffMag.toFixed(2)}`;
 }
 
-function applicaEspressioneContaReale(barca, idProd, el) { const bU = barca.toUpperCase(); bozzePerBarca[bU] = bozzePerBarca[bU] || { contaReale: {} }; bozzePerBarca[bU].contaReale = bozzePerBarca[bU].contaReale || {}; const p = prodotti.find(x => x.id === idProd), pres = p ? calcolaResiduoBarcaProdotto(barca, p, true).residuoTeorico : 0, calc = valutaEspressioneMatematica(el.value, pres); if (calc === null) return; bozzePerBarca[bU].contaReale[idProd] = calc; salvaDatiLocali(); aggiornaReportProdotti(); }
-function riallineaContaRealeAlPresunto() { const bU = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(); bozzePerBarca[bU] = bozzePerBarca[bU] || { contaReale: {} }; bozzePerBarca[bU].contaReale = {}; prodotti.forEach(p => bozzePerBarca[bU].contaReale[p.id] = calcolaResiduoBarcaProdotto(bU, p, true).residuoTeorico); salvaDatiLocali(); aggiornaReportProdotti(); }
-function applicaContaFisicaInventario() { const bU = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(), bozza = bozzePerBarca[bU] || { contaReale: {} }, snap = {}; prodotti.forEach(p => snap[p.id] = Math.max(0, parseInt(bozza.contaReale?.[p.id] ?? calcolaResiduoBarcaProdotto(bU, p, true).residuoTeorico, 10) || 0)); bozza.contaRealeSalvata = snap; bozza.ultimaContaTs = Date.now(); bozza.ultimaContaData = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa; storicoConteggi.unshift({ id: Date.now(), data: bozza.ultimaContaData, barca: bU, voci: prodotti.map(p => `${p.n}: ${snap[p.id]}`).join(", ") }); salvaDatiLocali(); renderizzaStoricoConteggi(); mostraAvviso("💾 Snapshot salvato (Stock Iniziale intatto)."); }
-function renderizzaStoricoConteggi() { const el = document.getElementById("listaStoricoConteggi"); if (el) el.innerHTML = storicoConteggi.length ? storicoConteggi.map(c => `<div class="storico-item"><b>${c.data}</b> • ${c.barca} — ${c.voci}</div>`).join("") : `<div class="storico-item">Nessun conteggio salvato.</div>`; }
+function aggiornaContaRealeLive(barca, idProd, el) { const v = valutaEspressioneMatematica(el.value, 0); if (v === null) return; bozzePerBarca[barca].contaReale[idProd] = v; const p = prodotti.find(x => x.id === idProd), tr = el.closest("tr"); if (p && tr) { const d = v - calcolaResiduoBarcaProdotto(barca, p, true).residuoTeorico; tr.querySelector(".rep-diff").innerHTML = d > 0 ? `<span class="badge-diff badge-plus">+${d} pz</span>` : d < 0 ? `<span class="badge-diff badge-ammanco">${d} pz</span>` : `<span class="badge-diff badge-ok">OK</span>`; tr.querySelector(".rep-val").textContent = `€${(v * p.p).toFixed(2)}`; } aggiornaTotaliReportProdotti(barca); salvaDatiLocali(); }
+function applicaEspressioneContaReale(barca, idProd, el) { const v = valutaEspressioneMatematica(el.value, 0); if (v === null) return; bozzePerBarca[barca].contaReale[idProd] = v; el.value = String(v); salvaDatiLocali(); aggiornaReportProdotti(); }
+function riallineaContaRealeAlPresunto() { const b = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(); bozzePerBarca[b].contaReale = {}; salvaDatiLocali(); aggiornaReportProdotti(); mostraAvviso("🔄 Conta Reale allineata al Presunto."); }
+function applicaContaFisicaInventario() { const b = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(), now = Date.now(), d = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa; bozzePerBarca[b].contaRealeSalvata = {}; prodotti.forEach(p => { const val = bozzePerBarca[b].contaReale[p.id] ?? calcolaResiduoBarcaProdotto(b, p, true).residuoTeorico; bozzePerBarca[b].contaRealeSalvata[p.id] = val; }); bozzePerBarca[b].ultimaContaTs = now; bozzePerBarca[b].ultimaContaData = d; storicoConteggi.unshift({ id: now, data: d, barca: b, operatore: document.getElementById("txtOperatore")?.value || "Operatore" }); salvaDatiLocali(); aggiornaReportProdotti(); renderizzaStoricoConteggi(); mostraAvviso("💾 Snapshot Conta Reale salvato (Base intatta)."); }
+function renderizzaStoricoConteggi() { const c = document.getElementById("listaStoricoConteggi"); if (!c) return; c.innerHTML = storicoConteggi.length ? storicoConteggi.map(x => `<div class="storico-item"><b>${x.data}</b> — ${x.barca} (${x.operatore})</div>`).join("") : `<div class="storico-item">Nessuna conta salvata.</div>`; }
 function svuotaStoricoConteggi() { storicoConteggi = []; salvaDatiLocali(); renderizzaStoricoConteggi(); }
 
-function renderizzaSchedaProdotti() { document.querySelector("#tabellaListinoProdotti tbody").innerHTML = prodotti.map(p => `<tr data-id="${p.id}"><td>${p.i} <b>${p.n}</b></td><td><select class="list-cat">${categorie.map(c => `<option value="${c}" ${p.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></td><td><input type="number" step="0.50" class="list-p" value="${p.p}" style="width:68px;"></td><td><input type="number" step="0.50" class="list-pen" value="${p.pen}" style="width:68px;"></td><td><input type="number" step="0.50" class="list-buo" value="${p.prezzoBuo || 0}" style="width:68px;"></td><td><button type="button" class="btn btn-success" style="min-height:32px; padding:4px 8px;" onclick="salvaRigaListino('${p.id}',this)">OK</button></td></tr>`).join(""); }
-function salvaRigaListino(id, btn) { const tr = btn.closest("tr"), p = prodotti.find(x => x.id === id); if (!tr || !p) return; p.cat = tr.querySelector(".list-cat").value; p.p = parseFloat(tr.querySelector(".list-p").value) || 0; p.pen = parseFloat(tr.querySelector(".list-pen").value) || 0; p.prezzoBuo = parseFloat(tr.querySelector(".list-buo").value) || 0; salvaDatiLocali(); popolaSelectCategorie(); generaListaProdottiCassa(); filtraProdottiCassa(); mostraAvviso(`✅ ${p.n} aggiornato.`); }
-function aggiungiNuovoProdottoCatalogo() { const nome = (document.getElementById("txtNuovoProdNome").value || "").trim(), catInp = (document.getElementById("txtNuovaCatNome").value || "").trim(), cat = catInp || document.getElementById("selectNuovoProdCat").value || "Altro"; if (catInp && !categorie.includes(catInp)) categorie.push(catInp); if (nome) { const prz = parseFloat(document.getElementById("txtNuovoProdPrezzo").value) || 0, st = parseInt(document.getElementById("txtNuovoProdStock").value, 10) || 0; prodotti.push({ id: `p_${Date.now()}`, n: nome, i: document.getElementById("txtNuovoProdIcona").value || "🆕", p: prz, pen: prz, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, prezzoBuo: 0, stock: st, cat }); } salvaDatiLocali(); popolaSelectCategorie(); renderizzaSchedaProdotti(); generaListaProdottiCassa(); filtraProdottiCassa(); mostraAvviso("✅ Catalogo aggiornato."); }
-function ripristinaListinoDefault() { categorie = [...categorieDefault]; prodotti = prodottiDefault.map(p => ({ ...p })); salvaDatiLocali(); popolaSelectCategorie(); renderizzaSchedaProdotti(); generaListaProdottiCassa(); filtraProdottiCassa(); mostraAvviso("↩️ Listino ripristinato."); }
+function renderizzaSchedaProdotti() { const tbody = document.querySelector("#tabellaListinoProdotti tbody"); if (!tbody) return; tbody.innerHTML = prodotti.map(p => `<tr><td>${p.i} ${p.n}</td><td>${p.cat}</td><td><input type="number" step="0.5" id="lp_${p.id}" value="${p.p}" style="width:68px;"></td><td><input type="number" step="0.5" id="lpen_${p.id}" value="${p.pen}" style="width:68px;"></td><td><input type="number" step="0.5" id="lbuo_${p.id}" value="${p.prezzoBuo}" style="width:68px;"></td><td><button type="button" class="btn btn-success" style="min-height:30px;padding:3px 8px;font-size:0.7rem;" onclick="salvaPrezziProdotto('${p.id}')">OK</button></td></tr>`).join(""); }
+function salvaPrezziProdotto(id) { const p = prodotti.find(x => x.id === id); if (!p) return; p.p = parseFloat(document.getElementById(`lp_${id}`).value) || 0; p.pen = parseFloat(document.getElementById(`lpen_${id}`).value) || 0; p.prezzoBuo = parseFloat(document.getElementById(`lbuo_${id}`).value) || 0; salvaDatiLocali(); generaListaProdottiCassa(); mostraAvviso(`💾 Prezzi aggiornati per ${p.n}`); }
+function aggiungiNuovoProdottoCatalogo() { const nome = (document.getElementById("txtNuovoProdNome")?.value || "").trim(); if (!nome) return; const cat = (document.getElementById("txtNuovaCatNome")?.value || "").trim() || document.getElementById("selectNuovoProdCat")?.value || "Varie"; if (!categorie.includes(cat)) categorie.push(cat); const id = "p_" + Date.now().toString(36), prz = parseFloat(document.getElementById("txtNuovoProdPrezzo")?.value) || 2; prodotti.push({ id, n: nome, i: document.getElementById("txtNuovoProdIcona")?.value || "🆕", p: prz, pen: prz, prezzoBuo: prz, qtaPass: 0, qtaPen: 0, qtaBuo: 0, qtaComando: 0, stock: parseInt(document.getElementById("txtNuovoProdStock")?.value, 10) || 0, cat }); salvaDatiLocali(); popolaSelectCategorie(); renderizzaSchedaProdotti(); generaListaProdottiCassa(); mostraAvviso(`✅ Aggiunto ${nome}`); }
+function ripristinaListinoDefault() { prodotti = prodottiDefault.map(p => ({ ...p })); categorie = [...categorieDefault]; salvaDatiLocali(); popolaSelectCategorie(); renderizzaSchedaProdotti(); generaListaProdottiCassa(); }
+
+function ordinaStoricoGiornateInProgressione() { storicoGiornate.sort((a, b) => (parseDataTimestamp(a.data) - parseDataTimestamp(b.data)) || ((Number(a.id) || 0) - (Number(b.id) || 0))); }
+function ordinaDatiIncassiInProgressione() { datiIncassi.sort((a, b) => (parseDataTimestamp(a.data) - parseDataTimestamp(b.data)) || ((Number(a.giornataId) || 0) - (Number(b.giornataId) || 0))); }
+
+function salvaGiornataInStorico() {
+  const barca = document.getElementById("selectBarca").value, data = document.getElementById("txtDataCassa").value.trim() || dataGlobaleCassa;
+  const isFesta = !!document.getElementById("chkGiornoFesta")?.checked;
+  const t = calcolaTotaleCassa(), id = Date.now();
+  const det = isFesta ? [] : prodotti.filter(p => (p.qtaPass + p.qtaPen + p.qtaBuo + p.qtaComando) > 0).map(p => ({ id: p.id, nome: p.n, pass: p.qtaPass, pen: p.qtaPen, buo: p.qtaBuo, comando: p.qtaComando, prezzoBuo: p.prezzoBuo, tot: p.qtaPass + p.qtaPen + p.qtaBuo + p.qtaComando }));
+  storicoGiornate.push({ id, data, barca, operatore: document.getElementById("txtOperatore").value || "Operatore", meteo: document.getElementById("selectMeteo").value, festa: isFesta, sospesoMeteo: false, cash: isFesta ? 0 : t.cash, pos: isFesta ? 0 : t.pos, totaleTeorico: isFesta ? 0 : t.totaleTeorico, diff: isFesta ? 0 : t.diff, dettaglioPezzi: det });
+  ordinaStoricoGiornateInProgressione();
+  datiIncassi.push({ giornataId: id, data, mese: meseAttivoSelezionato, postazione: barca, cash: isFesta ? 0 : t.cash, pos: isFesta ? 0 : t.pos, totaleTeorico: isFesta ? 0 : t.totaleTeorico, diff: isFesta ? 0 : t.diff, festa: isFesta, sospesoMeteo: false });
+  ordinaDatiIncassiInProgressione();
+  dataGlobaleCassa = calcolaGiornoSuccessivoData(data); document.getElementById("txtDataCassa").value = dataGlobaleCassa; document.getElementById("chkGiornoFesta").checked = false; document.getElementById("incassoCash").value = ""; document.getElementById("incassoPos").value = "";
+  azzeraQuantitaCassa(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); mostraAvviso("🔒 Giornata salvata!");
+}
+
+function cambiaMeseCorrente() { meseAttivoSelezionato = document.getElementById("selectMeseIncassi").value; try { localStorage.setItem("cassa_mese_attivo", meseAttivoSelezionato); } catch (e) {} aggiornaTabellaIncassi(); }
+function apriModalNuovoMese() { document.getElementById("modalNuovoMese").classList.add("open"); }
+function chiudiModalNuovoMese() { document.getElementById("modalNuovoMese").classList.remove("open"); }
+function confermaNuovoMese() { const n = document.getElementById("txtNuovoMeseNome").value.trim(); if (!n) return; assicuratiMeseInSelect(n); meseAttivoSelezionato = n; document.getElementById("selectMeseIncassi").value = n; chiudiModalNuovoMese(); aggiornaTabellaIncassi(); }
+function archiviaMeseCorrente() { mostraAvviso(`🗄️ Mese ${meseAttivoSelezionato} archiviato.`); }
+
+function aggiornaTabellaIncassi() {
+  ordinaDatiIncassiInProgressione();
+  const tbody = document.querySelector("#tabellaIncassi tbody"); if (!tbody) return;
+  const fBarca = document.getElementById("filtroBarcaIncassi")?.value || "TUTTE", q = (document.getElementById("txtFiltro")?.value || "").toLowerCase();
+  const rows = datiIncassi.filter(r => normalizzaNomeMese(r.mese) === normalizzaNomeMese(meseAttivoSelezionato) && (fBarca === "TUTTE" || r.postazione === fBarca) && (!q || `${r.data} ${r.postazione}`.toLowerCase().includes(q)));
+  let totInc = 0, tot5 = 0, totFissa = 0, totDiff = 0, turniAttivi = 0;
+  tbody.innerHTML = rows.map(r => {
+    const idx = datiIncassi.indexOf(r);
+    const isSosp = !!r.sospesoMeteo, isFesta = !!r.festa, isZero = isSosp || isFesta;
+    const tot = isZero ? 0 : ((r.cash || 0) + (r.pos || 0));
+    const q5 = tot * 0.05, fissa = isZero ? 0 : 26, netto = q5 + fissa;
+    if (!isZero) { turniAttivi++; totInc += tot; tot5 += q5; totFissa += fissa; totDiff += (r.diff || 0); }
+    const g = storicoGiornate.find(x => x.id === r.giornataId);
+    const pz = isZero ? 0 : (g ? (g.dettaglioPezzi || []).reduce((s, x) => s + (x.tot || 0), 0) : 0);
+    const tag = isFesta ? " 🎉" : (isSosp ? " 🌊" : "");
+    return `<tr${isZero ? ' style="opacity:0.75;"' : ""}><td>${r.data}</td><td><b>${r.postazione}</b>${tag}</td><td>€${(isZero ? 0 : r.cash).toFixed(2)}</td><td>€${(isZero ? 0 : r.pos).toFixed(2)}</td><td><b>€${tot.toFixed(2)}</b></td><td class="${(r.diff || 0) >= 0 ? "val-plus" : "val-minus"}">€${(isZero ? 0 : (r.diff || 0)).toFixed(2)}</td><td><button type="button" class="btn-venduti-chip" onclick="apriSchedaGiornata(${r.giornataId || "null"}, ${idx})">${isFesta ? "🎉 0 pz" : (isSosp ? "🌊 0 pz" : pz + " pz")}</button></td><td><button type="button" class="btn-venduti-chip" onclick="inviaWhatsAppGiornata(${r.giornataId || "null"}, ${idx})">📲</button></td><td>€${q5.toFixed(2)}</td><td>€${fissa.toFixed(2)}</td><td><b class="val-plus">€${netto.toFixed(2)}</b></td><td><button type="button" class="del-btn" onclick="eliminaRecordIncasso(${idx})">Del</button></td></tr>`;
+  }).join("");
+  document.getElementById("lblContatore").textContent = `${rows.length} record`;
+  document.getElementById("lblIncasso").textContent = `€ ${totInc.toFixed(2)}`;
+  document.getElementById("lblMediaIncasso").textContent = `€ ${(turniAttivi ? totInc / turniAttivi : 0).toFixed(2)}`;
+  document.getElementById("lbl5p").textContent = `€ ${tot5.toFixed(2)}`;
+  document.getElementById("lblFissa").textContent = `€ ${totFissa.toFixed(2)}`;
+  document.getElementById("lblTotDiff").textContent = `€ ${totDiff.toFixed(2)}`;
+  document.getElementById("lblTotale").textContent = `€ ${(tot5 + totFissa).toFixed(2)}`;
+  const tbMedia = document.querySelector("#tabellaMediaBarche tbody");
+  if (tbMedia) tbMedia.innerHTML = calcolaMediaGiornalieraPerBarca(meseAttivoSelezionato).map(x => `<tr><td><b>${x.barca}</b></td><td>${x.giorni}</td><td>€${x.incasso.toFixed(2)}</td><td>€${(x.giorni ? x.incasso / x.giorni : 0).toFixed(2)}</td><td class="${x.diff >= 0 ? "val-plus" : "val-minus"}">€${x.diff.toFixed(2)}</td></tr>`).join("");
+  const lm = document.getElementById("lblMeseMediaBarche"); if (lm) lm.textContent = meseAttivoSelezionato;
+}
+
+function eliminaRecordIncasso(idx) {
+  const r = datiIncassi[idx];
+  datiIncassi.splice(idx, 1);
+  if (r?.giornataId) storicoGiornate = storicoGiornate.filter(g => g.id !== r.giornataId);
+  salvaDatiLocali(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaTabellaModificaStock();
+}
+
+function aggiornaTitoloSchedaGiornata() {
+  const b = document.getElementById("editGiornataBarca")?.value || "";
+  const d = document.getElementById("editGiornataData")?.value || "";
+  const t = document.getElementById("titoloSchedaGiornata");
+  if (t) t.textContent = `🧾 ${d} — ${b}`;
+}
+
+function gestisciCambioStatoGiornata() {
+  const sosp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO";
+  const c = document.getElementById("editGiornataCash"), p = document.getElementById("editGiornataPos");
+  if (sosp) { if (c) { c.value = "0"; c.disabled = true; } if (p) { p.value = "0"; p.disabled = true; } }
+  else { if (c) c.disabled = false; if (p) p.disabled = false; }
+  document.querySelectorAll("#tabellaSchedaGiornata input").forEach(inp => { inp.disabled = sosp; if (sosp) inp.value = "0"; });
+  aggiornaAnteprimaSchedaGiornata();
+}
+
+function apriSchedaGiornata(gId, idx) {
+  const rec = datiIncassi[idx], g = storicoGiornate.find(x => x.id === gId) || { id: gId || Date.now(), data: rec?.data || "", barca: rec?.postazione || getBarcaSalvata(), cash: rec?.cash || 0, pos: rec?.pos || 0, sospesoMeteo: !!rec?.sospesoMeteo, dettaglioPezzi: [] };
+  schedaGiornataCorrenteId = g.id;
+  if (!storicoGiornate.some(x => x.id === g.id)) { storicoGiornate.push(g); if (rec) rec.giornataId = g.id; }
+  const selBarca = document.getElementById("editGiornataBarca");
+  if (selBarca) {
+    selBarca.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join("");
+    selBarca.value = listaBarche.includes(String(g.barca || "").toUpperCase()) ? String(g.barca).toUpperCase() : getBarcaSalvata();
+  }
+  document.getElementById("editGiornataData").value = g.data;
+  document.getElementById("editGiornataCash").value = g.cash;
+  document.getElementById("editGiornataPos").value = g.pos;
+  document.getElementById("editGiornataStato").value = g.sospesoMeteo ? "SOSPESO_METEO" : "REGOLARE";
+  aggiornaTitoloSchedaGiornata();
+  const tbody = document.querySelector("#tabellaSchedaGiornata tbody");
+  tbody.innerHTML = prodotti.map(p => { const it = (g.dettaglioPezzi || []).find(x => x.id === p.id) || {}; return `<tr data-id="${p.id}" data-name="${p.n.toLowerCase()}"><td><b>${p.i} ${p.n}</b></td><td><input type="number" min="0" value="${it.pass || 0}" class="sg-pass" style="width:52px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" value="${it.pen || 0}" class="sg-pen" style="width:52px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" value="${it.buo || 0}" class="sg-buo" style="width:52px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td><input type="number" min="0" value="${it.comando || 0}" class="sg-cmd" style="width:52px;" oninput="aggiornaAnteprimaSchedaGiornata()"></td><td class="sg-tot">€0.00</td></tr>`; }).join("");
+  gestisciCambioStatoGiornata();
+  document.getElementById("modalSchedaGiornata").classList.add("open");
+}
+
+function chiudiSchedaGiornata() { document.getElementById("modalSchedaGiornata").classList.remove("open"); }
+function filtraRigheSchedaGiornata() { const q = (document.getElementById("filtroProdottiScheda").value || "").toLowerCase(); document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => tr.style.display = (!q || tr.dataset.name.includes(q)) ? "" : "none"); }
+function aggiornaAnteprimaSchedaGiornata() { const sosp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO"; if (sosp) { document.querySelectorAll("#tabellaSchedaGiornata tbody .sg-tot").forEach(td => td.textContent = "€0.00"); document.getElementById("riepilogoSchedaGiornata").innerHTML = `🌊 <b>Sospeso per meteo:</b> Incasso €0.00 • Quota fissa €0.00`; return; } let teo = 0; document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => { const p = prodotti.find(x => x.id === tr.dataset.id); if (!p) return; const sub = (parseInt(tr.querySelector(".sg-pass").value, 10) || 0) * p.p + (parseInt(tr.querySelector(".sg-pen").value, 10) || 0) * p.pen + (parseInt(tr.querySelector(".sg-buo").value, 10) || 0) * (parseFloat(p.prezzoBuo) || 0); teo += sub; tr.querySelector(".sg-tot").textContent = `€${sub.toFixed(2)}`; }); const c = parseFloat(document.getElementById("editGiornataCash").value) || 0, po = parseFloat(document.getElementById("editGiornataPos").value) || 0; document.getElementById("riepilogoSchedaGiornata").innerHTML = `Teorico: €${teo.toFixed(2)} | Diff: €${(c + po - teo).toFixed(2)}`; }
+
+function salvaModificheSchedaGiornata() {
+  const g = storicoGiornate.find(x => x.id === schedaGiornataCorrenteId); if (!g) return;
+  const sosp = document.getElementById("editGiornataStato")?.value === "SOSPESO_METEO";
+  g.barca = document.getElementById("editGiornataBarca")?.value || g.barca;
+  g.data = document.getElementById("editGiornataData").value.trim() || g.data;
+  g.sospesoMeteo = sosp;
+  g.cash = sosp ? 0 : (parseFloat(document.getElementById("editGiornataCash").value) || 0);
+  g.pos = sosp ? 0 : (parseFloat(document.getElementById("editGiornataPos").value) || 0);
+  g.dettaglioPezzi = []; let teo = 0;
+  if (!sosp) {
+    document.querySelectorAll("#tabellaSchedaGiornata tbody tr").forEach(tr => {
+      const p = prodotti.find(x => x.id === tr.dataset.id); if (!p) return;
+      const pa = parseInt(tr.querySelector(".sg-pass").value, 10) || 0, pe = parseInt(tr.querySelector(".sg-pen").value, 10) || 0, bu = parseInt(tr.querySelector(".sg-buo").value, 10) || 0, cm = parseInt(tr.querySelector(".sg-cmd").value, 10) || 0;
+      if (pa + pe + bu + cm > 0) { teo += pa * p.p + pe * p.pen + bu * (parseFloat(p.prezzoBuo) || 0); g.dettaglioPezzi.push({ id: p.id, nome: p.n, pass: pa, pen: pe, buo: bu, comando: cm, prezzoBuo: p.prezzoBuo, tot: pa + pe + bu + cm }); }
+    });
+  }
+  g.totaleTeorico = sosp ? 0 : teo;
+  g.diff = sosp ? 0 : (g.cash + g.pos - teo);
+  const r = datiIncassi.find(x => x.giornataId === g.id);
+  if (r) { r.postazione = g.barca; r.data = g.data; r.sospesoMeteo = sosp; r.cash = g.cash; r.pos = g.pos; r.totaleTeorico = g.totaleTeorico; r.diff = g.diff; }
+  ordinaStoricoGiornateInProgressione(); ordinaDatiIncassiInProgressione();
+  salvaDatiLocali(); chiudiSchedaGiornata(); aggiornaTabellaIncassi(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); mostraAvviso(sosp ? "🌊 Giornata impostata come Sospesa per meteo." : "💾 Giornata aggiornata!");
+}
+
+function apriModalCaricoMerce(tipo = "BOLLA") { fermaFotocameraLive(); carichiTemporanei = []; vociAmbigueBolla = []; ["selectBarcaCarico", "selectBarcaOrigine", "selectBarcaDestinazione"].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = listaBarche.map(b => `<option value="${b}">${b}</option>`).join(""); }); const opts = prodotti.map(p => `<option value="${p.id}">${p.i} ${p.n}</option>`).join(""); document.getElementById("selectProdottoCarico").innerHTML = opts; document.getElementById("nuovoTargetProdottoAcc").innerHTML = opts; document.getElementById("selectTipoMovimentoModal").value = tipo; cambiaTipoMovimentoModal(); renderizzaTabellaCaricoItems(); renderizzaAccoppiamentiAttivi(); document.getElementById("modalCaricoMerce").classList.add("open"); }
+function chiudiModalCaricoMerce() { fermaFotocameraLive(); document.getElementById("modalCaricoMerce").classList.remove("open"); }
+function cambiaTipoMovimentoModal() { const isB = document.getElementById("selectTipoMovimentoModal").value === "BOLLA"; document.getElementById("sezioneOcrBolla").style.display = isB ? "block" : "none"; document.getElementById("campiModalBolla").style.display = isB ? "grid" : "none"; document.getElementById("campiModalSpostamento").style.display = isB ? "none" : "grid"; document.getElementById("btnConfermaMovimentoUnico").textContent = isB ? "📦 Conferma Carico a Bordo" : "🔄 Conferma Spostamento"; }
+function aggiornaAnteprimaCalcoloCarico() { const v = valutaEspressioneMatematica(document.getElementById("txtQtaCarico").value, 0); document.getElementById("anteprimaCalcoloCarico").textContent = v !== null ? `= ${v} pz` : ""; }
+function aggiungiVoceCarico() { const id = document.getElementById("selectProdottoCarico").value, p = prodotti.find(x => x.id === id), q = valutaEspressioneMatematica(document.getElementById("txtQtaCarico").value, 0); if (!p || !q) return; carichiTemporanei.push({ id: p.id, nome: p.n, qta: q }); document.getElementById("txtQtaCarico").value = ""; document.getElementById("anteprimaCalcoloCarico").textContent = ""; renderizzaTabellaCaricoItems(); }
+function renderizzaTabellaCaricoItems() { document.querySelector("#tabellaCaricoItems tbody").innerHTML = carichiTemporanei.map((v, i) => `<tr><td>${v.nome}</td><td><b>+${v.qta} pz</b></td><td><button type="button" class="del-btn" onclick="carichiTemporanei.splice(${i},1);renderizzaTabellaCaricoItems();">X</button></td></tr>`).join(""); }
+function confermaMovimentoUnico() {
+  if (!carichiTemporanei.length) return mostraAvviso("Aggiungi almeno 1 voce.");
+  const d = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa;
+  if (document.getElementById("selectTipoMovimentoModal").value === "BOLLA") {
+    const b = document.getElementById("selectBarcaCarico").value, n = document.getElementById("txtNumBolla").value.trim() || "BOLLA";
+    storicoCarichi.unshift({ id: Date.now(), data: d, barca: b, bolla: n, numBolla: n, voci: carichiTemporanei.map(v => `${v.qta}x ${v.nome}`).join(", "), vociDettaglio: carichiTemporanei, totPz: carichiTemporanei.reduce((a, b) => a + b.qta, 0) });
+  } else {
+    const da = document.getElementById("selectBarcaOrigine").value, a = document.getElementById("selectBarcaDestinazione").value;
+    if (da === a) return mostraAvviso("Seleziona due barche diverse.");
+    carichiTemporanei.forEach(v => storicoTrasferimenti.unshift({ id: Date.now() + Math.random(), data: d, da, a, prodottoId: v.id, prodotto: v.nome, qta: v.qta }));
+  }
+  salvaDatiLocali(); chiudiModalCaricoMerce(); renderizzaSezioneMovimenti(); aggiornaReportProdotti(); renderizzaTabellaModificaStock(); mostraAvviso("✅ Movimento registrato!");
+}
+function togglePannelloAccoppiamenti() { const el = document.getElementById("pannelloAccoppiamentiCustom"); el.style.display = el.style.display === "none" ? "block" : "none"; }
+function salvaNuovoAccoppiamento() { const v = document.getElementById("nuovaVoceBollaAcc").value.trim().toLowerCase(), t = document.getElementById("nuovoTargetProdottoAcc").value; if (!v) return; accoppiamentiPersonalizzati.push({ voce: v, targetId: t }); salvaDatiLocali(); renderizzaAccoppiamentiAttivi(); }
+function renderizzaAccoppiamentiAttivi() { document.getElementById("listaAccoppiamentiAttivi").innerHTML = accoppiamentiPersonalizzati.map(a => `<div>• <b>${a.voce}</b> → ${prodotti.find(p => p.id === a.targetId)?.n || a.targetId}</div>`).join(""); }
+function ricalcolaBollaDaTestoManuale() { const t = document.getElementById("txtTestoOcrBolla").value; String(t || "").split(/\r?\n/).forEach(l => { const norm = normalizzaTestoMatch(l), acc = accoppiamentiPersonalizzati.find(a => norm.includes(a.voce)); const p = acc ? prodotti.find(x => x.id === acc.targetId) : prodotti.find(x => norm.includes(normalizzaTestoMatch(x.n.split("/")[0]))); if (!p) return; const m = l.match(/\b(\d+)\b/); if (m) carichiTemporanei.push({ id: p.id, nome: p.n, qta: parseInt(m[1], 10) }); }); renderizzaTabellaCaricoItems(); }
+async function gestisciFotoBolla(e) { const file = e.target.files?.[0]; if (!file) return; const st = document.getElementById("statoLetturaBolla"), img = document.getElementById("anteprimaFotoBolla"); if (img && file.type.startsWith("image/")) { img.src = URL.createObjectURL(file); img.style.display = "block"; } try { if (getGeminiApiKey()) { if (st) st.textContent = "⏳ Analisi bolla con Gemini Vision..."; const res = await analizzaBollaConGemini(file); if (res?.abbinate?.length) { res.abbinate.forEach(a => { const p = prodotti.find(x => x.id === a.id || normalizzaTestoMatch(x.n) === normalizzaTestoMatch(a.nome)); if (p && a.qta > 0) carichiTemporanei.push({ id: p.id, nome: p.n, qta: parseInt(a.qta, 10) }); }); renderizzaTabellaCaricoItems(); if (st) st.textContent = "✅ Bolla letta con Gemini Vision!"; return; } } if (await assicuraTesseractPronto(st)) { const r = await Tesseract.recognize(file, "ita"); document.getElementById("txtTestoOcrBolla").value = r.data?.text || ""; document.getElementById("boxTestoOcrBolla").style.display = "block"; ricalcolaBollaDaTestoManuale(); if (st) st.textContent = "✅ OCR bolla completato."; } } catch (err) { if (st) st.textContent = `❌ Errore: ${err.message}`; } finally { e.target.value = ""; } }
 
 function renderizzaSezioneMovimenti() {
-  const bF = document.getElementById("filtroBarcaMovimenti")?.value || "TUTTE", tF = document.getElementById("filtroTipoMovimento")?.value || "TUTTI", q = (document.getElementById("cercaMovimenti")?.value || "").toLowerCase().trim();
-  const car = storicoCarichi.filter(c => (bF === "TUTTE" || c.barca === bF) && (!q || `${c.barca} ${c.bolla} ${c.voci}`.toLowerCase().includes(q)));
-  const tra = storicoTrasferimenti.filter(t => (bF === "TUTTE" || t.da === bF || t.a === bF) && (!q || `${t.da} ${t.a} ${t.prodotto}`.toLowerCase().includes(q)));
-  document.getElementById("kpiMovChiusure").textContent = String(storicoGiornate.length); document.getElementById("kpiMovCarichi").textContent = String(car.length); document.getElementById("kpiMovSpostamenti").textContent = String(tra.length); document.getElementById("kpiMovPezzi").textContent = `${car.reduce((s, c) => s + (c.totPz || 0), 0) + tra.reduce((s, t) => s + (t.qta || 0), 0)} pz`;
-  document.getElementById("boxCarichiBollaCard").style.display = (tF === "TUTTI" || tF === "CARICHI") ? "block" : "none";
-  document.getElementById("boxSpostamentiBarcheCard").style.display = (tF === "TUTTI" || tF === "SPOSTAMENTI") ? "block" : "none";
-  document.getElementById("listaCarichi").innerHTML = car.length ? car.map(c => `<div class="storico-item-row"><div class="storico-item-content"><b>${c.data}</b> • ${c.barca} • <b>${c.bolla}</b> (${c.totPz} pz)<br><span style="color:var(--text-muted);">${c.voci}</span></div><button type="button" class="del-btn" onclick="eliminaCarico(${c.id})">Elimina</button></div>`).join("") : `<div class="storico-item">Nessun carico bolla.</div>`;
-  document.getElementById("listaTrasferimenti").innerHTML = tra.length ? tra.map(t => `<div class="storico-item-row"><div class="storico-item-content"><b>${t.data}</b> • ${t.da} → <b>${t.a}</b>: <b>${t.qta}x ${t.prodotto}</b></div><button type="button" class="del-btn" onclick="eliminaTrasferimento(${t.id})">Elimina</button></div>`).join("") : `<div class="storico-item">Nessuno spostamento.</div>`;
+  const fB = document.getElementById("filtroBarcaMovimenti")?.value || "TUTTE", q = (document.getElementById("cercaMovimenti")?.value || "").toLowerCase();
+  const cList = storicoCarichi.filter(c => (fB === "TUTTE" || c.barca === fB) && (!q || `${c.data} ${c.barca} ${c.voci}`.toLowerCase().includes(q)));
+  const tList = storicoTrasferimenti.filter(t => (fB === "TUTTE" || t.da === fB || t.a === fB) && (!q || `${t.data} ${t.da} ${t.a} ${t.prodotto}`.toLowerCase().includes(q)));
+  document.getElementById("kpiMovChiusure").textContent = storicoGiornate.length;
+  document.getElementById("kpiMovCarichi").textContent = cList.length;
+  document.getElementById("kpiMovSpostamenti").textContent = tList.length;
+  document.getElementById("kpiMovPezzi").textContent = `${cList.reduce((a, b) => a + (b.totPz || 0), 0) + tList.reduce((a, b) => a + (b.qta || 0), 0)} pz`;
+  document.getElementById("listaCarichi").innerHTML = cList.map(c => `<div class="storico-item-row"><div class="storico-item-content"><b>${c.data}</b> • ${c.barca} (${c.bolla})<br><span style="color:var(--text-muted);">${c.voci}</span></div><button type="button" class="del-btn" onclick="storicoCarichi=storicoCarichi.filter(x=>x.id!==${c.id});salvaDatiLocali();renderizzaSezioneMovimenti();aggiornaReportProdotti();">Del</button></div>`).join("") || `<div class="storico-item">Nessun carico bolla.</div>`;
+  document.getElementById("listaTrasferimenti").innerHTML = tList.map(t => `<div class="storico-item-row"><div class="storico-item-content"><b>${t.data}</b> • ${t.da} → ${t.a}: <b>${t.qta}x ${t.prodotto}</b></div><button type="button" class="del-btn" onclick="storicoTrasferimenti=storicoTrasferimenti.filter(x=>x.id!==${t.id});salvaDatiLocali();renderizzaSezioneMovimenti();aggiornaReportProdotti();">Del</button></div>`).join("") || `<div class="storico-item">Nessuno spostamento.</div>`;
 }
-function eliminaCarico(id) { storicoCarichi = storicoCarichi.filter(x => x.id !== id); salvaDatiLocali(); renderizzaSezioneMovimenti(); aggiornaReportProdotti(); }
-function eliminaTrasferimento(id) { storicoTrasferimenti = storicoTrasferimenti.filter(x => x.id !== id); salvaDatiLocali(); renderizzaSezioneMovimenti(); aggiornaReportProdotti(); }
 
 function renderizzaGrafici() {
   if (typeof Chart === "undefined") return;
-  const bF = document.getElementById("filtroBarcaGrafici")?.value || "TUTTE";
-  const recs = datiIncassi.filter(r => normalizzaNomeMese(r.mese) === normalizzaNomeMese(meseAttivoSelezionato) && (bF === "TUTTE" || r.postazione === bF));
-  [chartAndamentoInstance, chartTopProdottiInstance, chartMediaBarcheInstance].forEach(c => c?.destroy());
-  chartAndamentoInstance = new Chart(document.getElementById("chartAndamentoIncassi"), { type: "line", data: { labels: recs.map(r => r.data.replace(" 2026", "")), datasets: [{ label: "Incasso €", data: recs.map(r => (r.sospesoMeteo || r.festa) ? 0 : (r.cash + r.pos)), borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.18)", fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } });
-  const mapP = new Map(); storicoGiornate.filter(g => !g.sospesoMeteo && !g.festa && (bF === "TUTTE" || g.barca === bF)).forEach(g => (g.dettaglioPezzi || []).forEach(it => mapP.set(it.nome, (mapP.get(it.nome) || 0) + (it.tot || 0))));
-  const topP = [...mapP.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  chartTopProdottiInstance = new Chart(document.getElementById("chartTopProdotti"), { type: "bar", data: { labels: topP.map(x => x[0]), datasets: [{ label: "Pezzi Venduti", data: topP.map(x => x[1]), backgroundColor: "#10b981" }] }, options: { responsive: true, maintainAspectRatio: false } });
-  const statsB = calcolaMediaGiornalieraPerBarca(meseAttivoSelezionato);
-  chartMediaBarcheInstance = new Chart(document.getElementById("chartMediaBarche"), { type: "bar", data: { labels: statsB.map(s => s.barca), datasets: [{ label: "Media Incasso / Giorno (€)", data: statsB.map(s => s.giorni ? Number((s.incasso / s.giorni).toFixed(2)) : 0), backgroundColor: "#38bdf8" }] }, options: { responsive: true, maintainAspectRatio: false } });
+  const fB = document.getElementById("filtroBarcaGrafici")?.value || "TUTTE";
+  const rows = datiIncassi.filter(r => !r.sospesoMeteo && !r.festa && normalizzaNomeMese(r.mese) === normalizzaNomeMese(meseAttivoSelezionato) && (fB === "TUTTE" || r.postazione === fB));
+  chartAndamentoInstance?.destroy();
+  chartAndamentoInstance = new Chart(document.getElementById("chartAndamentoIncassi"), { type: "line", data: { labels: rows.map(r => r.data.split(" ")[0]), datasets: [{ label: "Incasso (€)", data: rows.map(r => (r.cash || 0) + (r.pos || 0)), borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.2)", fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } });
+  const top = prodotti.map(p => ({ n: p.n, q: storicoGiornate.reduce((s, g) => s + ((g.dettaglioPezzi || []).find(x => x.id === p.id)?.tot || 0), 0) })).sort((a, b) => b.q - a.q).slice(0, 8);
+  chartTopProdottiInstance?.destroy();
+  chartTopProdottiInstance = new Chart(document.getElementById("chartTopProdotti"), { type: "bar", data: { labels: top.map(x => x.n), datasets: [{ label: "Pezzi Venduti", data: top.map(x => x.q), backgroundColor: "#10b981" }] }, options: { responsive: true, maintainAspectRatio: false } });
+  const barcheStats = calcolaMediaGiornalieraPerBarca(meseAttivoSelezionato);
+  chartMediaBarcheInstance?.destroy();
+  chartMediaBarcheInstance = new Chart(document.getElementById("chartMediaBarche"), { type: "bar", data: { labels: barcheStats.map(x => x.barca), datasets: [{ label: "Incasso (€)", data: barcheStats.map(x => x.incasso), backgroundColor: "#38bdf8" }] }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
-function generaPDFEInviaWhatsAppConta() {
-  if (!window.jspdf?.jsPDF) return mostraAvviso("Libreria PDF non caricata.");
-  const barca = document.getElementById("filtroBarcaProdotti")?.value || document.getElementById("selectBarca")?.value || getBarcaSalvata(), data = document.getElementById("txtDataCassa")?.value || dataGlobaleCassa, doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  doc.setFontSize(14); doc.text(`INVENTARIO & CONTA - ${barca}`, 14, 16); doc.setFontSize(10); doc.text(`Data: ${data}`, 14, 22);
-  doc.autoTable({ startY: 28, head: [["Prodotto", "Base", "Bolle", "Spost.", "Venduto", "Presunto", "Reale"]], body: prodotti.map(p => { const r = calcolaResiduoBarcaProdotto(barca, p, true), real = bozzePerBarca[barca.toUpperCase()]?.contaReale?.[p.id] ?? r.residuoTeorico; return [p.n, r.stockIniziale, `+${r.bolle}`, r.spostNetto, r.vendutoPz, r.residuoTeorico, real]; }) });
-  ultimoPdfInventarioGenerato = { blob: doc.output("blob"), filename: `Inventario_${barca.replace(/\s+/g, "_")}.pdf`, barca, data };
-  document.getElementById("infoModalPdfInventario").innerHTML = `File pronto: <b>${ultimoPdfInventarioGenerato.filename}</b>`;
-  document.getElementById("modalPdfInventario").classList.add("open");
+function apriModalStoriaProdotto(idProd, barcaParam) {
+  const p = prodotti.find(x => x.id === idProd);
+  if (!p) return;
+  const barca = (barcaParam || document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase();
+  const base = getStockInizialeBarcaProdotto(barca, p);
+  const pNorm = normalizzaTestoMatch(p.n);
+  const ancora = getAncoraContaReale(barca);
+
+  const eventi = [];
+  storicoCarichi.forEach(c => {
+    if (String(c.barca || "").trim().toUpperCase() !== barca) return;
+    estraiVociDaCarico(c).forEach(v => {
+      if (voceCorrispondeAProdotto(v.id, v.nome, p) || normalizzaTestoMatch(v.nome) === pNorm) {
+        const q = Math.abs(parseInt(v.qta, 10) || 0);
+        if (q > 0) eventi.push({ ts: parseDataTimestamp(c.data), ord: 1, data: c.data, desc: `📦 Bolla ${c.bolla || c.numBolla || ""}`, pass: 0, pen: 0, buo: 0, cmd: 0, delta: q });
+      }
+    });
+  });
+  storicoTrasferimenti.forEach(t => {
+    if (normalizzaTestoMatch(t.prodotto) !== pNorm && t.prodottoId !== p.id) return;
+    const q = Math.abs(parseInt(t.qta, 10) || 0);
+    const daU = String(t.da || "").trim().toUpperCase(), aU = String(t.a || "").trim().toUpperCase();
+    if (aU === barca && daU !== barca) eventi.push({ ts: parseDataTimestamp(t.data), ord: 2, data: t.data, desc: `🔄 Arrivo da ${t.da}`, pass: 0, pen: 0, buo: 0, cmd: 0, delta: q });
+    if (daU === barca && aU !== barca) eventi.push({ ts: parseDataTimestamp(t.data), ord: 2, data: t.data, desc: `🔄 Invio a ${t.a}`, pass: 0, pen: 0, buo: 0, cmd: 0, delta: -q });
+  });
+  storicoGiornate.forEach(g => {
+    if (g.sospesoMeteo || g.festa || String(g.barca || "").trim().toUpperCase() !== barca) return;
+    const it = (g.dettaglioPezzi || []).find(x => voceCorrispondeAProdotto(x.id, x.nome, p));
+    if (!it) return;
+    const pass = it.pass || 0, pen = it.pen || 0, buo = it.buo || 0, cmd = it.comando || 0;
+    const tot = pass + pen + buo + cmd;
+    if (tot > 0) eventi.push({ ts: parseDataTimestamp(g.data), ord: 3, data: g.data, desc: `🧾 Vendita (${g.operatore || "Op."})`, pass, pen, buo, cmd, delta: -tot });
+  });
+  if ((document.getElementById("selectBarca")?.value || getBarcaSalvata()).toUpperCase() === barca) {
+    const pass = p.qtaPass || 0, pen = p.qtaPen || 0, buo = p.qtaBuo || 0, cmd = p.qtaComando || 0;
+    const tot = pass + pen + buo + cmd;
+    if (tot > 0) eventi.push({ ts: Number.MAX_SAFE_INTEGER, ord: 4, data: "Bozza Oggi", desc: `💳 In Cassa (non ancora chiusa)`, pass, pen, buo, cmd, delta: -tot });
+  }
+
+  eventi.sort((a, b) => (a.ts - b.ts) || (a.ord - b.ord));
+
+  let saldo = base, totBolle = 0, totSpost = 0, totPass = 0, totPen = 0, totBuo = 0, totCmd = 0;
+  const rowsHtml = [`<tr><td><b>1 dic</b></td><td><b>${ancora.etichettaBase}</b></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><b>${saldo}</b></td></tr>`];
+
+  eventi.forEach(ev => {
+    saldo += ev.delta;
+    if (ev.ord === 1) totBolle += ev.delta;
+    else if (ev.ord === 2) totSpost += ev.delta;
+    else { totPass += ev.pass; totPen += ev.pen; totBuo += ev.buo; totCmd += ev.cmd; }
+    const clsDelta = ev.delta >= 0 ? "val-plus" : "val-minus";
+    rowsHtml.push(`<tr>
+      <td>${ev.data}</td>
+      <td>${ev.desc}</td>
+      <td>${ev.pass || "-"}</td>
+      <td>${ev.pen || "-"}</td>
+      <td>${ev.buo || "-"}</td>
+      <td>${ev.cmd || "-"}</td>
+      <td class="${clsDelta}">${ev.delta >= 0 ? "+" : ""}${ev.delta}</td>
+      <td><b>${saldo}</b></td>
+    </tr>`);
+  });
+
+  document.getElementById("titoloStoriaProdotto").textContent = `${p.i} ${p.n} — ${barca}`;
+  document.getElementById("riepilogoStoriaProdotto").innerHTML = `
+    <div><b>Base Iniziale:</b> ${base} pz &nbsp;|&nbsp; <b>Bolle:</b> <span class="val-plus">+${totBolle}</span> &nbsp;|&nbsp; <b>Spostamenti:</b> <span class="${totSpost >= 0 ? "val-plus" : "val-minus"}">${totSpost >= 0 ? "+" : ""}${totSpost}</span></div>
+    <div style="margin-top:4px;"><b>Vendite Totali:</b> 🟡 Pass: <b>${totPass}</b> &nbsp;•&nbsp; 🟠 Pend: <b>${totPen}</b> &nbsp;•&nbsp; 🟣 Equip: <b>${totBuo}</b> &nbsp;•&nbsp; 🔴 Cmd: <b>${totCmd}</b> &nbsp;=&nbsp; <b>${totPass + totPen + totBuo + totCmd} pz</b></div>
+    <div style="margin-top:4px;"><b>Rimanenza Presunta Oggi:</b> <b style="color:#f8e7a1; font-size:0.9rem;">${saldo} pz</b></div>
+  `;
+  document.querySelector("#tabellaStoriaProdotto tbody").innerHTML = rowsHtml.join("");
+  document.getElementById("modalStoriaProdotto").classList.add("open");
 }
+
+function chiudiModalStoriaProdotto() { document.getElementById("modalStoriaProdotto").classList.remove("open"); }
+
+function inviaWhatsApp() { const b = document.getElementById("selectBarca").value, d = document.getElementById("txtDataCassa").value, isFesta = !!document.getElementById("chkGiornoFesta")?.checked, t = calcolaTotaleCassa(); const txt = isFesta ? `⚓ *CHIUSURA ${b}*\nData: ${d}\n🎉 *Giorno di Festa* (Tutto €0.00 | Quota fissa €0.00)` : `⚓ *CHIUSURA ${b}*\nData: ${d}\nCash: €${t.cash.toFixed(2)}\nPOS: €${t.pos.toFixed(2)}\nTotale: €${t.incassoReale.toFixed(2)}`; window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank"); }
+function inviaWhatsAppGiornata(gId, idx) { const r = datiIncassi[idx]; if (!r) return; const txt = r.festa ? `⚓ *${r.postazione}* (${r.data})\n🎉 *Giorno di Festa* (Quota fissa €0.00)` : r.sospesoMeteo ? `⚓ *${r.postazione}* (${r.data})\n🌊 *Sospeso per condizioni meteo avverse*` : `⚓ *${r.postazione}* (${r.data})\nCash: €${r.cash.toFixed(2)} | POS: €${r.pos.toFixed(2)}`; window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(txt)}`, "_blank"); }
+function generaPDFEInviaWhatsAppConta() { const { jsPDF } = window.jspdf || {}; if (!jsPDF) return mostraAvviso("Libreria PDF non caricata."); const b = (document.getElementById("filtroBarcaProdotti")?.value || getBarcaSalvata()).toUpperCase(), doc = new jsPDF({ orientation: "landscape" }); doc.text(`INVENTARIO ${b} - ${dataGlobaleCassa}`, 14, 15); doc.autoTable({ startY: 22, head: [["Prodotto", "Base", "Bolle", "Venduti", "Presunto", "Reale"]], body: prodotti.map(p => { const r = calcolaResiduoBarcaProdotto(b, p, true); return [p.n, r.stockIniziale, r.bolle, r.vendutoPz, r.residuoTeorico, bozzePerBarca[b]?.contaReale?.[p.id] ?? r.residuoTeorico]; }) }); ultimoPdfInventarioGenerato = { blob: doc.output("blob"), filename: `inventario_${b}.pdf`, testoWA: `📦 Inventario ${b} (${dataGlobaleCassa})` }; document.getElementById("infoModalPdfInventario").textContent = `File pronto: ${ultimoPdfInventarioGenerato.filename}`; document.getElementById("modalPdfInventario").classList.add("open"); }
 function chiudiModalPdfInventario() { document.getElementById("modalPdfInventario").classList.remove("open"); }
 function scaricaPdfInventarioLocale() { if (!ultimoPdfInventarioGenerato) return; const url = URL.createObjectURL(ultimoPdfInventarioGenerato.blob), a = document.createElement("a"); a.href = url; a.download = ultimoPdfInventarioGenerato.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1500); }
-async function condividiPdfInventarioNativo() { if (!ultimoPdfInventarioGenerato) return; const file = new File([ultimoPdfInventarioGenerato.blob], ultimoPdfInventarioGenerato.filename, { type: "application/pdf" }); if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ title: ultimoPdfInventarioGenerato.filename, files: [file] }); return; } catch (e) {} } scaricaPdfInventarioLocale(); inviaSoloTestoInventarioWA(); }
-function inviaSoloTestoInventarioWA() { if (!ultimoPdfInventarioGenerato) return; const { barca, data } = ultimoPdfInventarioGenerato, lines = [`📋 *INVENTARIO - ${barca}* (${data})`, ...prodotti.map(p => { const r = calcolaResiduoBarcaProdotto(barca, p, true); return `• ${p.n}: Presunto ${r.residuoTeorico} pz`; })]; window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join("\n"))}`, "_blank"); }
+function condividiPdfInventarioNativo() { if (!ultimoPdfInventarioGenerato) return; scaricaPdfInventarioLocale(); chiudiModalPdfInventario(); }
+function inviaSoloTestoInventarioWA() { if (!ultimoPdfInventarioGenerato) return; window.open(`https://api.whatsapp.com/send?phone=${APP_CONFIG.whatsappNumber}&text=${encodeURIComponent(ultimoPdfInventarioGenerato.testoWA)}`, "_blank"); }
 
-document.addEventListener("click", e => {
-  const el = e.target.closest("[data-action]"); if (!el) return;
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-action]");
+  if (!el) return;
   const act = el.dataset.action;
-  if (act === "nav") cambiaTab(el.dataset.tab);
-  else if (act === "tariffa") selezionaTariffaTouch(el.dataset.tariffa);
-  else if (act === "toggleVista") toggleVistaCassa();
-  else if (act === "openScansioneVendite") apriScansioneVenditeDaCard();
-  else if (act === "qta") { e.stopPropagation(); modificaQta(el.dataset.id, el.dataset.tariffa || tariffaAttivaTouch, parseInt(el.dataset.delta, 10) || 1); }
+  if (act === "nav") { cambiaTab(el.dataset.tab); return; }
+  if (act === "tariffa") { selezionaTariffaTouch(el.dataset.tariffa); return; }
+  if (act === "toggleVista") { toggleVistaCassa(); return; }
+  if (act === "openScansioneVendite") { apriScansioneVenditeDaCard(); return; }
+  if (act === "qta") {
+    ev.stopPropagation();
+    modificaQta(el.dataset.id, el.dataset.tariffa, parseInt(el.dataset.delta, 10) || 0);
+  }
 });
 
 window.addEventListener("DOMContentLoaded", () => {
-  caricaConfigGemini();
   caricaDatiLocali();
+  caricaConfigGemini();
   popolaSelectBarche();
   popolaSelectCategorie();
   sincronizzaMesiDisponibili();
@@ -1791,10 +1981,9 @@ window.addEventListener("DOMContentLoaded", () => {
   aggiornaTabellaIncassi();
   aggiornaReportProdotti();
   renderizzaTabellaModificaStock();
-  renderizzaSchedaProdotti();
-  renderizzaStoricoConteggi();
   renderizzaSezioneMovimenti();
-  renderizzaGrafici();
+  renderizzaStoricoConteggi();
+  renderizzaSchedaProdotti();
 });
 </script>
 </body>
